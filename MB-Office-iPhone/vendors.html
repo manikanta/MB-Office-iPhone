@@ -1636,7 +1636,7 @@ function setOnly(){var st=document.createElement('style');st.textContent='header
 function route(){
   if(P==='bill'&&H==='est'){/* 26-Dec: iPhone – keep trying; if this phone still has an old Bill page saved, load the new one once */
     var tr=0,op=function(){if(window.ESTOPEN){try{window.ESTOPEN();sessionStorage.removeItem('mb_est_rl');}catch(e){alert('Estimate: '+(e&&e.message||e));}return;}
-      if(tr++<40){setTimeout(op,150);return;}
+      if(tr++<110){setTimeout(op,150);return;}
       if(!sessionStorage.getItem('mb_est_rl')){sessionStorage.setItem('mb_est_rl','1');location.replace('bill.html?r='+Date.now()+'#est');}
       else{sessionStorage.removeItem('mb_est_rl');alert('Estimate needs the latest MB Office. Connect to the internet, close the app fully and open it again.');}};op();return;}
   if(P==='bill'){if(H==='entry'){click('#secrow [data-sec="bores"],nav .secrow [data-sec="bores"]');click('[data-tab="entry"]');}

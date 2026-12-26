@@ -2328,6 +2328,145 @@ $("btnMailNow").addEventListener("click",function(){sendMails(true);});$("btnSyn
 $("pickWrap").style.display=canPick()?"":"none";fillCustList();tab("cust");
 $("btnProps").addEventListener("click",function(){if(confirm(T("Replace the settings on this phone with the values from the settings file?")))applyProps(true);});
 $("btnLang").addEventListener("click",function(){LANG=LANG==="en"?"te":LANG==="te"?"ta":"en";localStorage.setItem("mbLang",LANG);applyTheme();renderSet();renderChips();refresh();renderHist();renderRep();renderPHist();renderPRep();renderCust();fillCustSel("bCust","bCustQ");fillCustSel("pCust","pCustQ");custInfo($("bCustInfo"),custByKey($("bCust").value));custInfo($("pCustInfo"),custByKey($("pCust").value));fillPBores();pRefresh();fillPItems();showBillImg();mailStatus();applyLang();setPMode(PMODE);});
+
+/* 93 + 94 run inside the app (they use its helpers: esc, T, refresh, rates, printing) */
+try{
+
+/* 93: show the rig of the bore on the bill */
+(function(){var rf=refresh;refresh=function(){var x=rf.apply(this,arguments);try{var r=(FROMLOG&&FROMLOG.rig)||rigFromId($("bwId").value);$("bwRig").textContent=r?"🚚 "+r:"";}catch(e){}return x;};
+try{Object.assign(TE,{"Rig":"రిగ్","Not for one rig":"ఒక రిగ్ కోసం కాదు","Filled from the Bore Log (diesel or casing) or from the bore. Empty = not for one rig.":"బోర్ లాగ్ (డీజిల్ లేదా కేసింగ్) లేదా బోర్ నుండి వస్తుంది. ఖాళీ = ఒక రిగ్ కోసం కాదు."});Object.assign(TAMIL,{"Rig":"ரிக்","Not for one rig":"ஒரு ரிக்கிற்கு அல்ல","Filled from the Bore Log (diesel or casing) or from the bore. Empty = not for one rig.":"போர் லாக் (டீசல் அல்லது கேசிங்) அல்லது போரிலிருந்து வரும். காலி = ஒரு ரிக்கிற்கு அல்ல."});}catch(e){}})();
+
+}catch(e){console.log("rig on bill: "+e.message);}
+
+/* 94 (26-Dec-2026): Bore estimate – cost before drilling, from the default bill rates. Share on WhatsApp, thermal print or PDF. Not a bill: nothing goes to the Google Sheet. */
+(function(){
+var EK='mb_estimates',ES={dia:'6.5 inch',via:'Direct',casBy:'Company',supBy:'None'},EID=null,ELAST=null;
+try{Object.assign(TE,{"Bore estimate":"బోర్ అంచనా","Estimate":"అంచనా","ESTIMATE":"అంచనా","Estimated cost":"అంచనా ఖర్చు","Customer (optional)":"కస్టమర్ (ఐచ్ఛికం)","Phone (optional)":"ఫోన్ (ఐచ్ఛికం)","Village (optional)":"గ్రామం (ఐచ్ఛికం)","Bore size":"బోర్ సైజ్","Customer type":"కస్టమర్ రకం","Direct":"నేరుగా","Agent":"ఏజెంట్","Drilling feet":"డ్రిల్లింగ్ అడుగులు","Casing feet":"కేసింగ్ అడుగులు","Casing pipes by":"కేసింగ్ పైపులు ఎవరివి","Company":"కంపెనీ","Customer":"కస్టమర్","Support casing":"సపోర్ట్ కేసింగ్","None":"లేదు","Support casing feet":"సపోర్ట్ కేసింగ్ అడుగులు","Filter casing pipes":"ఫిల్టర్ కేసింగ్ పైపులు","Labour":"లేబర్","Rates (from Settings – change only for this estimate)":"రేట్లు (సెట్టింగ్స్ నుండి – ఈ అంచనాకు మాత్రమే మార్చండి)","Drill rate ₹/ft":"డ్రిల్ రేట్ ₹/అడుగు","Jump ₹ (empty = slabs)":"జంప్ ₹ (ఖాళీ = స్లాబులు)","Casing ₹/ft":"కేసింగ్ ₹/అడుగు","Support casing ₹/ft":"సపోర్ట్ కేసింగ్ ₹/అడుగు","Filter pipe ₹ each":"ఫిల్టర్ పైపు ₹ ఒక్కోటి","Labour ₹":"లేబర్ ₹","Discount ₹":"డిస్కౌంట్ ₹","↺ Default rates":"↺ డిఫాల్ట్ రేట్లు","Note for the customer":"కస్టమర్‌కు గమనిక","💬 WhatsApp":"💬 వాట్సాప్","🖨 Thermal print":"🖨 థర్మల్ ప్రింట్","📄 Share PDF":"📄 PDF షేర్","💾 Save":"💾 సేవ్","+ New":"+ కొత్తది","Saved estimates":"సేవ్ చేసిన అంచనాలు","Open":"తెరవండి","No saved estimates yet.":"ఇంకా సేవ్ చేసిన అంచనాలు లేవు.","Drilling":"డ్రిల్లింగ్","Company casing":"కంపెనీ కేసింగ్","Customer casing (fitting)":"కస్టమర్ కేసింగ్ (ఫిట్టింగ్)","Filter casing":"ఫిల్టర్ కేసింగ్","Discount":"డిస్కౌంట్","TOTAL":"మొత్తం","Estimated total":"అంచనా మొత్తం","Valid for":"చెల్లుబాటు","days":"రోజులు","This is an estimate. The final bill is made on the actual feet drilled and casing used.":"ఇది అంచనా మాత్రమే. అసలు డ్రిల్లింగ్ అడుగులు, వాడిన కేసింగ్ ప్రకారం తుది బిల్లు ఉంటుంది.","Enter the drilling feet":"డ్రిల్లింగ్ అడుగులు ఇవ్వండి","Saved":"సేవ్ అయింది","ft":"అడుగులు","pipes":"పైపులు","Date":"తేదీ","Estimate no.":"అంచనా నం.","Thank you":"ధన్యవాదాలు","Making PDF…":"PDF తయారవుతోంది…","Delete estimate":"అంచనా తొలగించు","Valid days":"చెల్లుబాటు రోజులు"});
+Object.assign(TAMIL,{"Bore estimate":"போர் மதிப்பீடு","Estimate":"மதிப்பீடு","ESTIMATE":"மதிப்பீடு","Estimated cost":"மதிப்பீட்டு செலவு","Customer (optional)":"வாடிக்கையாளர் (விருப்பம்)","Phone (optional)":"போன் (விருப்பம்)","Village (optional)":"கிராமம் (விருப்பம்)","Bore size":"போர் சைஸ்","Customer type":"வாடிக்கையாளர் வகை","Direct":"நேரடி","Agent":"ஏஜென்ட்","Drilling feet":"டிரில்லிங் அடி","Casing feet":"கேசிங் அடி","Casing pipes by":"கேசிங் பைப்புகள் யாருடையது","Company":"கம்பெனி","Customer":"வாடிக்கையாளர்","Support casing":"சப்போர்ட் கேசிங்","None":"இல்லை","Support casing feet":"சப்போர்ட் கேசிங் அடி","Filter casing pipes":"ஃபில்டர் கேசிங் பைப்புகள்","Labour":"கூலி","Drill rate ₹/ft":"டிரில் ரேட் ₹/அடி","Casing ₹/ft":"கேசிங் ₹/அடி","Labour ₹":"கூலி ₹","Discount ₹":"தள்ளுபடி ₹","💬 WhatsApp":"💬 வாட்ஸ்அப்","🖨 Thermal print":"🖨 தெர்மல் பிரிண்ட்","📄 Share PDF":"📄 PDF பகிர்","💾 Save":"💾 சேமி","+ New":"+ புதியது","Saved estimates":"சேமித்த மதிப்பீடுகள்","Open":"திற","Drilling":"டிரில்லிங்","TOTAL":"மொத்தம்","Estimated total":"மதிப்பீட்டு மொத்தம்","This is an estimate. The final bill is made on the actual feet drilled and casing used.":"இது மதிப்பீடு மட்டுமே. உண்மையான டிரில்லிங் அடி, பயன்படுத்திய கேசிங் படி இறுதி பில் இருக்கும்.","Enter the drilling feet":"டிரில்லிங் அடியை உள்ளிடவும்","Thank you":"நன்றி"});}catch(e){}
+function $e(id){return document.getElementById(id);}
+function num(id){var v=parseFloat(($e(id)||{}).value);return isNaN(v)?0:v;}
+function defs(){var R=rateSnap(),big=ES.dia==='8 inch';
+  return {eRate:big?R.Rate8:R.Rate65,eJump:'',eCas:ES.casBy==='Customer'?(big?R.CuCasing10:R.CuCasing7):(big?R.CoCasing10:R.CoCasing7),
+    eSup:ES.supBy==='Customer'?R.CuSupportRate:R.CoSupportRate,eFlt:(+(R.FilterPipeRate!=null&&R.FilterPipeRate>0?R.FilterPipeRate:S.FilterPipeRate)||400),eLab:R.Labour==null||isNaN(R.Labour)?0:+R.Labour};}
+var EDIRTY={};
+function fillRates(force){var D=defs();Object.keys(D).forEach(function(k){var el=$e(k);if(!el)return;if(force||!EDIRTY[k]){el.value=D[k]===''||D[k]==null||isNaN(D[k])&&k!=='eJump'?'':D[k];EDIRTY[k]=false;el.classList.add('def');}});}
+function segHtml(f,list){return '<div class="seg" data-ef="'+f+'">'+list.map(function(v){return '<button type="button" data-v="'+v+'" class="'+(ES[f]===v?'on':'')+'">'+esc(T(v))+'</button>';}).join('')+'</div>';}
+function fld(id,lab,type,ph){return '<div class="f"><label>'+esc(T(lab))+'</label><input autocomplete="off" id="'+id+'" type="'+(type||'number')+'"'+(type==='tel'?' inputmode="tel"':type?'':' inputmode="decimal" min="0" step="any"')+(ph?' placeholder="'+esc(ph)+'"':'')+'></div>';}
+function build(){if($e('estView'))return;var v=document.createElement('div');v.id='estView';
+  v.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;width:100%;min-height:100%;z-index:9000;overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch';
+  /* 26-Dec (iPhone): while the estimate is open the Bill page is hidden, so the estimate shows as its own page on every iPhone */
+  var st=document.createElement('style');st.textContent='html.mbEst body>*:not(#estView){display:none!important}html.mbEst #estView{position:relative!important;min-height:100vh}html.mbEst,html.mbEst body{overflow:auto!important}';document.head.appendChild(st);
+  v.innerHTML='<header style="position:sticky;top:0"><span style="display:flex;align-items:center;gap:8px"><button type="button" id="eBack" style="background:transparent;color:inherit;border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:4px 10px;font-size:20px;font-weight:700">⌂</button><h1 style="margin:0;font-size:19px">🧮 '+esc(T('Bore estimate'))+'</h1></span><button type="button" id="eNew" class="btn sm alt" style="width:auto">'+esc(T('+ New'))+'</button></header>'
+  +'<main style="padding:12px;max-width:760px;margin:0 auto">'
+  +'<section class="card"><div class="row">'+fld('eName','Customer (optional)','text')+fld('ePhone','Phone (optional)','tel')+'</div><div class="row">'+fld('eVil','Village (optional)','text')+fld('eValid','Valid days')+'</div></section>'
+  +'<section class="card"><div class="f"><label>'+esc(T('Bore size'))+'</label>'+segHtml('dia',['6.5 inch','8 inch'])+'</div>'
+  +'<div class="f"><label>'+esc(T('Customer type'))+'</label>'+segHtml('via',['Direct','Agent'])+'</div>'
+  +'<div class="row">'+fld('eFt','Drilling feet')+fld('eCasFt','Casing feet')+'</div>'
+  +'<div class="f"><label>'+esc(T('Casing pipes by'))+'</label>'+segHtml('casBy',['Company','Customer'])+'</div>'
+  +'<div class="f"><label>'+esc(T('Support casing'))+'</label>'+segHtml('supBy',['None','Company','Customer'])+'</div>'
+  +'<div class="row" id="eSupRow">'+fld('eSupFt','Support casing feet')+'<div></div></div>'
+  +'<div class="row">'+fld('eFltN','Filter casing pipes')+fld('eDisc','Discount ₹')+'</div></section>'
+  +'<section class="card"><h2 style="font-size:15px;margin:0 0 8px">'+esc(T('Rates (from Settings – change only for this estimate)'))+'</h2>'
+  +'<div class="row">'+fld('eRate','Drill rate ₹/ft')+fld('eJump','Jump ₹ (empty = slabs)')+'</div><div class="hint" id="eSlabHint"></div>'
+  +'<div class="row">'+fld('eCas','Casing ₹/ft')+fld('eSup','Support casing ₹/ft')+'</div><div class="row">'+fld('eFlt','Filter pipe ₹ each')+fld('eLab','Labour ₹')+'</div>'
+  +'<button type="button" class="btn alt" id="eDef" style="margin-top:8px">'+esc(T('↺ Default rates'))+'</button></section>'
+  +'<section class="card"><h2 style="font-size:15px;margin:0 0 8px">'+esc(T('Estimated cost'))+'</h2><div id="eSum"></div>'
+  +'<div class="f"><label>'+esc(T('Note for the customer'))+'</label><input autocomplete="off" id="eNote" type="text"></div>'
+  +'<div class="msg err" id="eErr"></div>'
+  +'<div class="btns"><button type="button" class="btn" id="eWa">'+esc(T('💬 WhatsApp'))+'</button><button type="button" class="btn" id="ePrint">'+esc(T('🖨 Thermal print'))+'</button><button type="button" class="btn" id="ePdf">'+esc(T('📄 Share PDF'))+'</button><button type="button" class="btn alt" id="eSave">'+esc(T('💾 Save'))+'</button></div><div class="hint" id="eMsg"></div></section>'
+  +'<section class="card"><h2 style="font-size:15px;margin:0 0 8px">'+esc(T('Saved estimates'))+'</h2><div id="eList"></div></section></main>';
+  document.body.appendChild(v);
+  v.addEventListener('click',function(ev){var b=ev.target.closest('.seg[data-ef] button');if(!b)return;var f=b.parentNode.getAttribute('data-ef');ES[f]=b.getAttribute('data-v');
+    Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});if(f==='dia'){EDIRTY.eRate=false;EDIRTY.eCas=false;}if(f==='casBy')EDIRTY.eCas=false;if(f==='supBy')EDIRTY.eSup=false;fillRates();upd();});
+  v.addEventListener('input',function(ev){var id=ev.target.id;if(['eRate','eJump','eCas','eSup','eFlt','eLab'].indexOf(id)>=0){EDIRTY[id]=true;ev.target.classList.remove('def');}upd();});
+  $e('eBack').addEventListener('click',close);$e('eNew').addEventListener('click',function(){reset();});
+  $e('eDef').addEventListener('click',function(){fillRates(true);upd();});
+  $e('eSave').addEventListener('click',save);
+  $e('eWa').addEventListener('click',async function(){var r=ok();if(!r)return;var t=waTxt(r),ph=String(r.phone||'').replace(/\D/g,'').slice(-10);
+    if(NATIVE&&window.AndroidPrinter.shareText){window.AndroidPrinter.shareText(T('Bore estimate'),t);return;}
+    if(ph.length===10){location.href='https://wa.me/91'+ph+'?text='+encodeURIComponent(t);return;}
+    if(navigator.share){try{await navigator.share({text:t});}catch(e){}return;}location.href='https://wa.me/?text='+encodeURIComponent(t);});
+  $e('ePrint').addEventListener('click',function(){var r=ok();if(!r)return;var L=printLangs(),out=[];
+    if(L.indexOf('en')>=0)out=Array.prototype.slice.call(escpos(plain(r)));if(L.indexOf('te')>=0)out=out.concat(rasterEsc(rowsCanvas(rows(r))));
+    printRaw(new Uint8Array(out),$e('eMsg'));});
+  $e('ePdf').addEventListener('click',async function(){var r=ok();if(!r)return;$e('eMsg').textContent=T('Making PDF…');
+    try{var pdf=makePdf([a4(r)],false,true),nm=(r.id||'Estimate')+(r.name?' - '+r.name.replace(/[^\w\u0C00-\u0C7F\u0B80-\u0BFF ]+/g,'').trim():'')+'.pdf';
+      if(NATIVE&&typeof window.AndroidPrinter.sharePdf==='function'){window.AndroidPrinter.sharePdf(nm,u8b64(pdf));$e('eMsg').textContent='';return;}
+      var f=new File([pdf],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nm});}catch(e){}$e('eMsg').textContent='';return;}
+      var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();a.remove();$e('eMsg').textContent=T('Saved')+' '+nm;}catch(e){$e('eMsg').textContent='PDF: '+e.message;}});
+  $e('eList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var L=list(),o=b.getAttribute('data-eo'),d=b.getAttribute('data-ed');
+    if(o!=null){var x=L.filter(function(e){return e.id===o;})[0];if(x)load(x);}
+    if(d!=null){if(!confirm('Delete estimate '+d+'?'))return;setList(L.filter(function(e){return e.id!==d;}));if(EID===d)EID=null;drawList();}});}
+function list(){try{return JSON.parse(localStorage.getItem(EK)||'[]')||[];}catch(e){return [];}}
+function setList(L){try{localStorage.setItem(EK,JSON.stringify(L.slice(0,100)));}catch(e){}}
+function calc(){var R=rateSnap(),d=num('eFt'),k=num('eRate'),jv=parseFloat($e('eJump').value),ag=ES.via==='Agent',TS=parseSlabs(R.DrillSlabs),sl=[];
+  if(d>0){if(TS.length)sl=tierSlabs(d,k,TS,ag,isNaN(jv)?null:jv);else{var j=isNaN(jv)?(ag?R.JumpAgent:R.JumpDirect):jv,s=+R.BaseDepth||d,z=+R.SlabSize,x=Math.max(0,d-s),f=z>0?Math.floor(x/z):0,rm=x-f*z;
+    sl.push({from:0,to:Math.min(d,s),ft:Math.min(d,s),rate:k});for(var i=1;i<=f;i++)sl.push({from:s+(i-1)*z,to:s+i*z,ft:z,rate:k+i*(+j||0)});if(rm>0)sl.push({from:s+f*z,to:d,ft:rm,rate:k+(f+1)*(+j||0)});}}
+  var r={id:EID,date:today(),name:$e('eName').value.trim(),phone:$e('ePhone').value.trim(),vil:$e('eVil').value.trim(),valid:num('eValid'),dia:ES.dia,via:ES.via,casBy:ES.casBy,supBy:ES.supBy,
+    ft:d,k:k,jump:isNaN(jv)?'':jv,slabs:sl.filter(function(q){return q.ft>0;}),casFt:num('eCasFt'),rCas:num('eCas'),supFt:ES.supBy==='None'?0:num('eSupFt'),rSup:num('eSup'),fltN:num('eFltN'),rFlt:num('eFlt'),lab:num('eLab'),disc:num('eDisc'),note:$e('eNote').value.trim()};
+  r.drill=0;r.slabs.forEach(function(q){q.amt=q.ft*q.rate;r.drill+=q.amt;});r.cas=r.casFt*r.rCas;r.sup=r.supFt*r.rSup;r.flt=r.fltN*r.rFlt;
+  r.total=r.drill+r.cas+r.sup+r.flt+r.lab-r.disc;return r;}
+function lines(r){var L=[];L.push([T('Drilling')+' '+r.ft+' '+T('ft')+' ('+r.dia+')',r.drill]);
+  if(r.casFt)L.push([(r.casBy==='Customer'?T('Customer casing (fitting)'):T('Company casing'))+' '+r.casFt+' '+T('ft')+' × '+inr(r.rCas),r.cas]);
+  if(r.supFt)L.push([T('Support casing')+' '+r.supFt+' '+T('ft')+' × '+inr(r.rSup),r.sup]);
+  if(r.fltN)L.push([T('Filter casing')+' '+r.fltN+' '+T('pipes')+' × '+inr(r.rFlt),r.flt]);
+  if(r.lab)L.push([T('Labour'),r.lab]);if(r.disc)L.push([T('Discount'),-r.disc]);return L;}
+function slabTxt(q){return q.from+'–'+q.to+' '+T('ft')+': '+q.ft+' × ₹'+inr(q.rate);}
+function upd(){var r=calc();ELAST=r;$e('eSupRow').style.display=ES.supBy==='None'?'none':'';
+  var R=rateSnap(),TS=parseSlabs(R.DrillSlabs);$e('eSlabHint').textContent=TS.length&&$e('eJump').value===''?T('Drill')+' ₹'+inr(r.k)+'/ft '+T('up to')+' '+TS[0].from+' ft · '+TS.map(function(x){return x.from+'–'+x.to+' ft: +₹'+(ES.via==='Agent'?x.ja:x.jc)+' / '+x.step+' ft';}).join(' · '):'';
+  var h='';function ln(a,b,big){h+='<div class="tot'+(big?' big':'')+'"><span>'+esc(a)+'</span><span>'+(b<0?'− ₹ '+inr(-b):'₹ '+inr(b))+'</span></div>';}
+  lines(r).forEach(function(x,i){ln(x[0],x[1]);if(i===0&&r.slabs.length>1)h+='<div class="hint" style="margin:-2px 0 6px">'+r.slabs.map(function(q){return esc(slabTxt(q));}).join('<br>')+'</div>';});
+  ln(T('Estimated total'),r.total,true);$e('eSum').innerHTML=r.ft>0?h:'<div class="hint">'+esc(T('Enter the drilling feet'))+'</div>';$e('eErr').textContent='';}
+function ok(){var r=calc();if(!(r.ft>0)){$e('eErr').textContent=T('Enter the drilling feet');return null;}if(!r.id)r.id=newId();return r;}
+function newId(){var d=today().split('-'),p='EST-'+d[2]+MON[+d[1]-1]+d[0].slice(2)+'-',m=0;list().forEach(function(e){if(String(e.id).indexOf(p)===0)m=Math.max(m,+String(e.id).slice(p.length)||0);});return p+(m+1);}
+function save(){var r=ok();if(!r)return;EID=r.id;var L=list().filter(function(e){return e.id!==r.id;});r.saved=new Date().toISOString();L.unshift(r);setList(L);drawList();$e('eMsg').textContent='✓ '+T('Saved')+' '+r.id;}
+function drawList(){var L=list();$e('eList').innerHTML=L.length?L.slice(0,30).map(function(e){return '<div class="tot" style="align-items:center;gap:8px"><span><b>'+esc(e.id)+'</b> · '+esc(dmy(e.date))+'<br><small>'+esc([e.name,e.phone,e.vil].filter(Boolean).join(' · ')||'—')+' · '+e.ft+' ft · ₹'+inr(e.total)+'</small></span><span style="display:flex;gap:6px"><button type="button" class="btn sm" data-eo="'+esc(e.id)+'">'+esc(T('Open'))+'</button><button type="button" class="btn sm alt" data-ed="'+esc(e.id)+'">🗑</button></span></div>';}).join(''):'<div class="hint">'+esc(T('No saved estimates yet.'))+'</div>';}
+function seg(){Array.prototype.forEach.call(document.querySelectorAll('#estView .seg[data-ef]'),function(g){var f=g.getAttribute('data-ef');Array.prototype.forEach.call(g.children,function(b){b.classList.toggle('on',b.getAttribute('data-v')===ES[f]);});});}
+function reset(){EID=null;ES={dia:'6.5 inch',via:'Direct',casBy:'Company',supBy:'None'};EDIRTY={};['eName','ePhone','eVil','eFt','eCasFt','eSupFt','eFltN','eDisc','eNote','eJump'].forEach(function(i){$e(i).value='';});$e('eValid').value='15';seg();fillRates(true);upd();$e('eMsg').textContent='';window.scrollTo(0,0);$e('estView').scrollTop=0;}
+function load(e){EID=e.id;ES={dia:e.dia,via:e.via,casBy:e.casBy,supBy:e.supBy};seg();EDIRTY={eRate:1,eJump:1,eCas:1,eSup:1,eFlt:1,eLab:1};
+  var m={eName:e.name,ePhone:e.phone,eVil:e.vil,eValid:e.valid||'',eFt:e.ft,eCasFt:e.casFt||'',eSupFt:e.supFt||'',eFltN:e.fltN||'',eDisc:e.disc||'',eNote:e.note||'',eRate:e.k,eJump:e.jump,eCas:e.rCas,eSup:e.rSup,eFlt:e.rFlt,eLab:e.lab};
+  Object.keys(m).forEach(function(k){$e(k).value=m[k]==null?'':m[k];$e(k).classList.remove('def');});upd();$e('eMsg').textContent=T('Estimate')+' '+e.id;$e('estView').scrollTop=0;}
+function validTxt(r){return r.valid?T('Valid for')+' '+r.valid+' '+T('days'):'';}
+function plain(r){var w=+S.width||32,dash='-'.repeat(w),L=[];var c=function(t){return center(t,w);};
+  L.push(c(S.company||''));if(S.address)L.push(wrap(S.address,w));if(S.phone)L.push(c('Ph: '+S.phone));L.push(dash,c('BORE ESTIMATE'),dash);
+  L.push(pad('Estimate no.',r.id,w),pad('Date',dmy(r.date),w));if(r.name)L.push(pad('Customer',r.name,w));if(r.phone)L.push(pad('Phone',r.phone,w));if(r.vil)L.push(pad('Village',r.vil,w));
+  L.push(pad('Bore size',r.dia,w),dash);
+  lines(r).forEach(function(x,i){L.push(pad(x[0].replace(/[^\x20-\x7E]/g,'x'),(x[1]<0?'-':'')+inr(Math.abs(x[1])),w));if(i===0&&r.slabs.length>1)r.slabs.forEach(function(q){L.push('  '+q.from+'-'+q.to+' ft: '+q.ft+' x '+inr(q.rate));});});
+  L.push(dash,pad('ESTIMATED TOTAL','Rs '+inr(r.total),w),dash);if(r.note)L.push(r.note);if(r.valid)L.push('Valid for '+r.valid+' days');
+  L.push(wrap('This is an estimate. The final bill is made on the actual feet drilled and casing used.',w),'',c('Thank you'));return L.join('\n');}
+function rows(r){var R=[{t:'c',a:S.company||'',big:1}];if(S.address)R.push({t:'c',a:S.address});if(S.phone)R.push({t:'c',a:'📞 '+S.phone});
+  R.push({t:'dash'},{t:'c',a:T('Bore estimate'),big:1},{t:'dash'},{t:'lr',a:T('Estimate no.'),b:r.id},{t:'lr',a:T('Date'),b:dmy(r.date)});
+  if(r.name)R.push({t:'lr',a:T('Customer'),b:r.name});if(r.phone)R.push({t:'lr',a:'📞',b:r.phone});if(r.vil)R.push({t:'lr',a:T('Village (optional)').replace(/\s*\(.*\)/,''),b:r.vil});R.push({t:'dash'});
+  lines(r).forEach(function(x,i){R.push({t:'lr',a:x[0],b:(x[1]<0?'− ':'')+inr(Math.abs(x[1]))});if(i===0&&r.slabs.length>1)r.slabs.forEach(function(q){R.push({t:'h',a:'  '+slabTxt(q)});});});
+  R.push({t:'eq'},{t:'lr',a:T('Estimated total'),b:'₹'+inr(r.total),big:1},{t:'eq'});if(r.note)R.push({t:'h',a:r.note});if(r.valid)R.push({t:'h',a:validTxt(r)});
+  R.push({t:'c',a:T('This is an estimate. The final bill is made on the actual feet drilled and casing used.')},{t:'c',a:T('Thank you')});return R;}
+function waTxt(r){var L=['*'+(S.company||'')+'*','*'+T('Bore estimate')+'* '+r.id+' · '+dmy(r.date)];
+  if(r.name||r.phone||r.vil)L.push(['👤 '+(r.name||''),r.phone,r.vil].filter(function(x){return x&&x!=='👤 ';}).join(' · '));
+  L.push(T('Bore size')+': '+r.dia,'');
+  lines(r).forEach(function(x,i){L.push('• '+x[0]+': '+(x[1]<0?'− ':'')+'₹'+inr(Math.abs(x[1])));if(i===0&&r.slabs.length>1)r.slabs.forEach(function(q){L.push('   '+slabTxt(q));});});
+  L.push('','*'+T('Estimated total')+': ₹'+inr(r.total)+'*');if(r.note)L.push(r.note);if(r.valid)L.push(validTxt(r));
+  L.push('_'+T('This is an estimate. The final bill is made on the actual feet drilled and casing used.')+'_');if(S.phone)L.push('📞 '+S.phone);L.push(T('Thank you')+' 🙏');return L.join('\n');}
+function a4(r){var W=1240,H=1754,M=90,cv=document.createElement('canvas'),x=cv.getContext('2d'),F='system-ui,"Segoe UI",Roboto,"Noto Sans Telugu","Noto Sans Tamil",sans-serif',G=getComputedStyle(document.documentElement).getPropertyValue('--g').trim()||'#1B4D42',y;
+  cv.width=W;cv.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  function t(s,X,Y,f,c,al){x.font=f+' '+F;x.fillStyle=c||'#111';x.textAlign=al||'left';x.textBaseline='alphabetic';x.fillText(String(s),X,Y,W-2*M);}
+  x.fillStyle=G;x.fillRect(0,0,W,210);t(S.company||'',M,95,'bold 54px','#fff');t([S.address,S.phone?'📞 '+S.phone:''].filter(Boolean).join('  ·  '),M,150,'28px','#eef');
+  t(T('ESTIMATE'),W-M,95,'bold 50px','#fff','right');t(r.id+'  ·  '+dmy(r.date),W-M,150,'28px','#eef','right');
+  y=290;var who=[[T('Customer'),r.name],['📞',r.phone],[T('Village (optional)').replace(/\s*\(.*\)/,''),r.vil],[T('Bore size'),r.dia+(r.via==='Agent'?' · '+T('Agent'):'')]].filter(function(a){return a[1];});
+  who.forEach(function(a){t(a[0],M,y,'26px','#555');t(a[1],M+260,y,'bold 30px');y+=50;});y+=20;
+  x.fillStyle=G;x.fillRect(M,y,W-2*M,64);t(T('Estimated cost'),M+20,y+43,'bold 28px','#fff');t('₹',W-M-20,y+43,'bold 28px','#fff','right');y+=64;
+  lines(r).forEach(function(a,i){y+=58;t(a[0],M+20,y,'30px');t((a[1]<0?'− ':'')+inr(Math.abs(a[1])),W-M-20,y,'bold 30px','#111','right');
+    if(i===0&&r.slabs.length>1)r.slabs.forEach(function(q){y+=42;t(slabTxt(q)+' = '+inr(q.amt),M+60,y,'24px','#555');});
+    y+=22;x.fillStyle='#ddd';x.fillRect(M,y,W-2*M,2);});
+  y+=30;x.fillStyle='#F1F6F4';x.fillRect(M,y,W-2*M,96);x.fillStyle=G;x.fillRect(M,y,10,96);t(T('Estimated total'),M+30,y+62,'bold 36px',G);t('₹ '+inr(r.total),W-M-20,y+64,'bold 44px',G,'right');y+=150;
+  if(r.note){t(r.note,M,y,'28px');y+=50;}if(r.valid){t(validTxt(r),M,y,'26px','#555');y+=50;}
+  x.font='italic 24px '+F;var wds=T('This is an estimate. The final bill is made on the actual feet drilled and casing used.').split(' '),ln='';x.fillStyle='#666';x.textAlign='left';
+  wds.forEach(function(w){var tr=ln?ln+' '+w:w;if(x.measureText(tr).width>W-2*M){x.fillText(ln,M,y);y+=36;ln=w;}else ln=tr;});if(ln)x.fillText(ln,M,y);
+  t(T('Thank you'),W/2,H-80,'bold 30px',G,'center');return cv;}
+function open(){build();var v=$e('estView');if(v.parentNode!==document.body||document.body.lastElementChild!==v)document.body.appendChild(v);v.style.display='';document.documentElement.classList.add('mbEst');window.scrollTo(0,0);if(!$e('eValid').value&&!EID)reset();else{fillRates();upd();}drawList();}
+function close(){var v=$e('estView');if(v)v.style.display='none';document.documentElement.classList.remove('mbEst');document.body.style.overflow='';if(/#est$/.test(location.hash)&&document.getElementById('offHome')){location.href='index.html';}}
+window.ESTOPEN=open;
+})();
+
 })();
 </script>
 <script>window.MBC={set:'tab-settings',up:'btnSyncAll',down:'btnRestore',skey:'mbSettings'};</script>
@@ -2460,141 +2599,7 @@ new MutationObserver(function(){bar();}).observe(document.documentElement,{attri
 })();
 </script>
 
-<script>
-/* 93: show the rig of the bore on the bill */
-(function(){var rf=refresh;refresh=function(){var x=rf.apply(this,arguments);try{var r=(FROMLOG&&FROMLOG.rig)||rigFromId($("bwId").value);$("bwRig").textContent=r?"🚚 "+r:"";}catch(e){}return x;};
-try{Object.assign(TE,{"Rig":"రిగ్","Not for one rig":"ఒక రిగ్ కోసం కాదు","Filled from the Bore Log (diesel or casing) or from the bore. Empty = not for one rig.":"బోర్ లాగ్ (డీజిల్ లేదా కేసింగ్) లేదా బోర్ నుండి వస్తుంది. ఖాళీ = ఒక రిగ్ కోసం కాదు."});Object.assign(TAMIL,{"Rig":"ரிக்","Not for one rig":"ஒரு ரிக்கிற்கு அல்ல","Filled from the Bore Log (diesel or casing) or from the bore. Empty = not for one rig.":"போர் லாக் (டீசல் அல்லது கேசிங்) அல்லது போரிலிருந்து வரும். காலி = ஒரு ரிக்கிற்கு அல்ல."});}catch(e){}})();
-</script>
-<script>
-/* 94 (26-Dec-2026): Bore estimate – cost before drilling, from the default bill rates. Share on WhatsApp, thermal print or PDF. Not a bill: nothing goes to the Google Sheet. */
-(function(){
-var EK='mb_estimates',ES={dia:'6.5 inch',via:'Direct',casBy:'Company',supBy:'None'},EID=null,ELAST=null;
-try{Object.assign(TE,{"Bore estimate":"బోర్ అంచనా","Estimate":"అంచనా","ESTIMATE":"అంచనా","Estimated cost":"అంచనా ఖర్చు","Customer (optional)":"కస్టమర్ (ఐచ్ఛికం)","Phone (optional)":"ఫోన్ (ఐచ్ఛికం)","Village (optional)":"గ్రామం (ఐచ్ఛికం)","Bore size":"బోర్ సైజ్","Customer type":"కస్టమర్ రకం","Direct":"నేరుగా","Agent":"ఏజెంట్","Drilling feet":"డ్రిల్లింగ్ అడుగులు","Casing feet":"కేసింగ్ అడుగులు","Casing pipes by":"కేసింగ్ పైపులు ఎవరివి","Company":"కంపెనీ","Customer":"కస్టమర్","Support casing":"సపోర్ట్ కేసింగ్","None":"లేదు","Support casing feet":"సపోర్ట్ కేసింగ్ అడుగులు","Filter casing pipes":"ఫిల్టర్ కేసింగ్ పైపులు","Labour":"లేబర్","Rates (from Settings – change only for this estimate)":"రేట్లు (సెట్టింగ్స్ నుండి – ఈ అంచనాకు మాత్రమే మార్చండి)","Drill rate ₹/ft":"డ్రిల్ రేట్ ₹/అడుగు","Jump ₹ (empty = slabs)":"జంప్ ₹ (ఖాళీ = స్లాబులు)","Casing ₹/ft":"కేసింగ్ ₹/అడుగు","Support casing ₹/ft":"సపోర్ట్ కేసింగ్ ₹/అడుగు","Filter pipe ₹ each":"ఫిల్టర్ పైపు ₹ ఒక్కోటి","Labour ₹":"లేబర్ ₹","Discount ₹":"డిస్కౌంట్ ₹","↺ Default rates":"↺ డిఫాల్ట్ రేట్లు","Note for the customer":"కస్టమర్‌కు గమనిక","💬 WhatsApp":"💬 వాట్సాప్","🖨 Thermal print":"🖨 థర్మల్ ప్రింట్","📄 Share PDF":"📄 PDF షేర్","💾 Save":"💾 సేవ్","+ New":"+ కొత్తది","Saved estimates":"సేవ్ చేసిన అంచనాలు","Open":"తెరవండి","No saved estimates yet.":"ఇంకా సేవ్ చేసిన అంచనాలు లేవు.","Drilling":"డ్రిల్లింగ్","Company casing":"కంపెనీ కేసింగ్","Customer casing (fitting)":"కస్టమర్ కేసింగ్ (ఫిట్టింగ్)","Filter casing":"ఫిల్టర్ కేసింగ్","Discount":"డిస్కౌంట్","TOTAL":"మొత్తం","Estimated total":"అంచనా మొత్తం","Valid for":"చెల్లుబాటు","days":"రోజులు","This is an estimate. The final bill is made on the actual feet drilled and casing used.":"ఇది అంచనా మాత్రమే. అసలు డ్రిల్లింగ్ అడుగులు, వాడిన కేసింగ్ ప్రకారం తుది బిల్లు ఉంటుంది.","Enter the drilling feet":"డ్రిల్లింగ్ అడుగులు ఇవ్వండి","Saved":"సేవ్ అయింది","ft":"అడుగులు","pipes":"పైపులు","Date":"తేదీ","Estimate no.":"అంచనా నం.","Thank you":"ధన్యవాదాలు","Making PDF…":"PDF తయారవుతోంది…","Delete estimate":"అంచనా తొలగించు","Valid days":"చెల్లుబాటు రోజులు"});
-Object.assign(TAMIL,{"Bore estimate":"போர் மதிப்பீடு","Estimate":"மதிப்பீடு","ESTIMATE":"மதிப்பீடு","Estimated cost":"மதிப்பீட்டு செலவு","Customer (optional)":"வாடிக்கையாளர் (விருப்பம்)","Phone (optional)":"போன் (விருப்பம்)","Village (optional)":"கிராமம் (விருப்பம்)","Bore size":"போர் சைஸ்","Customer type":"வாடிக்கையாளர் வகை","Direct":"நேரடி","Agent":"ஏஜென்ட்","Drilling feet":"டிரில்லிங் அடி","Casing feet":"கேசிங் அடி","Casing pipes by":"கேசிங் பைப்புகள் யாருடையது","Company":"கம்பெனி","Customer":"வாடிக்கையாளர்","Support casing":"சப்போர்ட் கேசிங்","None":"இல்லை","Support casing feet":"சப்போர்ட் கேசிங் அடி","Filter casing pipes":"ஃபில்டர் கேசிங் பைப்புகள்","Labour":"கூலி","Drill rate ₹/ft":"டிரில் ரேட் ₹/அடி","Casing ₹/ft":"கேசிங் ₹/அடி","Labour ₹":"கூலி ₹","Discount ₹":"தள்ளுபடி ₹","💬 WhatsApp":"💬 வாட்ஸ்அப்","🖨 Thermal print":"🖨 தெர்மல் பிரிண்ட்","📄 Share PDF":"📄 PDF பகிர்","💾 Save":"💾 சேமி","+ New":"+ புதியது","Saved estimates":"சேமித்த மதிப்பீடுகள்","Open":"திற","Drilling":"டிரில்லிங்","TOTAL":"மொத்தம்","Estimated total":"மதிப்பீட்டு மொத்தம்","This is an estimate. The final bill is made on the actual feet drilled and casing used.":"இது மதிப்பீடு மட்டுமே. உண்மையான டிரில்லிங் அடி, பயன்படுத்திய கேசிங் படி இறுதி பில் இருக்கும்.","Enter the drilling feet":"டிரில்லிங் அடியை உள்ளிடவும்","Thank you":"நன்றி"});}catch(e){}
-function $e(id){return document.getElementById(id);}
-function num(id){var v=parseFloat(($e(id)||{}).value);return isNaN(v)?0:v;}
-function defs(){var R=rateSnap(),big=ES.dia==='8 inch';
-  return {eRate:big?R.Rate8:R.Rate65,eJump:'',eCas:ES.casBy==='Customer'?(big?R.CuCasing10:R.CuCasing7):(big?R.CoCasing10:R.CoCasing7),
-    eSup:ES.supBy==='Customer'?R.CuSupportRate:R.CoSupportRate,eFlt:(+(R.FilterPipeRate!=null&&R.FilterPipeRate>0?R.FilterPipeRate:S.FilterPipeRate)||400),eLab:R.Labour==null||isNaN(R.Labour)?0:+R.Labour};}
-var EDIRTY={};
-function fillRates(force){var D=defs();Object.keys(D).forEach(function(k){var el=$e(k);if(!el)return;if(force||!EDIRTY[k]){el.value=D[k]===''||D[k]==null||isNaN(D[k])&&k!=='eJump'?'':D[k];EDIRTY[k]=false;el.classList.add('def');}});}
-function segHtml(f,list){return '<div class="seg" data-ef="'+f+'">'+list.map(function(v){return '<button type="button" data-v="'+v+'" class="'+(ES[f]===v?'on':'')+'">'+esc(T(v))+'</button>';}).join('')+'</div>';}
-function fld(id,lab,type,ph){return '<div class="f"><label>'+esc(T(lab))+'</label><input autocomplete="off" id="'+id+'" type="'+(type||'number')+'"'+(type==='tel'?' inputmode="tel"':type?'':' inputmode="decimal" min="0" step="any"')+(ph?' placeholder="'+esc(ph)+'"':'')+'></div>';}
-function build(){if($e('estView'))return;var v=document.createElement('div');v.id='estView';
-  v.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;width:100%;min-height:100%;z-index:9000;overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch';
-  /* 26-Dec (iPhone): while the estimate is open the Bill page is hidden, so the estimate shows as its own page on every iPhone */
-  var st=document.createElement('style');st.textContent='html.mbEst body>*:not(#estView){display:none!important}html.mbEst #estView{position:relative!important;min-height:100vh}html.mbEst,html.mbEst body{overflow:auto!important}';document.head.appendChild(st);
-  v.innerHTML='<header style="position:sticky;top:0"><span style="display:flex;align-items:center;gap:8px"><button type="button" id="eBack" style="background:transparent;color:inherit;border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:4px 10px;font-size:20px;font-weight:700">⌂</button><h1 style="margin:0;font-size:19px">🧮 '+esc(T('Bore estimate'))+'</h1></span><button type="button" id="eNew" class="btn sm alt" style="width:auto">'+esc(T('+ New'))+'</button></header>'
-  +'<main style="padding:12px;max-width:760px;margin:0 auto">'
-  +'<section class="card"><div class="row">'+fld('eName','Customer (optional)','text')+fld('ePhone','Phone (optional)','tel')+'</div><div class="row">'+fld('eVil','Village (optional)','text')+fld('eValid','Valid days')+'</div></section>'
-  +'<section class="card"><div class="f"><label>'+esc(T('Bore size'))+'</label>'+segHtml('dia',['6.5 inch','8 inch'])+'</div>'
-  +'<div class="f"><label>'+esc(T('Customer type'))+'</label>'+segHtml('via',['Direct','Agent'])+'</div>'
-  +'<div class="row">'+fld('eFt','Drilling feet')+fld('eCasFt','Casing feet')+'</div>'
-  +'<div class="f"><label>'+esc(T('Casing pipes by'))+'</label>'+segHtml('casBy',['Company','Customer'])+'</div>'
-  +'<div class="f"><label>'+esc(T('Support casing'))+'</label>'+segHtml('supBy',['None','Company','Customer'])+'</div>'
-  +'<div class="row" id="eSupRow">'+fld('eSupFt','Support casing feet')+'<div></div></div>'
-  +'<div class="row">'+fld('eFltN','Filter casing pipes')+fld('eDisc','Discount ₹')+'</div></section>'
-  +'<section class="card"><h2 style="font-size:15px;margin:0 0 8px">'+esc(T('Rates (from Settings – change only for this estimate)'))+'</h2>'
-  +'<div class="row">'+fld('eRate','Drill rate ₹/ft')+fld('eJump','Jump ₹ (empty = slabs)')+'</div><div class="hint" id="eSlabHint"></div>'
-  +'<div class="row">'+fld('eCas','Casing ₹/ft')+fld('eSup','Support casing ₹/ft')+'</div><div class="row">'+fld('eFlt','Filter pipe ₹ each')+fld('eLab','Labour ₹')+'</div>'
-  +'<button type="button" class="btn alt" id="eDef" style="margin-top:8px">'+esc(T('↺ Default rates'))+'</button></section>'
-  +'<section class="card"><h2 style="font-size:15px;margin:0 0 8px">'+esc(T('Estimated cost'))+'</h2><div id="eSum"></div>'
-  +'<div class="f"><label>'+esc(T('Note for the customer'))+'</label><input autocomplete="off" id="eNote" type="text"></div>'
-  +'<div class="msg err" id="eErr"></div>'
-  +'<div class="btns"><button type="button" class="btn" id="eWa">'+esc(T('💬 WhatsApp'))+'</button><button type="button" class="btn" id="ePrint">'+esc(T('🖨 Thermal print'))+'</button><button type="button" class="btn" id="ePdf">'+esc(T('📄 Share PDF'))+'</button><button type="button" class="btn alt" id="eSave">'+esc(T('💾 Save'))+'</button></div><div class="hint" id="eMsg"></div></section>'
-  +'<section class="card"><h2 style="font-size:15px;margin:0 0 8px">'+esc(T('Saved estimates'))+'</h2><div id="eList"></div></section></main>';
-  document.body.appendChild(v);
-  v.addEventListener('click',function(ev){var b=ev.target.closest('.seg[data-ef] button');if(!b)return;var f=b.parentNode.getAttribute('data-ef');ES[f]=b.getAttribute('data-v');
-    Array.prototype.forEach.call(b.parentNode.children,function(x){x.classList.toggle('on',x===b);});if(f==='dia'){EDIRTY.eRate=false;EDIRTY.eCas=false;}if(f==='casBy')EDIRTY.eCas=false;if(f==='supBy')EDIRTY.eSup=false;fillRates();upd();});
-  v.addEventListener('input',function(ev){var id=ev.target.id;if(['eRate','eJump','eCas','eSup','eFlt','eLab'].indexOf(id)>=0){EDIRTY[id]=true;ev.target.classList.remove('def');}upd();});
-  $e('eBack').addEventListener('click',close);$e('eNew').addEventListener('click',function(){reset();});
-  $e('eDef').addEventListener('click',function(){fillRates(true);upd();});
-  $e('eSave').addEventListener('click',save);
-  $e('eWa').addEventListener('click',async function(){var r=ok();if(!r)return;var t=waTxt(r),ph=String(r.phone||'').replace(/\D/g,'').slice(-10);
-    if(NATIVE&&window.AndroidPrinter.shareText){window.AndroidPrinter.shareText(T('Bore estimate'),t);return;}
-    if(ph.length===10){location.href='https://wa.me/91'+ph+'?text='+encodeURIComponent(t);return;}
-    if(navigator.share){try{await navigator.share({text:t});}catch(e){}return;}location.href='https://wa.me/?text='+encodeURIComponent(t);});
-  $e('ePrint').addEventListener('click',function(){var r=ok();if(!r)return;var L=printLangs(),out=[];
-    if(L.indexOf('en')>=0)out=Array.prototype.slice.call(escpos(plain(r)));if(L.indexOf('te')>=0)out=out.concat(rasterEsc(rowsCanvas(rows(r))));
-    printRaw(new Uint8Array(out),$e('eMsg'));});
-  $e('ePdf').addEventListener('click',async function(){var r=ok();if(!r)return;$e('eMsg').textContent=T('Making PDF…');
-    try{var pdf=makePdf([a4(r)],false,true),nm=(r.id||'Estimate')+(r.name?' - '+r.name.replace(/[^\w\u0C00-\u0C7F\u0B80-\u0BFF ]+/g,'').trim():'')+'.pdf';
-      if(NATIVE&&typeof window.AndroidPrinter.sharePdf==='function'){window.AndroidPrinter.sharePdf(nm,u8b64(pdf));$e('eMsg').textContent='';return;}
-      var f=new File([pdf],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nm});}catch(e){}$e('eMsg').textContent='';return;}
-      var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();a.remove();$e('eMsg').textContent=T('Saved')+' '+nm;}catch(e){$e('eMsg').textContent='PDF: '+e.message;}});
-  $e('eList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var L=list(),o=b.getAttribute('data-eo'),d=b.getAttribute('data-ed');
-    if(o!=null){var x=L.filter(function(e){return e.id===o;})[0];if(x)load(x);}
-    if(d!=null){if(!confirm('Delete estimate '+d+'?'))return;setList(L.filter(function(e){return e.id!==d;}));if(EID===d)EID=null;drawList();}});}
-function list(){try{return JSON.parse(localStorage.getItem(EK)||'[]')||[];}catch(e){return [];}}
-function setList(L){try{localStorage.setItem(EK,JSON.stringify(L.slice(0,100)));}catch(e){}}
-function calc(){var R=rateSnap(),d=num('eFt'),k=num('eRate'),jv=parseFloat($e('eJump').value),ag=ES.via==='Agent',TS=parseSlabs(R.DrillSlabs),sl=[];
-  if(d>0){if(TS.length)sl=tierSlabs(d,k,TS,ag,isNaN(jv)?null:jv);else{var j=isNaN(jv)?(ag?R.JumpAgent:R.JumpDirect):jv,s=+R.BaseDepth||d,z=+R.SlabSize,x=Math.max(0,d-s),f=z>0?Math.floor(x/z):0,rm=x-f*z;
-    sl.push({from:0,to:Math.min(d,s),ft:Math.min(d,s),rate:k});for(var i=1;i<=f;i++)sl.push({from:s+(i-1)*z,to:s+i*z,ft:z,rate:k+i*(+j||0)});if(rm>0)sl.push({from:s+f*z,to:d,ft:rm,rate:k+(f+1)*(+j||0)});}}
-  var r={id:EID,date:today(),name:$e('eName').value.trim(),phone:$e('ePhone').value.trim(),vil:$e('eVil').value.trim(),valid:num('eValid'),dia:ES.dia,via:ES.via,casBy:ES.casBy,supBy:ES.supBy,
-    ft:d,k:k,jump:isNaN(jv)?'':jv,slabs:sl.filter(function(q){return q.ft>0;}),casFt:num('eCasFt'),rCas:num('eCas'),supFt:ES.supBy==='None'?0:num('eSupFt'),rSup:num('eSup'),fltN:num('eFltN'),rFlt:num('eFlt'),lab:num('eLab'),disc:num('eDisc'),note:$e('eNote').value.trim()};
-  r.drill=0;r.slabs.forEach(function(q){q.amt=q.ft*q.rate;r.drill+=q.amt;});r.cas=r.casFt*r.rCas;r.sup=r.supFt*r.rSup;r.flt=r.fltN*r.rFlt;
-  r.total=r.drill+r.cas+r.sup+r.flt+r.lab-r.disc;return r;}
-function lines(r){var L=[];L.push([T('Drilling')+' '+r.ft+' '+T('ft')+' ('+r.dia+')',r.drill]);
-  if(r.casFt)L.push([(r.casBy==='Customer'?T('Customer casing (fitting)'):T('Company casing'))+' '+r.casFt+' '+T('ft')+' × '+inr(r.rCas),r.cas]);
-  if(r.supFt)L.push([T('Support casing')+' '+r.supFt+' '+T('ft')+' × '+inr(r.rSup),r.sup]);
-  if(r.fltN)L.push([T('Filter casing')+' '+r.fltN+' '+T('pipes')+' × '+inr(r.rFlt),r.flt]);
-  if(r.lab)L.push([T('Labour'),r.lab]);if(r.disc)L.push([T('Discount'),-r.disc]);return L;}
-function slabTxt(q){return q.from+'–'+q.to+' '+T('ft')+': '+q.ft+' × ₹'+inr(q.rate);}
-function upd(){var r=calc();ELAST=r;$e('eSupRow').style.display=ES.supBy==='None'?'none':'';
-  var R=rateSnap(),TS=parseSlabs(R.DrillSlabs);$e('eSlabHint').textContent=TS.length&&$e('eJump').value===''?T('Drill')+' ₹'+inr(r.k)+'/ft '+T('up to')+' '+TS[0].from+' ft · '+TS.map(function(x){return x.from+'–'+x.to+' ft: +₹'+(ES.via==='Agent'?x.ja:x.jc)+' / '+x.step+' ft';}).join(' · '):'';
-  var h='';function ln(a,b,big){h+='<div class="tot'+(big?' big':'')+'"><span>'+esc(a)+'</span><span>'+(b<0?'− ₹ '+inr(-b):'₹ '+inr(b))+'</span></div>';}
-  lines(r).forEach(function(x,i){ln(x[0],x[1]);if(i===0&&r.slabs.length>1)h+='<div class="hint" style="margin:-2px 0 6px">'+r.slabs.map(function(q){return esc(slabTxt(q));}).join('<br>')+'</div>';});
-  ln(T('Estimated total'),r.total,true);$e('eSum').innerHTML=r.ft>0?h:'<div class="hint">'+esc(T('Enter the drilling feet'))+'</div>';$e('eErr').textContent='';}
-function ok(){var r=calc();if(!(r.ft>0)){$e('eErr').textContent=T('Enter the drilling feet');return null;}if(!r.id)r.id=newId();return r;}
-function newId(){var d=today().split('-'),p='EST-'+d[2]+MON[+d[1]-1]+d[0].slice(2)+'-',m=0;list().forEach(function(e){if(String(e.id).indexOf(p)===0)m=Math.max(m,+String(e.id).slice(p.length)||0);});return p+(m+1);}
-function save(){var r=ok();if(!r)return;EID=r.id;var L=list().filter(function(e){return e.id!==r.id;});r.saved=new Date().toISOString();L.unshift(r);setList(L);drawList();$e('eMsg').textContent='✓ '+T('Saved')+' '+r.id;}
-function drawList(){var L=list();$e('eList').innerHTML=L.length?L.slice(0,30).map(function(e){return '<div class="tot" style="align-items:center;gap:8px"><span><b>'+esc(e.id)+'</b> · '+esc(dmy(e.date))+'<br><small>'+esc([e.name,e.phone,e.vil].filter(Boolean).join(' · ')||'—')+' · '+e.ft+' ft · ₹'+inr(e.total)+'</small></span><span style="display:flex;gap:6px"><button type="button" class="btn sm" data-eo="'+esc(e.id)+'">'+esc(T('Open'))+'</button><button type="button" class="btn sm alt" data-ed="'+esc(e.id)+'">🗑</button></span></div>';}).join(''):'<div class="hint">'+esc(T('No saved estimates yet.'))+'</div>';}
-function seg(){Array.prototype.forEach.call(document.querySelectorAll('#estView .seg[data-ef]'),function(g){var f=g.getAttribute('data-ef');Array.prototype.forEach.call(g.children,function(b){b.classList.toggle('on',b.getAttribute('data-v')===ES[f]);});});}
-function reset(){EID=null;ES={dia:'6.5 inch',via:'Direct',casBy:'Company',supBy:'None'};EDIRTY={};['eName','ePhone','eVil','eFt','eCasFt','eSupFt','eFltN','eDisc','eNote','eJump'].forEach(function(i){$e(i).value='';});$e('eValid').value='15';seg();fillRates(true);upd();$e('eMsg').textContent='';window.scrollTo(0,0);$e('estView').scrollTop=0;}
-function load(e){EID=e.id;ES={dia:e.dia,via:e.via,casBy:e.casBy,supBy:e.supBy};seg();EDIRTY={eRate:1,eJump:1,eCas:1,eSup:1,eFlt:1,eLab:1};
-  var m={eName:e.name,ePhone:e.phone,eVil:e.vil,eValid:e.valid||'',eFt:e.ft,eCasFt:e.casFt||'',eSupFt:e.supFt||'',eFltN:e.fltN||'',eDisc:e.disc||'',eNote:e.note||'',eRate:e.k,eJump:e.jump,eCas:e.rCas,eSup:e.rSup,eFlt:e.rFlt,eLab:e.lab};
-  Object.keys(m).forEach(function(k){$e(k).value=m[k]==null?'':m[k];$e(k).classList.remove('def');});upd();$e('eMsg').textContent=T('Estimate')+' '+e.id;$e('estView').scrollTop=0;}
-function validTxt(r){return r.valid?T('Valid for')+' '+r.valid+' '+T('days'):'';}
-function plain(r){var w=+S.width||32,dash='-'.repeat(w),L=[];var c=function(t){return center(t,w);};
-  L.push(c(S.company||''));if(S.address)L.push(wrap(S.address,w));if(S.phone)L.push(c('Ph: '+S.phone));L.push(dash,c('BORE ESTIMATE'),dash);
-  L.push(pad('Estimate no.',r.id,w),pad('Date',dmy(r.date),w));if(r.name)L.push(pad('Customer',r.name,w));if(r.phone)L.push(pad('Phone',r.phone,w));if(r.vil)L.push(pad('Village',r.vil,w));
-  L.push(pad('Bore size',r.dia,w),dash);
-  lines(r).forEach(function(x,i){L.push(pad(x[0].replace(/[^\x20-\x7E]/g,'x'),(x[1]<0?'-':'')+inr(Math.abs(x[1])),w));if(i===0&&r.slabs.length>1)r.slabs.forEach(function(q){L.push('  '+q.from+'-'+q.to+' ft: '+q.ft+' x '+inr(q.rate));});});
-  L.push(dash,pad('ESTIMATED TOTAL','Rs '+inr(r.total),w),dash);if(r.note)L.push(r.note);if(r.valid)L.push('Valid for '+r.valid+' days');
-  L.push(wrap('This is an estimate. The final bill is made on the actual feet drilled and casing used.',w),'',c('Thank you'));return L.join('\n');}
-function rows(r){var R=[{t:'c',a:S.company||'',big:1}];if(S.address)R.push({t:'c',a:S.address});if(S.phone)R.push({t:'c',a:'📞 '+S.phone});
-  R.push({t:'dash'},{t:'c',a:T('Bore estimate'),big:1},{t:'dash'},{t:'lr',a:T('Estimate no.'),b:r.id},{t:'lr',a:T('Date'),b:dmy(r.date)});
-  if(r.name)R.push({t:'lr',a:T('Customer'),b:r.name});if(r.phone)R.push({t:'lr',a:'📞',b:r.phone});if(r.vil)R.push({t:'lr',a:T('Village (optional)').replace(/\s*\(.*\)/,''),b:r.vil});R.push({t:'dash'});
-  lines(r).forEach(function(x,i){R.push({t:'lr',a:x[0],b:(x[1]<0?'− ':'')+inr(Math.abs(x[1]))});if(i===0&&r.slabs.length>1)r.slabs.forEach(function(q){R.push({t:'h',a:'  '+slabTxt(q)});});});
-  R.push({t:'eq'},{t:'lr',a:T('Estimated total'),b:'₹'+inr(r.total),big:1},{t:'eq'});if(r.note)R.push({t:'h',a:r.note});if(r.valid)R.push({t:'h',a:validTxt(r)});
-  R.push({t:'c',a:T('This is an estimate. The final bill is made on the actual feet drilled and casing used.')},{t:'c',a:T('Thank you')});return R;}
-function waTxt(r){var L=['*'+(S.company||'')+'*','*'+T('Bore estimate')+'* '+r.id+' · '+dmy(r.date)];
-  if(r.name||r.phone||r.vil)L.push(['👤 '+(r.name||''),r.phone,r.vil].filter(function(x){return x&&x!=='👤 ';}).join(' · '));
-  L.push(T('Bore size')+': '+r.dia,'');
-  lines(r).forEach(function(x,i){L.push('• '+x[0]+': '+(x[1]<0?'− ':'')+'₹'+inr(Math.abs(x[1])));if(i===0&&r.slabs.length>1)r.slabs.forEach(function(q){L.push('   '+slabTxt(q));});});
-  L.push('','*'+T('Estimated total')+': ₹'+inr(r.total)+'*');if(r.note)L.push(r.note);if(r.valid)L.push(validTxt(r));
-  L.push('_'+T('This is an estimate. The final bill is made on the actual feet drilled and casing used.')+'_');if(S.phone)L.push('📞 '+S.phone);L.push(T('Thank you')+' 🙏');return L.join('\n');}
-function a4(r){var W=1240,H=1754,M=90,cv=document.createElement('canvas'),x=cv.getContext('2d'),F='system-ui,"Segoe UI",Roboto,"Noto Sans Telugu","Noto Sans Tamil",sans-serif',G=getComputedStyle(document.documentElement).getPropertyValue('--g').trim()||'#1B4D42',y;
-  cv.width=W;cv.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  function t(s,X,Y,f,c,al){x.font=f+' '+F;x.fillStyle=c||'#111';x.textAlign=al||'left';x.textBaseline='alphabetic';x.fillText(String(s),X,Y,W-2*M);}
-  x.fillStyle=G;x.fillRect(0,0,W,210);t(S.company||'',M,95,'bold 54px','#fff');t([S.address,S.phone?'📞 '+S.phone:''].filter(Boolean).join('  ·  '),M,150,'28px','#eef');
-  t(T('ESTIMATE'),W-M,95,'bold 50px','#fff','right');t(r.id+'  ·  '+dmy(r.date),W-M,150,'28px','#eef','right');
-  y=290;var who=[[T('Customer'),r.name],['📞',r.phone],[T('Village (optional)').replace(/\s*\(.*\)/,''),r.vil],[T('Bore size'),r.dia+(r.via==='Agent'?' · '+T('Agent'):'')]].filter(function(a){return a[1];});
-  who.forEach(function(a){t(a[0],M,y,'26px','#555');t(a[1],M+260,y,'bold 30px');y+=50;});y+=20;
-  x.fillStyle=G;x.fillRect(M,y,W-2*M,64);t(T('Estimated cost'),M+20,y+43,'bold 28px','#fff');t('₹',W-M-20,y+43,'bold 28px','#fff','right');y+=64;
-  lines(r).forEach(function(a,i){y+=58;t(a[0],M+20,y,'30px');t((a[1]<0?'− ':'')+inr(Math.abs(a[1])),W-M-20,y,'bold 30px','#111','right');
-    if(i===0&&r.slabs.length>1)r.slabs.forEach(function(q){y+=42;t(slabTxt(q)+' = '+inr(q.amt),M+60,y,'24px','#555');});
-    y+=22;x.fillStyle='#ddd';x.fillRect(M,y,W-2*M,2);});
-  y+=30;x.fillStyle='#F1F6F4';x.fillRect(M,y,W-2*M,96);x.fillStyle=G;x.fillRect(M,y,10,96);t(T('Estimated total'),M+30,y+62,'bold 36px',G);t('₹ '+inr(r.total),W-M-20,y+64,'bold 44px',G,'right');y+=150;
-  if(r.note){t(r.note,M,y,'28px');y+=50;}if(r.valid){t(validTxt(r),M,y,'26px','#555');y+=50;}
-  x.font='italic 24px '+F;var wds=T('This is an estimate. The final bill is made on the actual feet drilled and casing used.').split(' '),ln='';x.fillStyle='#666';x.textAlign='left';
-  wds.forEach(function(w){var tr=ln?ln+' '+w:w;if(x.measureText(tr).width>W-2*M){x.fillText(ln,M,y);y+=36;ln=w;}else ln=tr;});if(ln)x.fillText(ln,M,y);
-  t(T('Thank you'),W/2,H-80,'bold 30px',G,'center');return cv;}
-function open(){build();var v=$e('estView');if(v.parentNode!==document.body||document.body.lastElementChild!==v)document.body.appendChild(v);v.style.display='';document.documentElement.classList.add('mbEst');window.scrollTo(0,0);if(!$e('eValid').value&&!EID)reset();else{fillRates();upd();}drawList();}
-function close(){var v=$e('estView');if(v)v.style.display='none';document.documentElement.classList.remove('mbEst');document.body.style.overflow='';if(/#est$/.test(location.hash)&&document.getElementById('offHome')){location.href='index.html';}}
-window.ESTOPEN=open;
-})();
-</script>
+
 <script id="office-js">/* Office app (26-Dec-2026): this page is one tile of the office app – ⌂ Home button, open a screen from the home page, Stocks */
 (function(){'use strict';var P='bill';
 function q(s){return document.querySelector(s);}
@@ -2635,7 +2640,7 @@ function setOnly(){var st=document.createElement('style');st.textContent='header
 function route(){
   if(P==='bill'&&H==='est'){/* 26-Dec: iPhone – keep trying; if this phone still has an old Bill page saved, load the new one once */
     var tr=0,op=function(){if(window.ESTOPEN){try{window.ESTOPEN();sessionStorage.removeItem('mb_est_rl');}catch(e){alert('Estimate: '+(e&&e.message||e));}return;}
-      if(tr++<40){setTimeout(op,150);return;}
+      if(tr++<110){setTimeout(op,150);return;}
       if(!sessionStorage.getItem('mb_est_rl')){sessionStorage.setItem('mb_est_rl','1');location.replace('bill.html?r='+Date.now()+'#est');}
       else{sessionStorage.removeItem('mb_est_rl');alert('Estimate needs the latest MB Office. Connect to the internet, close the app fully and open it again.');}};op();return;}
   if(P==='bill'){if(H==='entry'){click('#secrow [data-sec="bores"],nav .secrow [data-sec="bores"]');click('[data-tab="entry"]');}
