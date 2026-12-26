@@ -509,14 +509,27 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 /* Large storage: bores, payments and customers live in IndexedDB (hundreds of MB) instead of the 5 MB localStorage.
    The app script below is started only after that data has been read. If IndexedDB is not available it falls back to localStorage. */
 (function(){var KEYS=["mbHistory","mbPayments","mbCustomers"];window.IDBC={};window.IDB=null;
-  function run(){if(window.__APPRAN)return;window.__APPRAN=true;var s=document.createElement("script");s.text=document.getElementById("appjs").textContent;document.body.appendChild(s);}
+  function run(){if(window.__APPRAN)return;window.__APPRAN=true;var errs=[],oe=window.onerror;
+    window.onerror=function(m,src,l,c){errs.push(String(m)+(l?" (line "+l+(c?":"+c:"")+")":""));if(oe)try{return oe.apply(this,arguments);}catch(x){}};
+    var s=document.createElement("script");s.text=document.getElementById("appjs").textContent;try{document.body.appendChild(s);}catch(e){errs.push(String(e&&e.message||e));}
+    window.onerror=oe;if(!window.__APPOK)failed(errs[0]||"unknown error");}
+  /* 95 (26-Dec-2026): if the Bill app cannot start, say so on screen (instead of showing an empty form) with the reason and a fix button */
+  function failed(why){try{var te=/te/.test(localStorage.getItem("mb_off_lang")||localStorage.getItem("mbLang")||"");var d=document.createElement("div");d.id="appFail";
+    d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:14px 16px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3)";
+    d.innerHTML="<b>"+(te?"బిల్ పేజీ మొదలవలేదు":"The Bill page could not start")+"</b><br><small style=\"opacity:.9;word-break:break-word\"></small><div style=\"display:flex;gap:8px;margin-top:10px;flex-wrap:wrap\"><button type=\"button\" id=\"afR\" style=\"padding:8px 14px;border:0;border-radius:8px;font-weight:700\">"+(te?"మళ్లీ లోడ్":"Reload")+"</button><button type=\"button\" id=\"afC\" style=\"padding:8px 14px;border:0;border-radius:8px;font-weight:700\">"+(te?"పాత కాపీ తీసి లోడ్":"Get the latest app and reload")+"</button></div>";
+    d.querySelector("small").textContent=why+" · "+(te?"ఈ స్క్రీన్ ఫోటో పంపండి":"send a screenshot of this");document.body.appendChild(d);
+    d.querySelector("#afR").onclick=function(){location.reload();};
+    d.querySelector("#afC").onclick=function(){var go=function(){location.replace(location.pathname+"?r="+Date.now()+location.hash);};
+      try{var w=[];if(window.caches&&caches.keys)w.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}));
+        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)w.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister();}));}));
+        Promise.all(w).then(go,go);setTimeout(go,3000);}catch(e){go();}};}catch(e){alert("The Bill page could not start: "+why);}}
   try{var rq=indexedDB.open("mbData",1);
     rq.onupgradeneeded=function(){rq.result.createObjectStore("kv");};
     rq.onsuccess=function(){try{var db=rq.result,tx=db.transaction("kv","readonly"),st=tx.objectStore("kv");
         KEYS.forEach(function(k){var g=st.get(k);g.onsuccess=function(){if(typeof g.result==="string")window.IDBC[k]=g.result;};});
         tx.oncomplete=function(){window.IDB=db;if(window.__APPRAN&&!window.__RELOADED){window.__RELOADED=1;location.reload();return;}run();};tx.onerror=tx.onabort=function(){run();};}catch(e){run();}};
     rq.onerror=rq.onblocked=function(){run();};}catch(e){run();}
-  setTimeout(run,15000);
+  setTimeout(run,6000);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 })();
 </script>
@@ -1924,7 +1937,7 @@ $("cImpFile").addEventListener("change",function(){var f=this.files&&this.files[
 
 
 // ---------- storage meter, version, restore ----------
-var APPVER="94 · 26-Dec-2026";
+var APPVER="95 · 26-Dec-2026";
 function perBoreBytes(){/* size of one bore (with its payments) – not the logo/QR pictures and settings */
   function ks(k){var v="";try{v=(window.IDB&&window.IDBC[k]!=null)?window.IDBC[k]:(localStorage.getItem(k)||"");}catch(e){}return String(v||"").length*2;}
   var n=H.length,d=ks("mbHistory")+ks("mbPayments");return Math.max(3000,n?Math.round(d/n):3000);}
@@ -2472,6 +2485,7 @@ function close(){var v=$e('estView');if(v)v.style.display='none';document.docume
 window.ESTOPEN=open;
 })();
 
+window.__APPOK=1;
 })();
 </script>
 <script>window.MBC={set:'tab-settings',up:'btnSyncAll',down:'btnRestore',skey:'mbSettings'};</script>
