@@ -177,7 +177,7 @@ function mbSha256(str){var u=unescape(encodeURIComponent(str)),b=[],i;for(i=0;i<
 function mbRigHash(rig,pw){return mbSha256('MB|'+String(rig||'').trim()+'|'+String(pw||'').trim());}
 </script>
 <script>(function(){'use strict';
-var OVER='2.2 · 26-Dec-2026';
+var OVER='2.3 · 26-Dec-2026';
 function $(i){return document.getElementById(i);}
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}

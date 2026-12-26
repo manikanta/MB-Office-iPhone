@@ -2481,7 +2481,9 @@ function fillRates(force){var D=defs();Object.keys(D).forEach(function(k){var el
 function segHtml(f,list){return '<div class="seg" data-ef="'+f+'">'+list.map(function(v){return '<button type="button" data-v="'+v+'" class="'+(ES[f]===v?'on':'')+'">'+esc(T(v))+'</button>';}).join('')+'</div>';}
 function fld(id,lab,type,ph){return '<div class="f"><label>'+esc(T(lab))+'</label><input autocomplete="off" id="'+id+'" type="'+(type||'number')+'"'+(type==='tel'?' inputmode="tel"':type?'':' inputmode="decimal" min="0" step="any"')+(ph?' placeholder="'+esc(ph)+'"':'')+'></div>';}
 function build(){if($e('estView'))return;var v=document.createElement('div');v.id='estView';
-  v.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch';
+  v.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;width:100%;min-height:100%;z-index:9000;overflow:auto;background:var(--bg);-webkit-overflow-scrolling:touch';
+  /* 26-Dec (iPhone): while the estimate is open the Bill page is hidden, so the estimate shows as its own page on every iPhone */
+  var st=document.createElement('style');st.textContent='html.mbEst body>*:not(#estView){display:none!important}html.mbEst #estView{position:relative!important;min-height:100vh}html.mbEst,html.mbEst body{overflow:auto!important}';document.head.appendChild(st);
   v.innerHTML='<header style="position:sticky;top:0"><span style="display:flex;align-items:center;gap:8px"><button type="button" id="eBack" style="background:transparent;color:inherit;border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:4px 10px;font-size:20px;font-weight:700">⌂</button><h1 style="margin:0;font-size:19px">🧮 '+esc(T('Bore estimate'))+'</h1></span><button type="button" id="eNew" class="btn sm alt" style="width:auto">'+esc(T('+ New'))+'</button></header>'
   +'<main style="padding:12px;max-width:760px;margin:0 auto">'
   +'<section class="card"><div class="row">'+fld('eName','Customer (optional)','text')+fld('ePhone','Phone (optional)','tel')+'</div><div class="row">'+fld('eVil','Village (optional)','text')+fld('eValid','Valid days')+'</div></section>'
@@ -2588,8 +2590,8 @@ function a4(r){var W=1240,H=1754,M=90,cv=document.createElement('canvas'),x=cv.g
   x.font='italic 24px '+F;var wds=T('This is an estimate. The final bill is made on the actual feet drilled and casing used.').split(' '),ln='';x.fillStyle='#666';x.textAlign='left';
   wds.forEach(function(w){var tr=ln?ln+' '+w:w;if(x.measureText(tr).width>W-2*M){x.fillText(ln,M,y);y+=36;ln=w;}else ln=tr;});if(ln)x.fillText(ln,M,y);
   t(T('Thank you'),W/2,H-80,'bold 30px',G,'center');return cv;}
-function open(){build();var v=$e('estView');v.style.display='';document.body.style.overflow='hidden';if(!$e('eValid').value&&!EID)reset();else{fillRates();upd();}drawList();}
-function close(){var v=$e('estView');if(v)v.style.display='none';document.body.style.overflow='';if(/#est$/.test(location.hash)&&document.getElementById('offHome')){location.href='index.html';}}
+function open(){build();var v=$e('estView');if(v.parentNode!==document.body||document.body.lastElementChild!==v)document.body.appendChild(v);v.style.display='';document.documentElement.classList.add('mbEst');window.scrollTo(0,0);if(!$e('eValid').value&&!EID)reset();else{fillRates();upd();}drawList();}
+function close(){var v=$e('estView');if(v)v.style.display='none';document.documentElement.classList.remove('mbEst');document.body.style.overflow='';if(/#est$/.test(location.hash)&&document.getElementById('offHome')){location.href='index.html';}}
 window.ESTOPEN=open;
 })();
 </script>
@@ -2631,7 +2633,11 @@ function setOnly(){var st=document.createElement('style');st.textContent='header
     if(P==='rep'){['#sUrl','#sKey'].forEach(function(id){var e=q(id);if(e){var f=e.closest('.f')||e;f.style.display='none';}});var b=q('#sSave');if(b)b.style.display='none';}};
   hide();setInterval(function(){hide();try{var fe=window.frameElement;if(fe){var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);if(Math.abs((parseInt(fe.style.height,10)||0)-h)>4)fe.style.height=h+'px';}}catch(e){}},600);}
 function route(){
-  if(P==='bill'&&H==='est'){var tr=0,op=function(){if(window.ESTOPEN)window.ESTOPEN();else if(tr++<20)setTimeout(op,150);};op();return;}
+  if(P==='bill'&&H==='est'){/* 26-Dec: iPhone – keep trying; if this phone still has an old Bill page saved, load the new one once */
+    var tr=0,op=function(){if(window.ESTOPEN){try{window.ESTOPEN();sessionStorage.removeItem('mb_est_rl');}catch(e){alert('Estimate: '+(e&&e.message||e));}return;}
+      if(tr++<40){setTimeout(op,150);return;}
+      if(!sessionStorage.getItem('mb_est_rl')){sessionStorage.setItem('mb_est_rl','1');location.replace('bill.html?r='+Date.now()+'#est');}
+      else{sessionStorage.removeItem('mb_est_rl');alert('Estimate needs the latest MB Office. Connect to the internet, close the app fully and open it again.');}};op();return;}
   if(P==='bill'){if(H==='entry'){click('#secrow [data-sec="bores"],nav .secrow [data-sec="bores"]');click('[data-tab="entry"]');}
     else if(H==='pentry'){click('nav .secrow [data-sec="pay"]');click('[data-tab="pentry"]');}
     else if(H==='settings'){var t=q('#tab-settings');if(t&&t.classList.contains('hidden'))click('#btnGear');}
