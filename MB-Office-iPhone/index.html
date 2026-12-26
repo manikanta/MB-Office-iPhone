@@ -177,7 +177,7 @@ function mbSha256(str){var u=unescape(encodeURIComponent(str)),b=[],i;for(i=0;i<
 function mbRigHash(rig,pw){return mbSha256('MB|'+String(rig||'').trim()+'|'+String(pw||'').trim());}
 </script>
 <script>(function(){'use strict';
-var OVER='1.5 · 26-Dec-2026';
+var OVER='1.7 · 26-Dec-2026';
 function $(i){return document.getElementById(i);}
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -212,7 +212,8 @@ function applyLang(){document.documentElement.lang=LG();Array.prototype.forEach.
 function setLang(l){Object.keys(LANGK).forEach(function(k){s(LANGK[k],l);});applyLang();draw();Array.prototype.forEach.call(document.querySelectorAll('.appf iframe'),function(fr){try{fr.contentWindow.location.reload();}catch(e){}});}
 /* ---------- settings of the four apps ---------- */
 var SK=['mbSettings','mb_vendor_settings','mb_emp_settings','mb_rep_settings'];
-function conn(){var o=gj('mbSettings',{})||{};if(!o.mailUrl)SK.some(function(k){var x=gj(k,{});if(x&&x.mailUrl){o=x;return true;}});return {url:o.mailUrl||'',key:o.mailKey||''};}
+var DEFURL='https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec';
+function conn(){var o=gj('mbSettings',{})||{};if(!o.mailUrl)SK.some(function(k){var x=gj(k,{});if(x&&x.mailUrl){o=x;return true;}});return {url:o.mailUrl||DEFURL,key:o.mailKey||''};}
 function setConn(u,k){SK.forEach(function(n){var x=gj(n,{})||{};x.mailUrl=u;x.mailKey=k;sj(n,x);});}
 async function post(body){var c=conn();var r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:c.key},body))});return r.json();}
 /* ---------- admin ---------- */
@@ -257,7 +258,7 @@ function drawSet(){var adm=isAdm(),FS=parseFloat(g('mb_font','1'))||1,m=g('mb_mo
   var L=rigs(),cur=g('mb_bill_rig','')||L[0];$('oRig').innerHTML=L.map(function(r,i){return '<option value="'+esc(r)+'">R'+(i+1)+' · '+esc(r)+'</option>';}).join('');$('oRig').value=L.indexOf(cur)>=0?cur:L[0];$('oRig').disabled=!adm;
   var on=onTiles();$('oTog').innerHTML=TILES.filter(function(t){return t.k!=='set';}).map(function(t){return '<label><img alt="" src="'+(LOGO[t.img]||'')+'">'+esc(T(t.n))+'<span class="switch"><input type="checkbox" data-tile="'+t.k+'"'+(on[t.k]?' checked':'')+(adm?'':' disabled')+'><i></i></span></label>';}).join('');
   drawRigs(adm);
-  var c=conn();$('oUrl').value=c.url;$('oKey').value=c.key;$('oUrl').disabled=$('oKey').disabled=!adm;$('oKeyW').classList.toggle('hidden',!adm);
+  var c=conn();$('oUrl').value=c.url;$('oKey').value=c.key;var first=!c.key||!g('mb_bill_pin','');$('oUrl').disabled=$('oKey').disabled=!(adm||first);$('oKeyW').classList.toggle('hidden',!(adm||first));
   var at=g('mb_off_syncat','');$('oConn').textContent=c.url&&c.key?'✓ '+T('Connected')+(at?' · '+T('last sync')+' '+at:''):'⚠ '+T('Add the Google script link and key in Settings first.');$('oConn').style.color=c.url&&c.key?'':'#B3261E';
   $('oApps').innerHTML=APPS.map(function(a){return '<button type="button" class="app" data-sub="'+a[0]+'"'+(adm?'':' data-lock="1"')+'><img alt="" src="'+LOGO[a[0]]+'"><span><b>'+esc(T(a[1]))+'</b><small>'+esc(T(a[2]))+'</small></span><i>'+(adm?'›':'🔒')+'</i></button>';}).join('');
   $('oVer').textContent='Office app '+OVER+' · Bill 92 · Vendors 3.0 · Staff 2.1 · Reports 2.9';sto();}
@@ -267,7 +268,7 @@ function savePhone(){if(!isAdm())return;var bs=gj('mbSettings',{})||{};bs.devCod
   var t={};Array.prototype.forEach.call(document.querySelectorAll('[data-tile]'),function(c){t[c.getAttribute('data-tile')]=c.checked?1:0;});sj('mb_off_tiles',t);$('oPhMsg').textContent=T('Saved ✓');draw();}
 ['oDev','oRig'].forEach(function(id){$(id).addEventListener('change',savePhone);});
 document.addEventListener('change',function(e){if(e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-tile'))savePhone();});
-['oUrl','oKey'].forEach(function(id){$(id).addEventListener('change',function(){if(!isAdm())return;setConn($('oUrl').value.trim(),$('oKey').value.trim());drawSet();});});
+['oUrl','oKey'].forEach(function(id){$(id).addEventListener('change',function(){if(!isAdm()&&conn().key&&g('mb_bill_pin',''))return;setConn($('oUrl').value.trim(),$('oKey').value.trim());drawSet();});});
 /* ---------- rigs and rig passwords (owner, admin PIN) ---------- */
 function pins(){return gj('mb_rig_pins',{})||{};}
 function drawRigs(adm){$('oRigCard').classList.toggle('hidden',!adm);if(!adm)return;var L=rigs(),P=pins();
@@ -276,7 +277,7 @@ function drawRigs(adm){$('oRigCard').classList.toggle('hidden',!adm);if(!adm)ret
   $('oRigNew').placeholder=T('Rig name (e.g. Rig 2 – AP16 TX 5678)');$('oRigNewPw').placeholder=T('Rig password');}
 async function rigSave(list){var m=$('oRigMsg'),pin=g('mb_bill_pin','');if(!isAdm()||!pin){m.textContent=T('Unlock admin first');return false;}
   if(!conn().url||!conn().key){m.textContent=T('Add the Google script link and key in Settings first.');return false;}if(navigator.onLine===false){m.textContent=T('No internet');return false;}
-  m.textContent=T('Saving…');try{var j=await post({type:'rigsave',pin:pin,rigs:list});if(!j||!j.ok)throw new Error((j&&j.error)||T('Update the Google script first.'));
+  m.textContent=T('Saving…');try{var j=await post({type:'rigsave',pin:pin,rigs:list});if(!j||!j.ok)throw new Error((j&&j.error)||T('Update the Google script first.'));if(!Array.isArray(j.rigs))throw new Error(T('The Google script is old – paste Borewell-email-script.gs version 78 and deploy a new version.'));
     sj('mb_rigs',j.rigs);sj('mb_rig_pins',j.pins||{});m.textContent=T('Saved ✓')+' · '+T('sent to the Google Sheet');drawSet();return true;}catch(e){m.textContent='✗ '+((e&&e.message)||e);return false;}}
 document.addEventListener('click',async function(e){var t=e.target.closest&&e.target.closest('[data-rigset]');if(!t)return;var i=+t.getAttribute('data-rigset'),r=rigs()[i],inp=document.querySelector('[data-rigpw="'+i+'"]'),pw=inp?inp.value.trim():'';
   if(pw.length<4){$('oRigMsg').textContent=T('Password must have at least 4 characters');return;}await rigSave([{name:r,hash:mbRigHash(r,pw)}]);});
@@ -311,7 +312,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 $('oLang').addEventListener('click',function(){setLang(({en:'te',te:'ta',ta:'en'})[LG()]||'en');});
 $('oUnlock').addEventListener('click',async function(){var v=$('oPin').value.trim(),m=$('oAdmMsg'),pin=g('mb_bill_pin','');m.dataset.keep='1';
   if(navigator.onLine!==false&&conn().url){m.textContent=T('Checking…');try{var j=await post({type:'setload'});if(j&&j.ok&&j.settings){pin=String(j.settings.AdminPin||'').trim();s('mb_bill_pin',pin);}}catch(e){}}
-  if(!pin){m.textContent=T('Set the AdminPin row in the Settings tab of the Google Sheet first.');return;}
+  if(!pin){m.textContent=!conn().key?T('Type the email key in Google Sheet connection below first, then Unlock.'):T('Could not read the AdminPin from the Google Sheet – check the email key, the internet and that the AdminPin row has your PIN.');return;}
   if(v!==pin){m.textContent=T('Wrong PIN');return;}$('oPin').value='';delete m.dataset.keep;setAdm(true);});
 $('oLock').addEventListener('click',function(){delete $('oAdmMsg').dataset.keep;setAdm(false);if(!$('vSub').classList.contains('hidden'))view('set');});
 /* ---------- one part's settings (Bill / Vendors / Employees / Reports) ---------- */
