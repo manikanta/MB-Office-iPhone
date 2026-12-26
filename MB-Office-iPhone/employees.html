@@ -1481,17 +1481,38 @@ new MutationObserver(function(){bar();}).observe(document.documentElement,{attri
 function q(s){return document.querySelector(s);}
 function click(s){var e=q(s);if(e){e.click();return true;}return false;}
 function home(){try{if(document.referrer&&/index\.html|\/$/.test(document.referrer.split('#')[0])&&history.length>1){history.back();return;}}catch(e){}location.href='index.html';}
+window.MBADMINPIN=function(){return localStorage.getItem('mb_bill_pin')||'';};
+/* 26-Dec-2026: every delete asks for the admin PIN (after the usual "Delete …?" question) */
+(function(){var oc=window.confirm;if(oc&&oc.__mbpin)return;
+  function L(en,te,ta){var l=document.documentElement.lang;return l==='te'?te:l==='ta'?ta:en;}
+  var g=function(m){var s=String(m||''),r=oc.call(window,m);if(!r)return false;if(!/^\s*(delete|తొలగించ|நீக்கு)/i.test(s))return r;
+    var pin=String(window.MBADMINPIN?window.MBADMINPIN():'').trim();
+    if(!pin){alert(L('Admin PIN is not known on this phone yet. Unlock admin once (⚙ Settings) with internet, then try again.','ఈ ఫోన్‌కు ఇంకా అడ్మిన్ PIN తెలియదు. ఇంటర్నెట్‌తో ఒకసారి అడ్మిన్ అన్‌లాక్ చేయండి (⚙ సెట్టింగ్స్), తర్వాత మళ్లీ ప్రయత్నించండి.','இந்த போனுக்கு அட்மின் PIN இன்னும் தெரியாது. இணையத்துடன் ஒருமுறை அட்மின் திறக்கவும் (⚙ அமைப்புகள்), பின் மீண்டும் முயற்சிக்கவும்.'));return false;}
+    var v=window.prompt(L('Type the admin PIN to delete','తొలగించడానికి అడ్మిన్ PIN టైప్ చేయండి','நீக்க அட்மின் PIN தட்டச்சு செய்யவும்'),'');if(v==null)return false;
+    if(String(v).trim()!==pin){alert(L('Wrong PIN – nothing was deleted.','తప్పు PIN – ఏదీ తొలగించబడలేదు.','தவறான PIN – எதுவும் நீக்கப்படவில்லை.'));return false;}return true;};
+  g.__mbpin=1;window.confirm=g;})();
+
 var H=location.hash.replace('#','');
-if(H==='sync'){return;}   /* opened quietly by the home page to sync: nothing else to do */
+if(H==='sync'){return;}
+var SETONLY=H==='setonly';   /* opened quietly by the home page to sync: nothing else to do */
 /* Reports: admin only */
 if(P==='rep'&&localStorage.getItem('mb_off_admin')!=='1'){document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="padding:40px 20px;text-align:center;font-family:system-ui,sans-serif"><div style="font-size:48px">🔒</div><h2>Reports – admin only</h2><p>Unlock admin in ⚙ Settings of the office app.</p><p><a href="index.html#set" style="display:inline-block;padding:12px 18px;background:#1B4D42;color:#fff;border-radius:10px;text-decoration:none;font-weight:700">⌂ Home</a></p></div>';});return;}
 function addHome(){var h=q('header');if(!h||q('#offHome'))return;var b=document.createElement('button');b.id='offHome';b.type='button';b.textContent='⌂';b.setAttribute('aria-label','Home');
   b.style.cssText='flex:0 0 auto;margin-right:8px;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:4px 10px;font-size:20px;font-weight:700;line-height:1.2';
   b.addEventListener('click',home);var f=h.firstElementChild;if(f&&f.tagName==='SPAN'&&f.querySelector('h1'))f.insertBefore(b,f.firstChild);else h.insertBefore(b,h.firstChild);
   if(getComputedStyle(h).display!=='flex'){h.style.display='flex';h.style.alignItems='center';}}
+/* one place for settings: this part's ⚙ opens the office app's Settings; language is chosen there for every part */
+function lockLook(){var l=q('#btnLang');if(l)l.style.display='none';
+  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#btnGear,#btnSet');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html#set-'+P;},true);}
 function stock(on){/* Vendors page: Pipes and Bits & Hammers live on the Stocks tile; the Vendors tile shows the rest */
   var keep=on?{pp:1,t:1}:{v:1,b:1,p:1,r:1};Array.prototype.forEach.call(document.querySelectorAll('#secrow [data-sec]'),function(b){b.style.display=keep[b.getAttribute('data-sec')]?'':'none';});
   var h1=q('header h1');if(h1){h1.removeAttribute('data-t');h1.textContent=on?'Manikanta Borewells – Stocks':'Manikanta Borewells – Vendors';}document.title=on?'Stocks':'Vendors';}
+/* settings of this part shown inside the office app's ⚙ Settings (one place): only this part's own settings, no header, tabs, language, look, email link or admin */
+function setOnly(){var st=document.createElement('style');st.textContent='header,nav,#mbTop,#mbExtra,#offHome,.secrow,.tabrow{display:none!important}main{padding-top:4px!important}body{background:transparent!important}';document.head.appendChild(st);
+  var open=function(){if(P==='bill'){var t=q('#tab-settings');if(t&&t.classList.contains('hidden'))click('#btnGear');}else click('#btnSet');};open();
+  var hide=function(){['#mailInfo','#sUrl','#admCard','#oldThemeCard','#setBox'].forEach(function(id){var e=q(id);if(!e)return;var sec=id==='#admCard'||id==='#oldThemeCard'?e:e.closest('section');if(P==='rep'&&id==='#sUrl')return;if(sec)sec.style.display='none';});
+    if(P==='rep'){['#sUrl','#sKey'].forEach(function(id){var e=q(id);if(e){var f=e.closest('.f')||e;f.style.display='none';}});var b=q('#sSave');if(b)b.style.display='none';}};
+  hide();setInterval(function(){hide();try{var fe=window.frameElement;if(fe){var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);if(Math.abs((parseInt(fe.style.height,10)||0)-h)>4)fe.style.height=h+'px';}}catch(e){}},600);}
 function route(){
   if(P==='bill'){if(H==='entry'){click('#secrow [data-sec="bores"],nav .secrow [data-sec="bores"]');click('[data-tab="entry"]');}
     else if(H==='pentry'){click('nav .secrow [data-sec="pay"]');click('[data-tab="pentry"]');}
@@ -1501,7 +1522,7 @@ function route(){
     if(st)click('#secrow [data-sec="pp"]');else if(H==='bentry')click('#secrow [data-sec="b"]');else if(H==='set')click('#btnSet');else click('#secrow [data-sec="v"]');}
   if(P==='emp'){if(H==='oentry')click('#secrow [data-sec="o"]');else if(H==='set')click('#btnSet');}
   if(P==='rep'){if(H==='set')click('#btnSet');}}
-function start(){addHome();setTimeout(route,350);setTimeout(function(){if(P==='ven'){var st=sessionStorage.getItem('mb_off_stock')==='1';stock(st);}},1200);
+function start(){if(SETONLY){setOnly();return;}addHome();lockLook();setTimeout(route,350);setTimeout(function(){if(P==='ven'){var st=sessionStorage.getItem('mb_off_stock')==='1';stock(st);}},1200);
   if(P==='ven')new MutationObserver(function(){var st=sessionStorage.getItem('mb_off_stock')==='1',want=st?{pp:1,t:1}:{v:1,b:1,p:1,r:1};Array.prototype.forEach.call(document.querySelectorAll('#secrow [data-sec]'),function(b){var d=want[b.getAttribute('data-sec')]?'':'none';if(b.style.display!==d)b.style.display=d;});}).observe(q('#secrow')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
