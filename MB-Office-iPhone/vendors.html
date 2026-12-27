@@ -2294,6 +2294,31 @@ window.addEventListener('popstate',function(){if(SKIP>0){SKIP--;return;}if(!OPEN
 scan();try{new MutationObserver(function(){clearTimeout(window.__mbxT);window.__mbxT=setTimeout(scan,80);}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});}catch(e){setInterval(scan,800);}
 window.MBXC={scan:scan};
 })();}catch(e){}
+
+/* ===== nk (27-Dec-2026): the phone's NUMBER keyboard opens for every number box (amounts, feet, litres, rates, km, pipes, phone, days, qty). Shared by MB Office and Bore Log. ===== */
+try{(function(){
+if(window.MBNK)return;
+var NUMW=/(₹|\brs\b|amount|rate|price|feet|\bft\b|litre|\bl\b|qty|quantity|pipes?|rods?|depth|km|odometer|meter|hours?|days?|count|discount|labour|advance|salary|total|level|percent|%)/i;
+var TELW=/(phone|mobile|contact|whatsapp)/i;
+function lab(i){var t='';try{if(i.id){var l=document.querySelector('label[for="'+i.id+'"]');if(l)t+=' '+l.textContent;}
+  var f=i.closest('.f,.row>div,label,td,.fld');if(f){var l2=f.querySelector('label');if(l2)t+=' '+l2.textContent;}}catch(e){}
+  return t+' '+(i.placeholder||'')+' '+(i.getAttribute('data-tp')||'')+' '+(i.name||'')+' '+(i.id||'');}
+function fix(i){if(i.__nk)return;i.__nk=1;
+  var ty=(i.getAttribute('type')||'text').toLowerCase();if(i.hasAttribute('inputmode'))return;
+  if(ty==='number'){i.setAttribute('inputmode',(i.step&&i.step!=='1'&&i.step!=='any'&&!/\./.test(i.step))?'numeric':'decimal');return;}
+  if(ty==='tel'){i.setAttribute('inputmode','tel');return;}
+  if(ty!=='text'&&ty!=='')return;
+  if(/search/i.test(ty)||i.type==='search')return;
+  var L=lab(i);if(i.readOnly||/\(auto\)|sizes|e\.g\. [0-9.]+ ?,/i.test(L))return;if(/(name|village|note|details|reason|address|item|vendor|bunk|customer\b|email|link|key|url|id\b|search)/i.test(L)&&!NUMW.test(L.replace(/name|village|note|details|reason/ig,'')))return;
+  if(TELW.test(L)){i.setAttribute('inputmode','tel');return;}
+  if(NUMW.test(L)&&!/\b(bill no|ref|reference|cheque)\b/i.test(L)){i.setAttribute('inputmode','decimal');}
+}
+function scan(){try{Array.prototype.forEach.call(document.querySelectorAll('input'),fix);}catch(e){}}
+scan();
+try{new MutationObserver(function(){clearTimeout(window.__nkT);window.__nkT=setTimeout(scan,150);}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){setInterval(scan,1500);}
+document.addEventListener('focusin',function(e){var i=e.target;if(i&&i.tagName==='INPUT')fix(i);},true);
+window.MBNK={scan:scan,fix:fix};
+})();}catch(e){}
 </script>
 </body>
 </html>
