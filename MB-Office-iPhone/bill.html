@@ -130,7 +130,7 @@ html header .hb,html header .secrow button{color:var(--on,#fff)}html header .sec
 <script id="mbtheme-early">
 (function(){try{var d=document.documentElement,mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
 function gv(k,def){try{return localStorage.getItem(k)||def;}catch(e){return def;}}
-function ap(){try{var m=gv('mb_mode','auto'),t=gv('mb_theme','forest'),v=gv('mb_view','');
+function ap(){try{var m=gv('mb_mode','day'),t=gv('mb_theme','forest'),v=gv('mb_view','');
  var n=m==='night'||(m!=='day'&&!!(mq&&mq.matches));
  if(d.classList){d.classList.toggle('mbn',n);['mbcomp','mbbold','mbbig'].forEach(function(c){d.classList.toggle(c,v.indexOf(c)>=0);});}
  d.setAttribute('data-th',t);if(d.style)d.style.colorScheme=n?'dark':'light';
@@ -2164,7 +2164,7 @@ function build(j){var G={},out=[];
     if(!G[g]){G[g]={g:g,kind:"Pipes",date:impDate(r["Date"])||String(r["Date"]).slice(0,10),cust:r["Customer"],phone:r["Customer Phone"],vil:r["Village"],bore:"",rig:r["Rig"]||"",ids:[],lines:[]};out.push(G[g]);}
     G[g].ids.push(r["Load ID"]);G[g].lines.push({lab:r["Pipe Size"]||"",q:num2(r["Pipes"]),rate:num2(r["Rate per Pipe"])});});
   out.forEach(function(x){var lr=rates();
-    if(x.kind==="Diesel"){var rt=x.lines.filter(function(l){return l.rate>0;})[0];x.rate=rt?rt.rate:(+lr.diesel||+localStorage.getItem("mbCdRate")||+S.CustDieselRate||"");}
+    if(x.kind==="Diesel"){var rt=x.lines.filter(function(l){return l.rate>0;})[0];x.rate=rt?rt.rate:(+S.CustDieselRate||+lr.diesel||+localStorage.getItem("mbCdRate")||"");}
     else x.lines.forEach(function(l){if(!(l.rate>0))l.rate=+lr["p:"+l.lab]||"";});});
   return out.sort(function(a,b){return a.date<b.date?1:-1;});}
 function amtOf(x){if(x.kind==="Diesel")return Math.round(x.lines.reduce(function(t,l){return t+l.q;},0)*(+x.rate||0)*100)/100;return Math.round(x.lines.reduce(function(t,l){return t+l.q*(+l.rate||0);},0)*100)/100;}
@@ -2217,7 +2217,7 @@ $("gdBill").addEventListener("click",function(ev){var b=ev.target.closest("butto
 var tb3=tab;tab=function(t){tb3.apply(this,arguments);if(t==="entry"){billCard();if(!GDAUTO){GDAUTO=true;load(false).then(billCard);}}};
 setInterval(billCard,4000);
 Object.assign(TE,{"Customer diesel & pipes":"కస్టమర్ డీజిల్ & పైపులు","Taken off the customer’s balance as a Goods payment (same as Payments → review). Change the rate there if needed.":"కస్టమర్ బాకీ నుండి వస్తువుల చెల్లింపుగా తగ్గిస్తుంది (చెల్లింపులు → సమీక్ష లాగే). అవసరమైతే అక్కడ రేటు మార్చండి."});
-window.GDREV={load:load,show:show,list:function(){return GD;},pending:pending,billCard:billCard};
+window.GDREV={load:load,show:show,list:function(){return GD;},pending:pending,billCard:billCard,ok:ok,rec:rec,amtOf:amtOf,keepRates:keepRates};
 })();
 /* 84: one phone number = one customer – warn while typing */
 (function(){function chk(){var ph=$("caPhone").value,d=ph.replace(/\D/g,"");if(d.length<10){$("caMsg").textContent="";$("caPhone").style.borderColor="";return;}var k=ckey("",ph),o=custByKey(k)||custLedger().filter(function(x){return x.k===k&&x.name!=="—";})[0];
@@ -3169,6 +3169,440 @@ var _p1=typeof p1draw==="function"?null:null;setInterval(function(){try{addBtn()
 window.MBS99={open:openS,list:drawD};
 })();}catch(e){try{console.log("set99",e);}catch(_){}}
 
+/* ===== 4.6 (27-Dec-2026): IRON CASING RATES. Settings: IronCoCasing7/10, IronCuCasing7/10 (empty = the PVC rate). A bill made from a bore log
+   whose casing material is Iron uses the iron rates and shows "Iron" on the bill lines and receipts. Inside try. ===== */
+try{(function(){
+var IK=["IronCoCasing7","IronCoCasing10","IronCuCasing7","IronCuCasing10"],IL={IronCoCasing7:"Iron company casing 7 inch ₹/ft (empty = PVC rate)",IronCoCasing10:"Iron company casing 10 inch ₹/ft (empty = PVC rate)",IronCuCasing7:"Iron customer casing 7 inch ₹/ft (empty = PVC rate)",IronCuCasing10:"Iron customer casing 10 inch ₹/ft (empty = PVC rate)"};
+try{Object.assign(TE,{"Iron company casing 7 inch ₹/ft (empty = PVC rate)":"ఇనుప కంపెనీ కేసింగ్ 7 అంగుళాలు ₹/అడుగు (ఖాళీ = PVC రేటు)","Iron company casing 10 inch ₹/ft (empty = PVC rate)":"ఇనుప కంపెనీ కేసింగ్ 10 అంగుళాలు ₹/అడుగు (ఖాళీ = PVC రేటు)","Iron customer casing 7 inch ₹/ft (empty = PVC rate)":"ఇనుప కస్టమర్ కేసింగ్ 7 అంగుళాలు ₹/అడుగు (ఖాళీ = PVC రేటు)","Iron customer casing 10 inch ₹/ft (empty = PVC rate)":"ఇనుప కస్టమర్ కేసింగ్ 10 అంగుళాలు ₹/అడుగు (ఖాళీ = PVC రేటు)","Iron":"ఇనుము","IRON casing – iron rates":"ఇనుప కేసింగ్ – ఇనుప రేట్లు","Iron casing":"ఇనుప కేసింగ్"});}catch(e){}
+try{Object.assign(TAMIL,{"Iron company casing 7 inch ₹/ft (empty = PVC rate)":"இரும்பு நிறுவன கேசிங் 7 அங்குலம் ₹/அடி (காலி = PVC விலை)","Iron company casing 10 inch ₹/ft (empty = PVC rate)":"இரும்பு நிறுவன கேசிங் 10 அங்குலம் ₹/அடி (காலி = PVC விலை)","Iron customer casing 7 inch ₹/ft (empty = PVC rate)":"இரும்பு வாடிக்கையாளர் கேசிங் 7 அங்குலம் ₹/அடி (காலி = PVC விலை)","Iron customer casing 10 inch ₹/ft (empty = PVC rate)":"இரும்பு வாடிக்கையாளர் கேசிங் 10 அங்குலம் ₹/அடி (காலி = PVC விலை)","Iron":"இரும்பு","IRON casing – iron rates":"இரும்பு கேசிங் – இரும்பு விலைகள்","Iron casing":"இரும்பு கேசிங்"});}catch(e){}
+/* settings rows right after the PVC casing rates (text boxes: empty stays empty) */
+var D2={};Object.keys(DEF).forEach(function(k){D2[k]=DEF[k];});Object.keys(DEF).forEach(function(k){delete DEF[k];});
+Object.keys(D2).forEach(function(k){DEF[k]=D2[k];if(k==="CuCasing10")IK.forEach(function(x){DEF[x]="";});});IK.forEach(function(x){if(!(x in DEF))DEF[x]="";LABELS[x]=IL[x];if(S[x]===undefined||S[x]===null)S[x]="";});
+function ir(k){var v=String(S[k]==null?"":S[k]).replace(/,/g,"").trim(),n=parseFloat(v);return v!==""&&!isNaN(n)&&n>0?n:null;}
+function isIron(){return !!(FROMLOG&&FROMLOG.casMat==="Iron");}
+window.MBIRON={on:isIron,rate:ir};
+var rs0=rateSnap;rateSnap=function(){var o=rs0.apply(this,arguments);if(isIron())["CoCasing7","CoCasing10","CuCasing7","CuCasing10"].forEach(function(k){var v=ir("Iron"+k);if(v!=null)o[k]=v;});return o;};
+var bu0=blUse;blUse=function(l){var x=bu0.apply(this,arguments);try{if(FROMLOG&&l&&/^iron/i.test(l.casMat||"")){FROMLOG.casMat="Iron";ER=null;refresh();}}catch(e){}return x;};
+var sn0=snapshot;snapshot=function(){var b=sn0.apply(this,arguments);if(isIron())b.casMat="Iron";return b;};
+/* editing a saved iron bill keeps "Iron" */
+$("histBody").addEventListener("click",function(){try{if(EDIT_ID&&FROMLOG&&FROMLOG.id===EDIT_ID){var h=H.filter(function(x){return x.id===EDIT_ID;})[0];if(h&&h.casMat==="Iron"){FROMLOG.casMat="Iron";refresh();}}}catch(e){}});
+/* receipts: the casing size reads "7 inch Iron" */
+function ironCopy(b){return b&&b.casMat==="Iron"&&b.size&&!/iron/i.test(b.size)?Object.assign({},b,{size:b.size+" Iron"}):b;}
+var rc0=receipt;receipt=function(b){return rc0.call(this,ironCopy(b));};
+try{var te0=teRows;teRows=function(b){return te0.call(this,ironCopy(b));};}catch(e){}
+try{var wa0=waText;waText=function(b){var t=wa0.call(this,ironCopy(b));return b&&b.casMat==="Iron"&&t.indexOf("Iron")<0?t.replace(/(\n[^\n]*?(Company|కంపెనీ|நிறுவன)[^\n]*)/,"$1 · Iron"):t;};}catch(e){}
+try{var bc0=billCanvas;billCanvas=function(b){return bc0.call(this,ironCopy(b));};}catch(e){}
+/* entry screen: casing note + Iron on the company / customer casing lines */
+var rf0=refresh;refresh=function(){var x=rf0.apply(this,arguments);try{var on=isIron(),cs=$("casSize");if(cs&&on&&cs.textContent&&cs.textContent.indexOf("IRON")<0&&cs.textContent.indexOf(T("IRON casing – iron rates"))<0)cs.textContent+=" · "+T("IRON casing – iron rates");
+  Array.prototype.forEach.call(document.querySelectorAll("#tab-entry .tot span:first-child"),function(s){if(on&&/casing/i.test(s.getAttribute("data-en")||s.textContent)&&!/Iron|ఇనుము|இரும்பு/.test(s.textContent)&&!/Failed|Support|Filter/i.test(s.textContent))s.textContent=s.textContent.replace(/^(\S+ \S+)/,"$1 ("+T("Iron")+")");});}catch(e){}return x;};
+/* rate sync: an iron bill moves the IRON default rates, never the PVC ones */
+var rsy=window.MBRATESYNC;if(rsy)window.MBRATESYNC=function(r,b,isNew){if(!(b&&b.casMat==="Iron"))return rsy.apply(this,arguments);
+  var r2=Object.assign({},r,{coFt:0,cuFt:0});rsy.call(this,r2,b,isNew);try{var ten=r.size==="10 inch",U={};if(r.coFt>0&&r.rCo>0)U[ten?"IronCoCasing10":"IronCoCasing7"]=r.rCo;if(r.cuFt>0&&r.rCu>0)U[ten?"IronCuCasing10":"IronCuCasing7"]=r.rCu;
+    var ch=0;Object.keys(U).forEach(function(k){var v=Math.round(+U[k]*100)/100,cur=ir(k);if(cur===v)return;if(cur==null&&+S[k.replace("Iron","")]===v)return;S[k]=v;ch++;try{if(window.MBRATEPUSH)window.MBRATEPUSH(k,v);}catch(e){}});
+    if(ch){save("mbSettings",S);try{renderSet();}catch(e){}}}catch(e){}};
+/* bores to bill: Iron tag on the card */
+try{var bs0=blShow;blShow=function(){var x=bs0.apply(this,arguments);try{Array.prototype.forEach.call($("blList").querySelectorAll(".blc"),function(c){var bt=c.querySelector("[data-bl]");if(!bt)return;var l=BLOGS[+bt.getAttribute("data-bl")];if(l&&/^iron/i.test(l.casMat||"")&&!c.querySelector(".irtag")){var s=document.createElement("span");s.className="irtag";s.textContent=T("Iron casing");s.style.cssText="display:inline-block;background:#455A64;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:800;margin-inline-start:6px";var id=c.querySelector(".id");if(id)id.parentNode.insertBefore(s,id.nextSibling);}});}catch(e){}return x;};}catch(e){}
+var rset=renderSet;renderSet=function(){var x=rset.apply(this,arguments);/* the slab boxes were emptied by the value loop above (no data-k) – draw them again so Save works */try{if($("setBox").querySelector(".slabBox")&&typeof renderSlabsOnly==="function")renderSlabsOnly();}catch(e){}try{IK.forEach(function(k){var i=$("setBox").querySelector('[data-k="'+k+'"]');if(i){i.setAttribute("inputmode","decimal");i.placeholder="PVC "+(S[k.replace("Iron","")]||"");}});}catch(e){}return x;};
+try{renderSet();}catch(e){}
+})();}catch(e){try{console.log("iron46",e);}catch(_){}}
+/* ===== 4.7 (27-Dec-2026): BILL JOURNEY (Ocean gloss). Bills only from Bore Log bores: B1 bores to bill -> C1 bill check
+   (every line opens its detail, review ticks) -> SAVE BILL (same save path) -> B3 saved, send it. Customer diesel is NOT on the bill:
+   it waits in Payments as "Customer diesel waiting" and is accepted there as a Goods payment. Inside try. ===== */
+try{(function(){
+var W={
+"Bores to bill":["బిల్లు చేయాల్సిన బోర్లు","பில் போட வேண்டிய போர்கள்"],
+"bores waiting":["బోర్లు వేచి ఉన్నాయి","போர்கள் காத்திருக்கின்றன"],
+"All":["అన్నీ","அனைத்தும்"],
+"Check & bill ›":["చూసి బిల్లు ›","சரிபார்த்து பில் ›"],
+"IRON":["ఇనుము","இரும்பு"],"FAIL":["ఫెయిల్","தோல்வி"],"PASS":["పాస్","பாஸ்"],"PVC":["PVC","PVC"],
+"expected":["అంచనా","எதிர்பார்ப்பு"],
+"No bores waiting. New bores come from the Bore Log app.":["బోర్లు లేవు. కొత్త బోర్లు బోర్ లాగ్ యాప్ నుండి వస్తాయి.","காத்திருக்கும் போர்கள் இல்லை. புதிய போர்கள் போர் லாக் ஆப்பில் இருந்து வரும்."],
+"⤓ Refresh":["⤓ రిఫ్రెష్","⤓ புதுப்பி"],
+"Bill check":["బిల్లు చెక్","பில் சரிபார்ப்பு"],
+"from Bore Log":["బోర్ లాగ్ నుండి","போர் லாக்கில் இருந்து"],
+"Edit":["మార్చు","திருத்து"],
+"DIRECT":["నేరుగా","நேரடி"],"AGENT":["ఏజెంట్","ஏஜென்ட்"],
+"customer type":["కస్టమర్ రకం","வாடிக்கையாளர் வகை"],
+"Customer type":["కస్టమర్ రకం","வாடிக்கையாளர் வகை"],
+"Jump":["జంప్","ஜம்ப்"],
+"from Settings":["సెట్టింగ్స్ నుండి","அமைப்புகளில் இருந்து"],
+"this bill only":["ఈ బిల్లుకు మాత్రమే","இந்த பில்லுக்கு மட்டும்"],
+"Direct":["నేరుగా","நேரடி"],"Agent":["ఏజెంట్","ஏஜென்ட்"],
+"Drilling":["డ్రిల్లింగ్","துளையிடல்"],
+"Company casing":["కంపెనీ కేసింగ్","கம்பெனி கேசிங்"],
+"Customer casing fitting":["కస్టమర్ కేసింగ్ ఫిట్టింగ్","வாடிக்கையாளர் கேசிங் பொருத்துதல்"],
+"Failed casing":["ఫెయిల్ కేసింగ్","தோல்வி கேசிங்"],
+"Support casing":["సపోర్ట్ కేసింగ్","சப்போர்ட் கேசிங்"],
+"(customer)":["(కస్టమర్)","(வாடிக்கையாளர்)"],"(company)":["(కంపెనీ)","(கம்பெனி)"],
+"Filter pipes":["ఫిల్టర్ పైపులు","ஃபில்டர் பைப்புகள்"],
+"Labour":["లేబర్","கூலி"],
+"Extra charge":["అదనపు ఛార్జీ","கூடுதல் கட்டணம்"],"Discount":["తగ్గింపు","தள்ளுபடி"],
+"Settings":["సెట్టింగ్స్","அமைப்புகள்"],
+"iron rate":["ఇనుము రేటు","இரும்பு விலை"],"PVC rate":["PVC రేటు","PVC விலை"],
+"Bill total":["బిల్లు మొత్తం","பில் மொத்தம்"],
+"no payment now – payments later":["ఇప్పుడు చెల్లింపు లేదు – తర్వాత చెల్లింపులు","இப்போது பணம் இல்லை – பின்னர் பணம்"],
+"Change rates":["రేట్లు మార్చు","விலை மாற்று"],
+"SAVE BILL":["బిల్లు సేవ్","பில் சேமி"],
+"{a} of {b} checked":["{b} లో {a} చూశారు","{b}-இல் {a} சரிபார்க்கப்பட்டது"],
+"All lines checked ✓":["అన్ని లైన్లు చూశారు ✓","அனைத்து வரிகளும் சரிபார்க்கப்பட்டன ✓"],
+"{n} lines not checked yet":["{n} లైన్లు ఇంకా చూడలేదు","{n} வரிகள் இன்னும் சரிபார்க்கவில்லை"],
+"1 line not checked yet":["1 లైన్ ఇంకా చూడలేదు","1 வரி இன்னும் சரிபார்க்கவில்லை"],
+"Customer gave {n} L diesel – will be counted in Payments":["కస్టమర్ {n} L డీజిల్ ఇచ్చారు – చెల్లింపుల్లో లెక్కిస్తాం","வாடிக்கையாளர் {n} L டீசல் கொடுத்தார் – பணம் பகுதியில் கணக்கிடப்படும்"],
+"Tap a line to see how it was worked out. Tick each line after checking.":["లైన్ నొక్కితే లెక్క కనిపిస్తుంది. చూసిన తర్వాత టిక్ చేయండి.","வரியைத் தட்டினால் கணக்கு தெரியும். சரிபார்த்த பின் டிக் செய்யவும்."],
+"From Bore Log":["బోర్ లాగ్ నుండి","போர் லாக்கில் இருந்து"],
+"rods":["రాడ్లు","ராடுகள்"],"driller":["డ్రిల్లర్","டிரில்லர்"],
+"Slab":["స్లాబ్","ஸ்லாப்"],"Feet":["అడుగులు","அடி"],"Rate":["రేటు","விலை"],"Amount":["మొత్తం","தொகை"],
+"Drilling total":["డ్రిల్లింగ్ మొత్తం","துளையிடல் மொத்தம்"],
+"Jump rate for this bore":["ఈ బోర్ జంప్ రేటు","இந்த போருக்கான ஜம்ப் விலை"],
+"Base ₹{k} / ft up to {b} ft":["{b} అడుగుల వరకు ₹{k} / అడుగు","{b} அடி வரை ₹{k} / அடி"],
+"+ ₹{j} for every {s} ft ({f}–{t} ft)":["+ ₹{j} ప్రతి {s} అడుగులకు ({f}–{t} అడుగులు)","+ ₹{j} ஒவ்வொரு {s} அடிக்கும் ({f}–{t} அடி)"],
+"{o} would be":["{o} అయితే","{o} என்றால்"],
+"Change only for this bill:":["ఈ బిల్లుకు మాత్రమే మార్చండి:","இந்த பில்லுக்கு மட்டும் மாற்று:"],
+"Casing":["కేసింగ్","கேசிங்"],
+"Total casing (Bore Log)":["మొత్తం కేసింగ్ (బోర్ లాగ్)","மொத்த கேசிங் (போர் லாக்)"],
+"Customer pipes (Bore Log)":["కస్టమర్ పైపులు (బోర్ లాగ్)","வாடிக்கையாளர் பைப்புகள் (போர் லாக்)"],
+"Company = total − customer":["కంపెనీ = మొత్తం − కస్టమర్","கம்பெனி = மொத்தம் − வாடிக்கையாளர்"],
+"Material":["మెటీరియల్","பொருள்"],"Type":["రకం","வகை"],
+"Support (outer)":["సపోర్ట్ (బయటి)","சப்போர்ட் (வெளி)"],
+"Filter (bottom pipes)":["ఫిల్టర్ (కింది పైపులు)","ஃபில்டர் (கீழ் பைப்புகள்)"],
+"Iron rate from Settings (Iron casing)":["సెట్టింగ్స్ నుండి ఇనుము రేటు (ఇనుప కేసింగ్)","அமைப்புகளில் இருந்து இரும்பு விலை (இரும்பு கேசிங்)"],
+"PVC rate from Settings":["సెట్టింగ్స్ నుండి PVC రేటు","அமைப்புகளில் இருந்து PVC விலை"],
+"PVC would be":["PVC అయితే","PVC என்றால்"],"Iron would be":["ఇనుము అయితే","இரும்பு என்றால்"],
+"Source":["ఎక్కడి నుండి","மூலம்"],"Calculation":["లెక్క","கணக்கு"],
+"Changed for this bill":["ఈ బిల్లుకు మార్చారు","இந்த பில்லுக்கு மாற்றப்பட்டது"],
+"Reason":["కారణం","காரணம்"],
+"Bill saved":["బిల్లు సేవ్ అయింది","பில் சேமிக்கப்பட்டது"],
+"BORE BILL":["బోర్ బిల్లు","போர் பில்"],
+"Customer":["కస్టమర్","வாடிக்கையாளர்"],"Bore":["బోర్","போர்"],
+"Support + filter":["సపోర్ట్ + ఫిల్టర్","சப்போர்ட் + ஃபில்டர்"],
+"TOTAL":["మొత్తం","மொத்தம்"],
+"Old balance":["పాత బాకీ","பழைய பாக்கி"],"now due":["ఇప్పుడు బాకీ","இப்போது பாக்கி"],
+"WhatsApp":["WhatsApp","WhatsApp"],"Print":["ప్రింట్","அச்சிடு"],"PDF":["PDF","PDF"],
+"Next bore to bill ›":["తదుపరి బోర్ బిల్లు ›","அடுத்த போர் பில் ›"],
+"+ Take payment (optional)":["+ చెల్లింపు తీసుకో (ఐచ్ఛికం)","+ பணம் பெறு (விருப்பம்)"],
+"Not saved:":["సేవ్ కాలేదు:","சேமிக்கப்படவில்லை:"],
+"Customer diesel waiting":["కస్టమర్ డీజిల్ వేచి ఉంది","வாடிக்கையாளர் டீசல் காத்திருக்கிறது"],
+"Accept":["అంగీకరించు","ஏற்று"],
+"Fill":["ఫిల్","நிரப்பு"],"Tank":["ట్యాంక్","டேங்க்"],"Date":["తేదీ","தேதி"],
+"Enter the rate first":["ముందుగా రేటు ఇవ్వండి","முதலில் விலையை உள்ளிடவும்"],
+"Rate ₹ / litre":["రేటు ₹ / లీటర్","விலை ₹ / லிட்டர்"],
+"Saved":["సేవ్ అయింది","சேமிக்கப்பட்டது"],
+"Goods payment (diesel) – taken off the balance":["వస్తువుల చెల్లింపు (డీజిల్) – బాకీ నుండి తగ్గింది","பொருள் பணம் (டீசல்) – பாக்கியில் கழிக்கப்பட்டது"],
+"Customer diesel ₹ per litre (Payments; empty = type it)":["కస్టమర్ డీజిల్ ₹ ఒక లీటర్‌కు (చెల్లింపులు; ఖాళీ = టైప్ చేయండి)","வாடிக்கையாளர் டீசல் ₹ ஒரு லிட்டருக்கு (பணம்; காலி = தட்டச்சு செய்யவும்)"],
+"waiting":["వేచి ఉన్నాయి","காத்திருக்கிறது"],
+"Rig":["రిగ్","ரிக்"]
+};
+try{Object.keys(W).forEach(function(k){TE[k]=W[k][0];TAMIL[k]=W[k][1];});}catch(e){}
+function E(x){return esc(String(x==null?"":x));}
+function F(k,o){var s=T(k);Object.keys(o||{}).forEach(function(x){s=s.split("{"+x+"}").join(o[x]);});return s;}
+function R$(v){return "₹"+inr(v);}
+function digits(x){return String(x||"").replace(/\D/g,"").slice(-10);}
+
+/* ---------- customer diesel rate in Settings (bill app section) ---------- */
+try{if(!("CustDieselRate" in DEF)){var D2={};Object.keys(DEF).forEach(function(k){D2[k]=DEF[k];});Object.keys(DEF).forEach(function(k){delete DEF[k];});
+  Object.keys(D2).forEach(function(k){DEF[k]=D2[k];if(k==="FilterPipeRate")DEF.CustDieselRate="";});if(!("CustDieselRate" in DEF))DEF.CustDieselRate="";}
+  LABELS.CustDieselRate="Customer diesel ₹ per litre (Payments; empty = type it)";if(S.CustDieselRate===undefined||S.CustDieselRate===null)S.CustDieselRate="";try{renderSet();}catch(e){}}catch(e){}
+
+var css=document.createElement("style");css.textContent=
+"#b2Cards{display:none!important}#tab-entry.bjl>*:not(#bjB1){display:none!important}#bjB1{display:none}#tab-entry.bjl>#bjB1{display:block}"+
+".bjhd{background:linear-gradient(180deg,#4FC3F7,#1565C0);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 6px 16px rgba(21,101,192,.3);margin:4px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}.bjhd b{font-size:22px;display:block}.bjhd small{font-size:14px;opacity:.95}"+
+".bjhd button{background:rgba(255,255,255,.95);color:#1565C0;border:none;border-radius:20px;padding:9px 14px;font-weight:800;font-size:14px;font-family:inherit;box-shadow:0 2px 6px rgba(0,0,0,.15)}"+
+".bjch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.bjch button{padding:8px 16px;border:2px solid #1565C0;border-radius:20px;background:#fff;color:#1565C0;font-weight:800;font-size:15px;font-family:inherit}.bjch button.on{background:linear-gradient(180deg,#42A5F5,#1565C0);color:#fff}"+
+".bjk{position:relative;background:#fff;border-radius:16px;border-left:8px solid #1E88E5;box-shadow:0 4px 14px rgba(13,71,161,.14);padding:12px 14px;margin-bottom:12px;color:#0D2A4A}.bjk .t{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:18px}.bjk .t b{color:#1565C0;white-space:nowrap}.bjk .id{font-size:13px;color:#607D8B;margin-top:2px}.bjk .d{font-size:14px;margin:6px 0}.bjk .x{font-size:12px;color:#78909C;text-align:right;margin-top:-2px}"+
+".bjtag{display:inline-block;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:800;color:#fff;margin:0 6px 6px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.bjtag.ir{background:linear-gradient(180deg,#78909C,#455A64)}.bjtag.fl{background:linear-gradient(180deg,#EF5350,#C62828)}.bjtag.dr{background:linear-gradient(180deg,#66BB6A,#2E7D32)}.bjtag.ag{background:linear-gradient(180deg,#AB47BC,#6A1B9A)}.bjtag.jp{background:linear-gradient(180deg,#FFCC80,#FB8C00);color:#4E2A00}.bjtag.ds{background:linear-gradient(180deg,#A5D6A7,#43A047)}"+
+".bjgo{display:block;width:100%;border:none;border-radius:14px;padding:13px;font-size:17px;font-weight:800;font-family:inherit;color:#fff;background:linear-gradient(180deg,#42A5F5,#1565C0);box-shadow:0 4px 10px rgba(21,101,192,.35),inset 0 1px 0 rgba(255,255,255,.4)}"+
+"#bjV{position:fixed;inset:0;z-index:55;display:none;flex-direction:column;background:linear-gradient(180deg,#E3F2FD,#BBDEFB);color:#0D2A4A}#bjV.on{display:flex}"+
+"#bjV .vh{background:linear-gradient(180deg,#4FC3F7,#1565C0);color:#fff;padding:12px 14px calc(12px);display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(21,101,192,.35)}#bjV .vh b{font-size:22px;display:block}#bjV .vh small{font-size:13px;opacity:.95}"+
+"#bjV .vb{flex:1;overflow:auto;padding:12px 12px 16px}#bjV .vf{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.7)}"+
+".bjc{background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(13,71,161,.14);padding:12px 14px;margin-bottom:12px}.bjc .nm{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:17px}.bjc .nm button{background:none;border:none;color:#1565C0;font-weight:800;font-size:16px;font-family:inherit;padding:0 4px}.bjc .sb{font-size:13px;color:#607D8B;margin:3px 0 8px}.bjc .sb2{font-size:12px;color:#607D8B}"+
+".bjcnt{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:#455A64;margin:0 2px 6px}.bjcnt.all{color:#2E7D32}"+
+".bjln{display:flex;align-items:center;gap:8px;padding:10px 6px;border-bottom:1px solid #E3EAF2;border-radius:10px;cursor:pointer}.bjln:last-child{border-bottom:none}.bjln.ok{background:#E8F5E9}.bjln .tx{flex:1;min-width:0}.bjln .tx b{display:block;font-size:15px}.bjln .tx small{display:block;font-size:12px;color:#607D8B;margin-top:2px}.bjln .am{font-weight:800;font-size:15px;white-space:nowrap}.bjln .am.neg{color:#C62828}.bjln .gt{color:#90A4AE;font-size:20px;font-weight:800}"+
+".bjtk{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #B0BEC5;background:#fff;color:transparent;font-weight:900;font-size:18px;line-height:1;padding:0;font-family:inherit}.bjln.ok .bjtk{background:linear-gradient(180deg,#66BB6A,#2E7D32);border-color:#2E7D32;color:#fff}"+
+".bjtot{background:linear-gradient(180deg,#fff,#E3F2FD);border-radius:16px;box-shadow:0 4px 14px rgba(13,71,161,.14);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.bjtot span{color:#1565C0;font-weight:800}.bjtot small{display:block;color:#607D8B;font-size:12px;font-weight:600}.bjtot b{font-size:28px;color:#0D2A4A}"+
+".bjnote{border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;margin-bottom:10px}.bjnote.ds{background:#E8F5E9;color:#1B5E20;border:1px solid #A5D6A7}.bjnote.un{background:#FFF8E1;color:#8D6E00;border:1px solid #FFE082}.bjnote.er{background:#FFEBEE;color:#B71C1C;border:1px solid #EF9A9A}"+
+".bjb{border:none;border-radius:14px;padding:14px;font-size:17px;font-weight:800;font-family:inherit;box-shadow:0 4px 10px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.45)}.bjb.or{background:linear-gradient(180deg,#FFE0B2,#FFB74D);color:#5D3A00}.bjb.bl{background:linear-gradient(180deg,#42A5F5,#1565C0);color:#fff}.bjb.gr{background:linear-gradient(180deg,#66BB6A,#2E7D32);color:#fff}.bjb.gy{background:linear-gradient(180deg,#90A4AE,#546E7A);color:#fff}.bjb.wh{background:#fff;color:#1565C0}.bjb.pu{background:#fff;color:#6A1B9A}"+
+"#bjS{position:fixed;inset:0;z-index:57;display:none;background:rgba(13,42,74,.45)}#bjS.on{display:block}#bjS .sp{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:#fff;color:#0D2A4A;border-radius:22px 22px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.25)}"+
+"#bjS .gr0{width:54px;height:5px;border-radius:3px;background:#CFD8DC;margin:2px auto 8px}#bjS .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}#bjS .sh b{font-size:21px;color:#1565C0}"+
+".bjrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;border-bottom:1px dashed #E3EAF2}.bjrow span{color:#546E7A}.bjrow b{text-align:right}"+
+".bjsw{display:flex;gap:8px;align-items:center;margin:8px 0}.bjsw button{padding:8px 18px;border-radius:18px;border:2px solid #2E7D32;background:#fff;color:#2E7D32;font-weight:800;font-family:inherit}.bjsw button.on{background:linear-gradient(180deg,#66BB6A,#2E7D32);color:#fff}"+
+".bjbar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:8px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}.bjbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;min-width:2px}"+
+".bjtb{width:100%;border-collapse:collapse;font-size:14px}.bjtb th{color:#546E7A;text-align:right;padding:6px 4px;font-weight:700}.bjtb th:first-child,.bjtb td:first-child{text-align:left}.bjtb td{padding:7px 4px;text-align:right;border-top:1px solid #E3EAF2}.bjtb td.j{color:#E65100;font-weight:800}"+
+".bjy{background:#FFFDE7;border:2px solid #FFB300;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px;color:#6D4C00}.bjy b{display:block;font-size:15px;margin-bottom:4px}.bjy a{color:#1565C0;font-weight:800;text-decoration:underline;cursor:pointer}"+
+".bjgrey{background:#ECEFF1;border:2px solid #90A4AE;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px;color:#37474F}.bjgrey b{display:block;font-size:14px}"+
+".bjrc{background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(13,71,161,.14);padding:14px 16px;margin-bottom:12px}.bjrc h3{text-align:center;margin:0;font-size:17px}.bjrc .bn{text-align:center;color:#1565C0;font-weight:800;font-size:13px;margin:4px 0 10px}.bjrc .tt{display:flex;justify-content:space-between;border-top:2px solid #90A4AE;margin-top:8px;padding-top:8px;font-size:18px;font-weight:800;color:#1565C0}.bjrc .ob{color:#C62828;font-size:13px;margin-top:6px}"+
+".bjg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.bjw{display:block;width:100%;margin-bottom:10px}"+
+"html.mbn #bjV{background:linear-gradient(180deg,#0E1A2B,#13243A);color:#E3EEF9}html.mbn .bjc,html.mbn .bjk,html.mbn .bjrc,html.mbn #bjS .sp{background:#1A2A40;color:#E3EEF9}html.mbn .bjtot{background:#1A2A40}html.mbn .bjtot b{color:#E3EEF9}html.mbn .bjln.ok{background:#1B3A26}html.mbn .bjtk{background:#1A2A40}html.mbn .bjk{color:#E3EEF9}"+
+"@media print{#bjV,#bjS{display:none!important}}"+
+".cdw{border:2px solid #2E7D32;background:#F1F8E9;border-radius:14px;padding:10px 12px;margin:0 0 10px}.cdw h3{margin:0 0 6px;font-size:16px;color:#1B5E20}.cdw .it{background:#fff;border-radius:12px;padding:9px 10px;margin-top:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}.cdw .it b{font-size:16px}.cdw .it small{display:block;color:#546E7A;font-size:12px;margin:3px 0 6px}.cdw .it button{width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(180deg,#66BB6A,#2E7D32);color:#fff;font-weight:800;font-size:16px;font-family:inherit}.cdw .it input{width:110px;font-size:16px;padding:6px;margin-inline-start:6px}.cdw .m{font-size:13px;font-weight:700;margin-top:6px}html.mbn .cdw{background:#1B3A26}html.mbn .cdw .it{background:#1A2A40;color:#E3EEF9}";
+document.head.appendChild(css);
+
+var RIGF="all",CURL=null,TICK={},MODE=null,SKEY=null,PEND=null,SAVED=null,ERRMSG="";
+function waiting(){return (BLOGS||[]).filter(function(l){return l&&l.id&&!blBilled(l.id);});}
+function rigOf(l){return l.rig||rigFromId(l.id)||"";}
+function isIronL(l){return /^iron/i.test((l&&l.casMat)||"");}
+function isFailL(l){return /^fail/i.test((l&&l.res)||"");}
+
+/* expected amount of a waiting bore (Settings rates, same rules as the bill) – nothing is saved */
+function est(l){try{var R=rateSnap(),big=/^\s*8/.test(l.dia||""),d=blNum(l.depth),c=blFindCust(l.cust,l.phone),ag=!!(c&&c.type==="Agent"),k=big?+R.Rate8:+R.Rate65,TS=parseSlabs(R.DrillSlabs),sl=[];
+  if(TS.length)sl=tierSlabs(d,k,TS,ag,null);else{var s=+R.BaseDepth,z=+R.SlabSize,j=ag?+R.JumpAgent:+R.JumpDirect,x=Math.max(0,d-s),f=z>0?Math.floor(x/z):0,rm=x-f*z;sl.push({ft:Math.min(d,s),rate:k});for(var i=1;i<=f;i++)sl.push({ft:z,rate:k+i*j});if(rm>0)sl.push({ft:rm,rate:k+(f+1)*j});}
+  var t=sl.reduce(function(a,q){return a+q.ft*q.rate;},0),co=blNum(l.casCo),cu=blNum(l.casCu),ct=blNum(l.cas)||(co+cu),ir=isIronL(l);
+  function rt(key){var v=ir&&window.MBIRON?window.MBIRON.rate("Iron"+key):null;return v!=null?v:+R[key]||0;}
+  var sz=big?"10":"7";
+  if(isFailL(l)&&blNum(l.cas)>0)t+=blNum(l.cas)*(+R["FailCasing"+sz]||0);
+  else if(co>0&&cu>0)t+=Math.max(0,ct-cu)*rt("CoCasing"+sz)+cu*rt("CuCasing"+sz);
+  else if(cu>0)t+=(ct||cu)*rt("CuCasing"+sz);else if(co>0)t+=(ct||co)*rt("CoCasing"+sz);
+  if(l.sup==="Yes"&&blNum(l.supFt)>0)t+=blNum(l.supFt)*(/^cu/i.test(l.supBy||"")?+R.CuSupportRate:+R.CoSupportRate);
+  if(l.filt==="Yes"&&blNum(l.filtPipes)>0)t+=blNum(l.filtPipes)*(+R.FilterPipeRate||+S.FilterPipeRate||400);
+  t+=+R.Labour||0;return Math.round(t);}catch(e){return 0;}}
+
+/* ---------- B1: bores to bill ---------- */
+var et=$("tab-entry"),b1=document.createElement("div");b1.id="bjB1";et.insertBefore(b1,et.firstChild);
+function b1Draw(){try{
+  var on=!FROMLOG&&!EDIT_ID;et.classList.toggle("bjl",on);if(!on)return;
+  var all=waiting(),rigs=rigListB().slice();all.forEach(function(l){var r=rigOf(l);if(r&&rigs.indexOf(r)<0)rigs.push(r);});
+  if(RIGF!=="all"&&rigs.indexOf(RIGF)<0)RIGF="all";
+  var L=all.filter(function(l){return RIGF==="all"||rigOf(l)===RIGF;});
+  var h='<div class="bjhd"><div><b>🧾 '+T("Bores to bill")+'</b><small>'+all.length+' '+T("bores waiting")+'</small></div><button type="button" id="bjRef">'+T("⤓ Refresh")+'</button></div>';
+  h+='<div class="bjch">'+[["all",T("All")]].concat(rigs.map(function(r){return [r,r];})).map(function(x){return '<button type="button" data-rf="'+E(x[0])+'" class="'+(RIGF===x[0]?"on":"")+'">'+E(x[1])+'</button>';}).join("")+'</div>';
+  if(!L.length)h+='<div class="bjc" style="text-align:center;color:#546E7A">'+T("No bores waiting. New bores come from the Bore Log app.")+'</div>';
+  L.forEach(function(l){var co=blNum(l.casCo),cu=blNum(l.casCu),ct=blNum(l.cas)||(co+cu),p=[];
+    if(blNum(l.depth))p.push(blNum(l.depth)+" ft");if(l.dia)p.push(T(l.dia));
+    if(ct)p.push(T("Casing")+" "+ct+" ft"+(cu?" ("+cu+" "+T("Customer")+")":""));if(isIronL(l))p.push(T("IRON"));
+    var tags=(isIronL(l)?'<span class="bjtag ir">'+T("IRON")+'</span>':'')+(isFailL(l)?'<span class="bjtag fl">'+T("FAIL")+'</span>':'');
+    h+='<div class="bjk" style="border-left-color:'+(isFailL(l)?"#C62828":"#1E88E5")+'"><div class="t"><span>'+E((l.cust||l.phone||"—")+(l.vil?" – "+l.vil:""))+'</span><b>'+R$(est(l))+'</b></div>'
+      +'<div class="id">'+E(l.id)+(l.date?" · "+E(dmy(l.date)):"")+(rigOf(l)?" · 🚚 "+E(rigOf(l)):"")+'</div><div class="x">'+T("expected")+'</div>'
+      +'<div class="d">'+E(p.join(" · "))+'</div>'+(tags?'<div>'+tags+'</div>':'')
+      +'<button type="button" class="bjgo" data-bj="'+E(l.id)+'">'+T("Check & bill ›")+'</button></div>';});
+  b1.innerHTML=h;}catch(e){}}
+b1.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+  if(b.id==="bjRef"){try{BLAUTO=Date.now();blLoad();}catch(e){}return;}
+  if(b.hasAttribute("data-rf")){RIGF=b.getAttribute("data-rf");b1Draw();return;}
+  var id=b.getAttribute("data-bj");if(id)startBore(id);});
+function startBore(id){var l=null;(BLOGS||[]).forEach(function(x){if(x.id===id)l=x;});if(!l)return;blUse(l);}
+
+/* every way into a Bore Log bore (cards, Bores not billed yet list, estimate) opens the bill check */
+var bu=blUse;blUse=function(l){var x=bu.apply(this,arguments);try{CURL=l;TICK={};ERRMSG="";
+  try{$("cdL").value="";$("cdRate").value="";$("cdAmt").value="";CP=[];drawCP();refresh();}catch(e){}
+  if($("tab-entry").classList.contains("hidden"))PEND=l.id;else openC1();}catch(e){}return x;};
+
+/* ---------- C1: bill check ---------- */
+var V=document.createElement("div");V.id="bjV";
+V.innerHTML='<div class="vh"><div><b id="bjT"></b><small id="bjST"></small></div><button type="button" data-hx="close" id="bjX" aria-label="Close">✕</button></div><div class="vb" id="bjB"></div><div class="vf" id="bjF"></div>';
+document.body.appendChild(V);
+var SH=document.createElement("div");SH.id="bjS";SH.innerHTML='<div class="sp"><div class="gr0"></div><div class="sh"><b id="bjSt"></b><button type="button" data-hx="close" id="bjSX" aria-label="Close">✕</button></div><div id="bjSb"></div></div>';
+document.body.appendChild(SH);
+
+function jumpInfo(r){var R=ER||rateSnap(),t=parseSlabs(R.DrillSlabs),ag=st.via==="Agent",typed=r.j!=null&&$("jumpRate").classList.contains("agr");
+  if(t.length)return {tier:1,j:typed?r.j:(ag?t[0].ja:t[0].jc),step:t[0].step,base:t[0].from,typed:typed,TS:t,ag:ag};
+  return {tier:0,j:r.j,step:+R.SlabSize,base:+R.BaseDepth,typed:typed,TS:[],ag:ag};}
+function srcTxt(J){return J.typed?T("this bill only"):T("from Settings")+" ("+T(J.ag?"Agent":"Direct")+")";}
+function slabSum(r){var S0=r.slabs||[];if(!S0.length)return "";var a=S0.map(function(q){return q.ft+" × "+q.rate;});if(a.length>4)a=a.slice(0,2).concat(["… "+S0.length+" "+T("Slab")]);return a.join(" + ");}
+function lines(r){var L=[],iron=!!(FROMLOG&&FROMLOG.casMat==="Iron"),mat=iron?T("IRON"):T("PVC");
+  L.push({k:"drill",t:T("Drilling")+" "+(r.depth||0)+" ft"+(st.dia?" ("+T(st.dia)+")":""),s:slabSum(r),a:r.drill});
+  if(r.coFt)L.push({k:"co",t:T("Company casing")+" "+r.coFt+" ft "+mat,s:r.coFt+" × "+R$(r.rCo)+" ("+(iron?T("iron rate"):T("PVC rate"))+")",a:r.coAmt});
+  if(r.cuFt)L.push({k:"cu",t:T("Customer casing fitting")+" "+r.cuFt+" ft",s:r.cuFt+" × "+R$(r.rCu),a:r.cuAmt});
+  if(r.fFt)L.push({k:"f",t:T("Failed casing")+" "+r.fFt+" ft",s:r.fFt+" × "+R$(r.rF),a:r.fAmt});
+  if(r.supFt)L.push({k:"sup",t:T("Support casing")+" "+r.supFt+" ft "+T(st.supBy==="Customer"?"(customer)":"(company)"),s:r.supFt+" × "+R$(r.supRate),a:r.sup});
+  if(r.fltN)L.push({k:"flt",t:T("Filter pipes")+" "+r.fltN,s:r.fltN+" × "+R$(r.fltRate),a:r.flt});
+  if(r.lab)L.push({k:"lab",t:T("Labour"),s:$("labour").classList.contains("agr")?T("Changed for this bill"):T("Settings"),a:r.lab});
+  if(r.extra)L.push({k:"ex",t:T("Extra charge")+(r.extraNote?" ("+T(r.extraNote)+")":""),s:"",a:r.extra});
+  if(r.disc)L.push({k:"dc",t:T("Discount")+(r.discNote?" ("+T(r.discNote)+")":""),s:"",a:-r.disc});
+  return L;}
+function dieselL(){var id=FROMLOG&&FROMLOG.id,n=0;if(!id)return 0;try{var G=window.GDREV;if(G){var lst=G.list().filter(function(x){return x.kind==="Diesel"&&x.bore===id;});if(lst.length){lst.forEach(function(x){x.lines.forEach(function(q){n+=+q.q||0;});});return Math.round(n*100)/100;}}}catch(e){}
+  return CURL&&CURL.id===id?blNum(CURL.cdL):0;}
+function c1Draw(){var r=calc(),l=CURL||{},J=jumpInfo(r),L=lines(r),done=L.filter(function(x){return TICK[x.k];}).length;
+  $("bjT").textContent=T("Bill check");$("bjST").textContent=[$("custName").value.trim()||l.cust||"",r.id].filter(Boolean).join(" · ");
+  var nm=[$("custName").value.trim()||l.cust||"—",$("village").value.trim()||l.vil||"",$("custPhone").value.trim()||l.phone||""].filter(Boolean).join(" – ");
+  var ag=st.via==="Agent",h='<div class="bjc"><div class="nm"><span>'+E(nm)+'</span><button type="button" id="bjEd">'+T("Edit")+'</button></div>'
+    +'<div class="sb">'+E([r.id,dmy($("date").value),(FROMLOG&&FROMLOG.rig)||rigFromId(r.id),T("from Bore Log")].filter(Boolean).join(" · "))+'</div>'
+    +'<div><span class="bjtag '+(ag?"ag":"dr")+'">'+T(ag?"AGENT":"DIRECT")+'</span><span class="sb2">'+T("customer type")+'</span></div>';
+  if(st.dia&&r.depth>J.base)h+='<div><span class="bjtag jp">'+T("Jump")+' +'+R$(J.j)+' / '+J.step+' ft</span><span class="sb2">'+E(srcTxt(J))+'</span></div>';
+  if(J.tier&&J.TS.length>1&&!J.typed)h+='<div class="sb2">'+E(J.TS.map(function(x){return x.from+"–"+x.to+": +"+R$(ag?x.ja:x.jc);}).join(" · "))+'</div>';
+  h+='</div>';
+  h+='<div class="bjcnt'+(done===L.length?" all":"")+'" id="bjCnt">'+(done===L.length?T("All lines checked ✓"):F("{a} of {b} checked",{a:done,b:L.length}))+'<small style="font-weight:600;color:#78909C">'+'</small></div>';
+  h+='<div class="bjc" id="bjLines">'+L.map(function(x){return '<div class="bjln'+(TICK[x.k]?" ok":"")+'" data-ln="'+x.k+'"><div class="tx"><b>'+E(x.t)+'</b>'+(x.s?'<small>'+E(x.s)+'</small>':'')+'</div><span class="am'+(x.a<0?" neg":"")+'">'+(x.a<0?"− ":"")+R$(Math.abs(x.a))+'</span><span class="gt">›</span><button type="button" class="bjtk" data-tk="'+x.k+'" aria-label="✓">✓</button></div>';}).join("")+'</div>';
+  h+='<div class="sb2" style="margin:-4px 4px 10px">'+T("Tap a line to see how it was worked out. Tick each line after checking.")+'</div>';
+  var dl=dieselL();if(dl>0)h+='<div class="bjnote ds" id="bjDsl">⛽ '+E(F("Customer gave {n} L diesel – will be counted in Payments",{n:dl}))+'</div>';
+  h+='<div class="bjtot"><div><span>'+T("Bill total")+'</span><small>'+T("no payment now – payments later")+'</small></div><b id="bjTot">'+R$(r.total)+'</b></div>';
+  var un=L.length-done;if(un>0)h+='<div class="bjnote un" id="bjUn">'+E(un===1?T("1 line not checked yet"):F("{n} lines not checked yet",{n:un}))+'</div>';
+  var er=ERRMSG||"";if(er)h+='<div class="bjnote er" id="bjErr">'+E(T("Not saved:")+" "+er)+'</div>';
+  $("bjB").innerHTML=h;
+  $("bjF").innerHTML='<button type="button" class="bjb or" id="bjCr">'+T("Change rates")+'</button><button type="button" class="bjb bl" id="bjSave">'+T("SAVE BILL")+'</button>';}
+function openC1(){MODE="c1";SAVED=null;V.classList.add("on");document.body.style.overflow="hidden";c1Draw();try{$("bjB").scrollTop=0;}catch(e){}}
+function closeV(){MODE=null;V.classList.remove("on");SH.classList.remove("on");document.body.style.overflow="";b1Draw();}
+V.addEventListener("click",function(ev){var t=ev.target;
+  if(t.closest("#bjX")){if(MODE==="c1"){try{newBore(false);}catch(e){}}closeV();try{tab("entry");}catch(e){}return;}
+  if(MODE==="c1"){
+    var tk=t.closest("[data-tk]");if(tk){var k=tk.getAttribute("data-tk");TICK[k]=!TICK[k];c1Draw();return;}
+    var ln=t.closest("[data-ln]");if(ln){openSheet(ln.getAttribute("data-ln"));return;}
+    if(t.closest("#bjEd")){MODE=null;V.classList.remove("on");document.body.style.overflow="";try{tab("entry");}catch(e){}b1Draw();window.scrollTo(0,0);return;}
+    if(t.closest("#bjCr")){try{window.MBCHRATES("r");}catch(e){}return;}
+    if(t.closest("#bjSave")){ERRMSG="";$("err").textContent="";try{$("btnSave").click();}catch(e){}
+      setTimeout(function(){if(MODE==="c1"&&!SAVED){ERRMSG=$("err").textContent||"";c1Draw();}},0);return;}}
+  if(MODE==="b3")b3Click(t);});
+
+/* ---------- line details (bottom sheet) ---------- */
+function row(a,b,st0){return '<div class="bjrow"><span>'+a+'</span><b'+(st0?' style="'+st0+'"':'')+'>'+b+'</b></div>';}
+function openSheet(k){SKEY=k;SH.classList.add("on");sheetDraw();}
+function closeSheet(){if(SKEY)TICK[SKEY]=true;SKEY=null;SH.classList.remove("on");if(MODE==="c1")c1Draw();}
+function drillOther(){var cur=st.via,o=cur==="Agent"?"Direct":"Agent",keep=st.via;st.via=o;var x=0;try{x=calc().drill;}catch(e){}st.via=keep;return {o:o,drill:x};}
+function casPic(ct,cu,fl){var H0=150,co=Math.max(0,ct-cu),hc=ct?Math.round(H0*co/ct):0,hu=H0-hc;
+  var s='<svg viewBox="0 0 70 190" width="70" height="190"><rect x="5" y="2" width="12" height="70" fill="#B0BEC5"/><rect x="53" y="2" width="12" height="70" fill="#B0BEC5"/>'
+   +'<rect x="20" y="6" width="30" height="'+hc+'" fill="#455A64"/><rect x="20" y="'+(6+hc)+'" width="30" height="'+hu+'" fill="#1E88E5"/>';
+  for(var i=0;i<Math.min(fl*4,12);i++)s+='<rect x="23" y="'+(150-i*7)+'" width="24" height="2.5" fill="#FFB74D"/>';
+  return s+'<text x="35" y="182" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">'+ct+' ft</text></svg>';}
+function sheetDraw(){var r=calc(),l=CURL||{},k=SKEY,h="",title="";
+  if(k==="drill"){var J=jumpInfo(r),ag=st.via==="Agent";title=T("Drilling")+" "+(r.depth||0)+" ft";
+    var facts=[l.rods?l.rods+" "+T("rods"):"",(r.depth||0)+" ft",st.dia?T(st.dia):"",l.res?T(isFailL(l)?"FAIL":"PASS"):"",l.driller?T("driller")+" "+l.driller:""].filter(Boolean).join(", ");
+    h+='<div class="sb2">'+T("From Bore Log")+': '+E(facts)+'</div>';
+    h+='<div class="bjsw"><b style="font-size:14px">'+T("Customer type")+'</b><button type="button" data-via="Direct" class="'+(ag?"":"on")+'">'+T("Direct")+'</button><button type="button" data-via="Agent" class="'+(ag?"on":"")+'">'+T("Agent")+'</button></div>';
+    var S0=r.slabs||[],tot=S0.reduce(function(a,q){return a+q.ft;},0)||1;
+    h+='<div class="bjbar">'+S0.filter(function(q){return q.ft>0;}).map(function(q,i){return '<div style="width:'+(q.ft*100/tot)+'%;background:'+(i===0?"linear-gradient(180deg,#42A5F5,#1565C0)":"linear-gradient(180deg,#FFB74D,#EF6C00)")+'">'+(q.ft*100/tot>18?q.from+"–"+q.to+" @ "+q.rate:"")+'</div>';}).join("")+'</div>';
+    h+='<table class="bjtb"><tr><th>'+T("Slab")+'</th><th>'+T("Feet")+'</th><th>'+T("Rate")+'</th><th>'+T("Amount")+'</th></tr>';
+    S0.forEach(function(q){var up=q.rate-r.k;h+='<tr><td>'+q.from+' – '+q.to+' ft</td><td>'+q.ft+' ft</td><td class="'+(up?"j":"")+'">'+R$(r.k)+(up?" + "+inr(up):"")+'</td><td>'+R$(q.amt)+'</td></tr>';});
+    h+='<tr><td colspan="3"><b style="color:#1565C0">'+T("Drilling total")+'</b></td><td><b style="color:#1565C0">'+R$(r.drill)+'</b></td></tr></table>';
+    var O=drillOther();
+    h+='<div class="bjy" id="bjJy"><b>'+T("Jump rate for this bore")+'</b>'+E(F("Base ₹{k} / ft up to {b} ft",{k:inr(r.k),b:J.base}))+' ('+T(r.k===+((ER||rateSnap())[st.dia==="8 inch"?"Rate8":"Rate65"])?"Settings":"this bill only")+')<br>';
+    if(J.tier&&!J.typed)J.TS.forEach(function(x){h+=E(F("+ ₹{j} for every {s} ft ({f}–{t} ft)",{j:ag?x.ja:x.jc,s:x.step,f:x.from,t:x.to}))+' ('+T(ag?"Agent":"Direct")+')<br>';});
+    else h+=E(F("+ ₹{j} for every {s} ft ({f}–{t} ft)",{j:J.j,s:J.step,f:J.base,t:r.depth}))+' ('+E(srcTxt(J))+')<br>';
+    h+=E(F("{o} would be",{o:T(O.o)}))+' → <b style="display:inline;font-size:13px">'+R$(O.drill)+'</b> ('+(O.drill-r.drill>=0?"+":"−")+R$(Math.abs(O.drill-r.drill))+')<br>'
+      +T("Change only for this bill:")+' <a id="bjCr2">'+T("Change rates")+'</a></div>';
+  }else if(k==="co"||k==="cu"||k==="f"||k==="sup"||k==="flt"){title=T("Casing");
+    var co=r.coFt,cu=r.cuFt,ct=r.casTotal||(co+cu+r.fFt),iron=!!(FROMLOG&&FROMLOG.casMat==="Iron"),ten=r.size==="10 inch";
+    h+='<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;color:#0D2A4A">'+casPic(ct,cu,r.fltN||0)+'</div><div style="flex:1">'
+      +row(T("Total casing (Bore Log)"),ct+" ft")+row(T("Customer pipes (Bore Log)"),cu+" ft","color:#1565C0")+row(T("Company = total − customer"),co+" ft")
+      +row(T("Material"),(iron?T("IRON"):T("PVC"))+" "+T(r.size||""))+row(T("Type"),E(T(l.ctype||"Normal")))
+      +(r.supFt?row(T("Support (outer)")+" "+T(st.supBy==="Customer"?"(customer)":"(company)"),r.supFt+" ft"):"")+(r.fltN?row(T("Filter (bottom pipes)"),r.fltN,"color:#E65100"):"")
+      +(r.fFt?row(T("Failed casing"),r.fFt+" ft","color:#C62828"):"")+'</div></div><div style="margin-top:8px">';
+    if(co)h+=row(T("Company casing")+" "+co+" × "+R$(r.rCo)+" ("+(iron?T("iron rate"):T("PVC rate"))+")",R$(r.coAmt));
+    if(cu)h+=row(T("Customer casing fitting")+" "+cu+" × "+R$(r.rCu),R$(r.cuAmt));
+    if(r.fFt)h+=row(T("Failed casing")+" "+r.fFt+" × "+R$(r.rF),R$(r.fAmt));
+    if(r.supFt)h+=row(T("Support casing")+" "+r.supFt+" × "+R$(r.supRate),R$(r.sup));
+    if(r.fltN)h+=row(T("Filter pipes")+" "+r.fltN+" × "+R$(r.fltRate),R$(r.flt));
+    h+='</div>';
+    var pvc=+S[ten?"CoCasing10":"CoCasing7"]||0,irn=window.MBIRON?window.MBIRON.rate(ten?"IronCoCasing10":"IronCoCasing7"):null;
+    if(co){if(iron)h+='<div class="bjgrey" id="bjCasN"><b>'+T("Iron rate from Settings (Iron casing)")+'</b>'+T("PVC would be")+' '+co+' × '+R$(pvc)+' = '+R$(co*pvc)+'</div>';
+      else h+='<div class="bjgrey" id="bjCasN"><b>'+T("PVC rate from Settings")+'</b>'+(irn!=null?T("Iron would be")+' '+co+' × '+R$(irn)+' = '+R$(co*irn):'')+'</div>';}
+    h+='<div style="margin-top:10px"><a class="bjy" style="display:block;text-align:center;font-weight:800;color:#1565C0;cursor:pointer" id="bjCr2">'+T("Change rates")+'</a></div>';
+  }else{var lab=k==="lab";title=lab?T("Labour"):k==="ex"?T("Extra charge"):T("Discount");
+    if(lab)h+=row(T("Source"),$("labour").classList.contains("agr")?T("Changed for this bill"):T("Settings"))+row(T("Calculation"),R$(r.lab)+" × 1")+row(T("Amount"),R$(r.lab));
+    else{h+=row(T("Reason"),E(T((k==="ex"?r.extraNote:r.discNote)||"—")))+row(T("Amount"),(k==="dc"?"− ":"")+R$(k==="ex"?r.extra:r.disc));}
+    h+='<div style="margin-top:10px"><a class="bjy" style="display:block;text-align:center;font-weight:800;color:#1565C0;cursor:pointer" id="bjCr2" data-t="'+(lab?"r":"a")+'">'+T("Change rates")+'</a></div>';}
+  $("bjSt").textContent=title;$("bjSb").innerHTML=h;}
+SH.addEventListener("click",function(ev){var t=ev.target;if(t===SH||t.closest("#bjSX")){closeSheet();return;}
+  var v=t.closest("[data-via]");if(v){setSeg("via",v.getAttribute("data-via"));refresh();sheetDraw();if(MODE==="c1")c1Draw();return;}
+  var cr=t.closest("#bjCr2");if(cr){var tb=cr.getAttribute("data-t")||(SKEY==="drill"&&(calc().slabs||[]).length>1?"s":"r");closeSheet();try{window.MBCHRATES(tb);}catch(e){}}});
+
+/* ---------- B3: saved – send it ---------- */
+function b3Draw(){var b=SAVED;if(!b)return;var c=null;try{c=custFor(b.custName,b.custPhone);}catch(e){}var now=c?c.bal:b.total,old=now-b.total;
+  $("bjT").textContent=T("Bill saved");$("bjST").textContent=b.id;
+  var rr=[[T("Customer"),[b.custName,b.village].filter(Boolean).join(", ")],[T("Bore"),b.id+"  "+(b.depth||0)+" ft"],[T("Drilling"),R$(b.drill)]];
+  if(b.cas)rr.push([T("Casing")+" ("+[b.coFt?(b.casMat==="Iron"?T("IRON"):T("PVC"))+" "+b.coFt:"",b.cuFt?T("Customer")+" "+b.cuFt:"",b.fFt?T("FAIL")+" "+b.fFt:""].filter(Boolean).join(" + ")+")",R$(b.cas)]);
+  if(b.sup||b.flt)rr.push([T("Support + filter"),R$((b.sup||0)+(b.flt||0))]);if(b.lab)rr.push([T("Labour"),R$(b.lab)]);
+  if(b.extra)rr.push([T("Extra charge"),R$(b.extra)]);if(b.disc)rr.push([T("Discount"),"− "+R$(b.disc)]);
+  var h='<div class="bjrc" id="bjRc"><h3>'+E(S.company)+'</h3><div class="bn">'+T("BORE BILL")+' · '+E(b.id)+'</div>'+rr.map(function(x){return row(E(x[0]),E(x[1]));}).join("")
+    +'<div class="tt"><span>'+T("TOTAL")+'</span><span>'+R$(b.total)+'</span></div><div class="ob">'+T("Old balance")+' '+R$(old)+' → '+T("now due")+' '+R$(now)+'</div></div>'
+    +'<div class="bjg3"><button type="button" class="bjb gr" id="bjWa">WhatsApp</button><button type="button" class="bjb gy" id="bjPr">'+T("Print")+'</button><button type="button" class="bjb bl" id="bjPdf">PDF</button></div>'
+    +'<div class="msg" id="bjMsg"></div>';
+  var nx=waiting().filter(function(l){return RIGF==="all"||rigOf(l)===RIGF;});
+  if(nx.length)h+='<button type="button" class="bjb wh bjw" id="bjNext">'+T("Next bore to bill ›")+'</button>';
+  h+='<button type="button" class="bjb pu bjw" id="bjPay">'+T("+ Take payment (optional)")+'</button>';
+  $("bjB").innerHTML=h;$("bjF").innerHTML="";}
+function showB3(b){SAVED=b;MODE="b3";SH.classList.remove("on");V.classList.add("on");document.body.style.overflow="hidden";b3Draw();}
+async function b3Click(t){var b=SAVED;if(!b)return;try{CUR=b;}catch(e){}
+  if(t.closest("#bjWa")){$("btnImg").click();return;}
+  if(t.closest("#bjPr")){if(NATIVE)$("btnBt").click();else $("btnSys").click();return;}
+  if(t.closest("#bjPdf")){try{await sharePdfBytes(billPdfBytes(b),b.id+".pdf");}catch(e){$("bjMsg").textContent=String(e&&e.message||e);}return;}
+  if(t.closest("#bjNext")){var nx=waiting().filter(function(l){return RIGF==="all"||rigOf(l)===RIGF;})[0];if(nx){MODE=null;startBore(nx.id);}else closeV();return;}
+  if(t.closest("#bjPay")){closeV();try{newPay({name:b.custName,phone:b.custPhone,bore:b.id,rig:rigFromId(b.id)});tab("pentry");window.scrollTo(0,0);}catch(e){}return;}}
+
+/* any save of a Bore Log bore (SAVE BILL here or Save on the full form after Edit) ends on B3 */
+var PRE=null;
+document.addEventListener("click",function(ev){if(!ev.target||!ev.target.closest||!ev.target.closest("#btnSave"))return;PRE=FROMLOG&&!EDIT_ID?{id:FROMLOG.id,n:H.length,s:(H.filter(function(x){return x.id===FROMLOG.id;})[0]||{}).saved}:null;},true);
+$("btnSave").addEventListener("click",function(){var p=PRE;PRE=null;if(!p)return;var b=H.filter(function(x){return x.id===p.id;})[0];if(b&&b.saved!==p.s){ERRMSG="";showB3(b);}});
+
+/* keep everything in step */
+var _rf=refresh;refresh=function(){var x=_rf.apply(this,arguments);try{b1Draw();if(MODE==="c1"&&FROMLOG)c1Draw();if(SH.classList.contains("on")&&SKEY)sheetDraw();}catch(e){}return x;};
+var _tb=tab;tab=function(t){var x=_tb.apply(this,arguments);try{if(t==="entry"){b1Draw();if(PEND&&FROMLOG&&FROMLOG.id===PEND){PEND=null;openC1();}else if(!FROMLOG&&!EDIT_ID){try{blAuto();}catch(e){}}}}catch(e){}return x;};
+var _bs=blShow;blShow=function(){var x=_bs.apply(this,arguments);b1Draw();return x;};
+var _al=applyLang;applyLang=function(){var x=_al.apply(this,arguments);try{b1Draw();if(MODE==="c1")c1Draw();else if(MODE==="b3")b3Draw();if(SH.classList.contains("on"))sheetDraw();}catch(e){}return x;};
+window.BJ={open:openC1,ticks:function(){return TICK;},mode:function(){return MODE;},est:est,b1:b1Draw};
+b1Draw();
+
+/* ---------- Payments: customer diesel waiting (Bore Log fills paid by the customer) -> Accept = Goods payment ---------- */
+var G=window.GDREV,CDLOAD=false,cdw=document.createElement("div");cdw.className="cdw";cdw.id="cdW";cdw.style.display="none";
+try{var due=$("p2due");if(due&&due.parentNode)due.parentNode.insertBefore(cdw,due.nextSibling);else{var pc=$("pCust").closest(".card");pc.appendChild(cdw);}}catch(e){}
+function cdFor(){if(!G)return [];var nm=String($("pName").value||"").trim().toLowerCase(),ph=digits($("pPhone").value);if(!nm&&!ph)return [];
+  return G.pending().filter(function(x){if(x.kind!=="Diesel")return false;var xp=digits(x.phone);if(ph.length===10&&xp.length===10)return xp===ph;return !!nm&&String(x.cust||"").trim().toLowerCase()===nm;});}
+var CDMSG="";
+function cdDraw(){try{var L=cdFor();if(!L.length){cdw.style.display=CDMSG?"":"none";cdw.innerHTML=CDMSG?'<div class="m">'+E(CDMSG)+'</div>':"";return;}
+  cdw.style.display="";var GD=G.list();
+  cdw.innerHTML='<h3>⛽ '+T("Customer diesel waiting")+' ('+L.length+')</h3>'+L.map(function(x){var i=GD.indexOf(x),lit=x.lines.reduce(function(t,q){return t+(+q.q||0);},0),a=G.amtOf(x);
+    return '<div class="it"><b>'+lit+' L × '+(+x.rate>0?R$(x.rate):"₹ ?")+' = '+(a>0?R$(a):"—")+'</b><small>'+E([T("Fill")+" "+x.ids.join(", "),x.bore?T("Bore")+" "+x.bore:"",T("Tank")+" "+x.lines.map(function(q){return q.lab;}).join(" + "),dmy(x.date)].filter(Boolean).join(" · "))+'</small>'
+      +(+x.rate>0?'':'<div style="margin-bottom:6px">'+T("Rate ₹ / litre")+'<input type="number" inputmode="decimal" min="0" step="any" data-cdr="'+i+'"></div>')
+      +'<button type="button" data-cda="'+i+'">✓ '+T("Accept")+'</button><div class="msg err" id="cdE'+i+'"></div></div>';}).join("")+(CDMSG?'<div class="m">'+E(CDMSG)+'</div>':'');}catch(e){}}
+cdw.addEventListener("input",function(ev){var i=ev.target.getAttribute("data-cdr");if(i==null)return;var x=G.list()[+i];if(x)x.rate=ev.target.value;});
+cdw.addEventListener("click",function(ev){var b=ev.target.closest("button[data-cda]");if(!b)return;var i=+b.getAttribute("data-cda"),x=G.list()[i];if(!x)return;
+  var e=G.ok(x);if(e){var el=$("cdE"+i);if(el)el.textContent=e;return;}
+  G.keepRates(x);var r=G.rec(x);r.id=payIdFor(r.date);r.saved=new Date().toISOString();PAYS.push(r);savePays();try{fillCustList();}catch(e2){}try{queuePay(r.id,false);}catch(e3){}
+  try{renderPHist();}catch(e4){}try{G.show();}catch(e5){}CDMSG="✓ "+T("Saved")+" "+r.id+" · − "+R$(r.amount)+" · "+T("Goods payment (diesel) – taken off the balance");cdDraw();try{pRefresh();}catch(e6){}});
+var _pr=pRefresh;pRefresh=function(){var x=_pr.apply(this,arguments);cdDraw();return x;};
+var _np=newPay;newPay=function(){CDMSG="";var x=_np.apply(this,arguments);cdDraw();return x;};
+var _tb2=tab;tab=function(t){var x=_tb2.apply(this,arguments);try{if(t==="pentry"){cdDraw();if(!CDLOAD&&G){CDLOAD=true;var pr=G.load(false);if(pr&&pr.then)pr.then(cdDraw);}}}catch(e){}return x;};
+$("pCust").addEventListener("change",function(){setTimeout(cdDraw,0);});
+window.BJ.cd=cdDraw;
+})();}catch(e){try{console.log("bj47",e);}catch(_){}}
+
+/* ===== 4.7 (27-Dec-2026): Change rates – "Also save these rates in Settings for upcoming bores" (default OFF).
+   Off: changed rates are for this bill only – saving a bill no longer moves the Settings rates by itself.
+   On: USE THESE RATES also writes the matching Settings rates (same as Settings → Save) and sends them to the Sheet. Inside try. ===== */
+try{(function(){
+var W={"Also save these rates in Settings for upcoming bores":["ఈ రేట్లను రాబోయే బోర్ల కోసం సెట్టింగ్స్‌లో కూడా సేవ్ చేయి","இந்த விலைகளை வரும் போர்களுக்காக அமைப்புகளிலும் சேமி"],
+ "Agreed total is for this bill only – it cannot be saved in Settings.":["ఒప్పుకున్న మొత్తం ఈ బిల్లుకు మాత్రమే – సెట్టింగ్స్‌లో సేవ్ చేయలేము.","ஒப்புக்கொண்ட மொத்தம் இந்த பில்லுக்கு மட்டும் – அமைப்புகளில் சேமிக்க முடியாது."],
+ "Saved in Settings for next bores":["తదుపరి బోర్ల కోసం సెట్టింగ్స్‌లో సేవ్ అయింది","அடுத்த போர்களுக்காக அமைப்புகளில் சேமிக்கப்பட்டது"]};
+try{Object.keys(W).forEach(function(k){TE[k]=W[k][0];TAMIL[k]=W[k][1];});}catch(e){}
+/* a bill never changes the Settings rates by itself any more (the old "last bill's rates become the defaults" and the iron version of it) */
+window.MBRATESYNC0=window.MBRATESYNC;window.MBRATESYNC=function(){};
+var v=$("crView"),ft=$("crFoot");if(!v||!ft)return;
+var css=document.createElement("style");css.textContent="#crSS{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font-size:15px;font-weight:700;color:#fff;cursor:pointer}#crSS input{width:24px;height:24px;flex:none;margin:0}#crSS.off{opacity:.55}#crSSh{color:#FFCC80;font-size:12px;font-weight:600;margin:-6px 0 8px 34px}"+
+ "#mbToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:80;background:#2E7D32;color:#fff;padding:12px 18px;border-radius:24px;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none;max-width:90vw;text-align:center}#mbToast.on{display:block}";
+document.head.appendChild(css);
+var lab=document.createElement("label");lab.id="crSS";lab.innerHTML='<input type="checkbox" id="crSaveSet"><span id="crSSt"></span>';
+var hint=document.createElement("div");hint.id="crSSh";
+ft.insertBefore(lab,ft.querySelector(".bb"));ft.insertBefore(hint,ft.querySelector(".bb"));
+function tabNow(){var b=v.querySelector(".ct button.on");return b?b.getAttribute("data-t"):"r";}
+function sync(){var a=tabNow()==="a",cb=$("crSaveSet");$("crSSt").textContent=T("Also save these rates in Settings for upcoming bores");
+  if(a)cb.checked=false;cb.disabled=a;lab.classList.toggle("off",a);hint.textContent=a?T("Agreed total is for this bill only – it cannot be saved in Settings."):"";hint.style.display=a?"":"none";}
+var WAS=false;
+try{new MutationObserver(function(){var on=v.classList.contains("on");if(on&&!WAS)$("crSaveSet").checked=false;WAS=on;if(on)sync();}).observe(v,{attributes:true,attributeFilter:["class"]});}catch(e){}
+v.querySelector(".ct").addEventListener("click",function(){setTimeout(sync,0);});
+function toast(t){var el=$("mbToast");if(!el){el=document.createElement("div");el.id="mbToast";document.body.appendChild(el);}el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("on");},2600);}
+window.MBTOAST=toast;
+/* which Settings rates the changed boxes on this bill belong to */
+function toSettings(){var r=calc(),big=r.size==="10 inch",sz=big?"10":"7",iron=!!(window.MBIRON&&window.MBIRON.on()),U={};
+  function chg(id){var e=$(id);return e&&e.classList.contains("agr")&&String(e.value).trim()!=="";}
+  if(chg("drillRate"))U[big?"Rate8":"Rate65"]=+$("drillRate").value;
+  if(chg("jumpRate")){var j=+$("jumpRate").value,t=parseSlabs(S.DrillSlabs);
+    if(t.length){t.forEach(function(x){if(st.via==="Agent")x.ja=j;else x.jc=j;});U.DrillSlabs=slabStr(t);}else U[st.via==="Agent"?"JumpAgent":"JumpDirect"]=j;}
+  if(chg("rCo"))U[(iron?"Iron":"")+"CoCasing"+sz]=+$("rCo").value;
+  if(chg("rCu"))U[(iron?"Iron":"")+"CuCasing"+sz]=+$("rCu").value;
+  if(chg("rFail"))U["FailCasing"+sz]=+$("rFail").value;
+  if(chg("supRate"))U[st.supBy==="Customer"?"CuSupportRate":"CoSupportRate"]=+$("supRate").value;
+  if(chg("fltRate"))U.FilterPipeRate=+$("fltRate").value;
+  if(chg("labour"))U.Labour=+$("labour").value;
+  return U;}
+function saveSettings(U){var ks=Object.keys(U);if(!ks.length)return 0;
+  ks.forEach(function(k){var val=k==="DrillSlabs"?U[k]:(/^Iron/.test(k)?String(U[k]):U[k]);S[k]=val;if(k==="DrillSlabs"){var t=parseSlabs(val);if(t.length){S.BaseDepth=t[0].from;S.SlabSize=t[0].step;}}
+    try{if(window.MBRATEPUSH)window.MBRATEPUSH(k,U[k]);}catch(e){}});
+  save("mbSettings",S);try{renderSet();}catch(e){}try{renderChips();}catch(e){}
+  /* the bill now uses the Settings rates, so the boxes go back to "default" */
+  ["drillRate","jumpRate","rCo","rCu","rFail","supRate","fltRate","labour"].forEach(function(id){var e=$(id);if(e&&e.classList.contains("agr")){if(!ER){e.value="";DIRTY[id]=false;}}});
+  try{refresh();}catch(e){}return ks.length;}
+var PENDU=null;
+$("crOk").addEventListener("click",function(){PENDU=null;var cb=$("crSaveSet");if(cb&&cb.checked&&!cb.disabled&&tabNow()!=="a")PENDU=toSettings();},true);
+$("crOk").addEventListener("click",function(){var U=PENDU;PENDU=null;if(!U)return;var n=saveSettings(U);window.__MBSETSAVED=U;if(n)toast("✓ "+T("Saved in Settings for next bores"));});
+sync();
+})();}catch(e){try{console.log("crset47",e);}catch(_){}}
 window.__APPOK=1;
 })();
 </script>
@@ -3221,7 +3655,7 @@ function lkSet(k,v){var mp={mode:'mb_mode',theme:'mb_theme'};try{
     else{var c=k==='bold'?'mbbold':'mbbig';var i=cur.indexOf(c);if(i>=0)cur.splice(i,1);else cur.push(c);}
     localStorage.setItem('mb_view',cur.join(' '));}
 }catch(e){}if(window.MBTHEME)window.MBTHEME.apply();}
-function lookHtml(){lkTA();var m=lkGet('mb_mode','auto'),t=lkGet('mb_theme','forest'),v=lkGet('mb_view','');
+function lookHtml(){lkTA();var m=lkGet('mb_mode','day'),t=lkGet('mb_theme','forest'),v=lkGet('mb_view','');
   function b(k,val,lab,on){return '<button type="button" data-ms="'+k+':'+val+'" class="'+(on?'on':'')+'">'+lab+'</button>';}
   var TH=[['forest','Forest Green','అడవి ఆకుపచ్చ','#1B4D42'],['sun','Sunlight','ఎండ (బయట)','#000000;box-shadow:inset 0 0 0 3px #FFD400'],['ocean','Ocean Blue','సముద్ర నీలం','#0D47A1'],['earth','Saffron Earth','కాషాయ మట్టి','#8A3B12'],['rig','Night Rig','రాత్రి రిగ్','#FFB84D;box-shadow:inset 0 0 0 4px #000']];
   return '<div class="mblook"><div class="grp"><span>'+L('Day / Night','పగలు / రాత్రి')+'</span>'+b('mode','auto','📱 '+L('Auto (phone)','ఆటో (ఫోన్)'),m==='auto')+b('mode','day','☀ '+L('Day','పగలు'),m==='day')+b('mode','night','🌙 '+L('Night','రాత్రి'),m==='night')+'</div>'

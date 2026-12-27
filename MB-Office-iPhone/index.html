@@ -96,7 +96,7 @@ html header .hb,html header .secrow button{color:var(--on,#fff)}html header .sec
 <script id="mbtheme-early">
 (function(){try{var d=document.documentElement,mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
 function gv(k,def){try{return localStorage.getItem(k)||def;}catch(e){return def;}}
-function ap(){try{var m=gv('mb_mode','auto'),t=gv('mb_theme','forest'),v=gv('mb_view','');
+function ap(){try{var m=gv('mb_mode','day'),t=gv('mb_theme','forest'),v=gv('mb_view','');
  var n=m==='night'||(m!=='day'&&!!(mq&&mq.matches));
  if(d.classList){d.classList.toggle('mbn',n);['mbcomp','mbbold','mbbig'].forEach(function(c){d.classList.toggle(c,v.indexOf(c)>=0);});}
  d.setAttribute('data-th',t);if(d.style)d.style.colorScheme=n?'dark':'light';
@@ -177,7 +177,7 @@ function mbSha256(str){var u=unescape(encodeURIComponent(str)),b=[],i;for(i=0;i<
 function mbRigHash(rig,pw){return mbSha256('MB|'+String(rig||'').trim()+'|'+String(pw||'').trim());}
 </script>
 <script>(function(){'use strict';
-var OVER='4.5 · 27-Dec-2026';
+var OVER='4.6 · 27-Dec-2026';
 function $(i){return document.getElementById(i);}
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -249,7 +249,7 @@ $('oBack').addEventListener('click',function(){view('home');});
 window.addEventListener('popstate',function(){view(/^#set/.test(location.hash)?'set':'home');});
 /* ---------- settings screen (one place) ---------- */
 function rigs(){var a=gj('mb_rigs',[]);return a&&a.length?a:['Rig 1'];}
-function drawSet(){var adm=isAdm(),FS=parseFloat(g('mb_font','1'))||1,m=g('mb_mode','auto'),th=g('mb_theme','forest');
+function drawSet(){var adm=isAdm(),FS=parseFloat(g('mb_font','1'))||1,m=g('mb_mode','day'),th=g('mb_theme','forest');
   $('oFs').innerHTML=[['-','A−'],['0','A'],['+','A+']].map(function(x){return '<button type="button" data-fs="'+x[0]+'" class="'+(x[0]==='0'&&FS===1?'on':'')+'">'+x[1]+'</button>';}).join('');
   $('oMode').innerHTML=['auto','day','night'].map(function(x){return '<button type="button" data-mode="'+x+'" class="'+(m===x?'on':'')+'">'+esc(T(x.charAt(0).toUpperCase()+x.slice(1)))+'</button>';}).join('');
   $('oTheme').innerHTML=[['forest','#1B4D42'],['sun','#111'],['ocean','#0D47A1'],['earth','#8A3B12'],['rig','#FFB84D']].map(function(x){return '<button type="button" data-th="'+x[0]+'" class="'+(th===x[0]?'on':'')+'" style="background:'+x[1]+'" aria-label="'+x[0]+'"></button>';}).join('');
@@ -263,7 +263,7 @@ function drawSet(){var adm=isAdm(),FS=parseFloat(g('mb_font','1'))||1,m=g('mb_mo
   var c=conn();$('oUrl').value=c.url;$('oKey').value=c.key;var first=!c.key||!g('mb_bill_pin','');$('oUrl').disabled=$('oKey').disabled=!(adm||first);$('oKeyW').classList.toggle('hidden',!(adm||first));
   var at=g('mb_off_syncat','');$('oConn').textContent=c.url&&c.key?'✓ '+T('Connected')+(at?' · '+T('last sync')+' '+at:''):'⚠ '+T('Add the Google script link and key in Settings first.');$('oConn').style.color=c.url&&c.key?'':'#B3261E';
   $('oApps').innerHTML=APPS.map(function(a){return '<button type="button" class="app" data-sub="'+a[0]+'"'+(adm?'':' data-lock="1"')+'><img alt="" src="'+LOGO[a[0]]+'"><span><b>'+esc(T(a[1]))+'</b><small>'+esc(T(a[2]))+'</small></span><i>'+(adm?'›':'🔒')+'</i></button>';}).join('');
-  $('oVer').textContent='Office app '+OVER+' · Bill 98 · Vendors 3.4 · Staff 2.5 · Reports 3.0';sto();}
+  $('oVer').textContent='Office app '+OVER+' · Bill 99 · Vendors 3.5 · Staff 2.5 · Reports 3.0';sto();}
 var APPS=[['bill','Bill','Rates, drilling slabs, receipt, printer, email'],['ven','Vendors','Item lists per supply type, bit sizes'],['emp','Employees','Backup and restore of staff data']];
 /* save "This phone" and the connection as soon as something changes (admin only) */
 function savePhone(){if(!isAdm())return;var bs=gj('mbSettings',{})||{};bs.devCode=$('oDev').value.replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,2);sj('mbSettings',bs);s('mb_bill_rig',$('oRig').value);
