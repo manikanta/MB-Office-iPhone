@@ -477,8 +477,70 @@ function route(){
     if(st)click('#secrow [data-sec="pp"]');else if(H==='bentry')click('#secrow [data-sec="b"]');else if(H==='set')click('#btnSet');else click('#secrow [data-sec="v"]');}
   if(P==='emp'){if(H==='oentry')click('#secrow [data-sec="o"]');else if(H==='set')click('#btnSet');}
   if(P==='rep'){if(H==='set')click('#btnSet');}}
-function start(){if(SETONLY){setOnly();return;}addHome();lockLook();setTimeout(route,350);setTimeout(function(){if(P==='ven'){var st=sessionStorage.getItem('mb_off_stock')==='1';stock(st);}},1200);
+function start(){if(SETONLY){setOnly();return;}addHome();lockLook();try{bnStart();}catch(e){}setTimeout(route,350);setTimeout(function(){if(P==='ven'){var st=sessionStorage.getItem('mb_off_stock')==='1';stock(st);}},1200);
   if(P==='ven')new MutationObserver(function(){var st=sessionStorage.getItem('mb_off_stock')==='1',want=st?{pp:1,t:1}:{v:1,b:1,p:1,r:1};Array.prototype.forEach.call(document.querySelectorAll('#secrow [data-sec]'),function(b){var d=want[b.getAttribute('data-sec')]?'':'none';if(b.style.display!==d)b.style.display=d;});}).observe(q('#secrow')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
+
+/* 27-Dec-2026: L6.2 banner on every tile page */
+/* ===== 27-Dec-2026: L6.2 banner – top row: company + coloured sync status + ⟳ ; page row: Home, page name, EN/TE, ⚙ ===== */
+window.MBBANNER=function(cfg){try{
+ if(document.getElementById('mbBn'))return;
+ var L=function(){var l=document.documentElement.lang||'en';return /^(te|ta)$/.test(l)?l:'en';};
+ var TX={en:{ok:'Up to date',wait:'waiting',off:'Offline',sync:'Syncing…',noi:'No internet – entries stay safe on this phone',done:'Up to date ✓'},
+   te:{ok:'అప్‌డేట్ అయింది',wait:'వేచి ఉన్నాయి',off:'ఇంటర్నెట్ లేదు',sync:'సింక్ అవుతోంది…',noi:'ఇంటర్నెట్ లేదు – నమోదులు ఈ ఫోన్‌లో భద్రంగా ఉన్నాయి',done:'అప్‌డేట్ అయింది ✓'},
+   ta:{ok:'புதுப்பிக்கப்பட்டது',wait:'காத்திருக்கிறது',off:'இணையம் இல்லை',sync:'ஒத்திசைக்கிறது…',noi:'இணையம் இல்லை – பதிவுகள் இந்த போனில் பாதுகாப்பாக உள்ளன',done:'புதுப்பிக்கப்பட்டது ✓'}};
+ function t(k){return (TX[L()]||TX.en)[k];}
+ var css=document.createElement('style');css.textContent=
+ '#mbBn{position:sticky;top:0;z-index:50;font-family:inherit;box-shadow:0 2px 6px rgba(0,0,0,.18)}#mbBn *{box-sizing:border-box}'+
+ '#mbBn .r1{display:flex;align-items:center;gap:8px;height:38px;padding:0 8px 0 10px;background:#123A31;color:#A5D6A7}'+
+ '#mbBn .lg{flex:none;width:26px;height:24px;border-radius:6px;background:#fff;color:#1B4D42;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center}'+
+ '#mbBn .co{flex:1;min-width:0;font-weight:800;font-size:13px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '#mbBn .st{flex:none;max-width:58%;display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;border:none;color:#fff;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}'+
+ '#mbBn .st i{flex:none;width:8px;height:8px;border-radius:50%;background:#fff}#mbBn .st.ok{background:#2E7D32}#mbBn .st.wait{background:#F9A825}#mbBn .st.off{background:#C62828}#mbBn .st.sync{background:#1E88E5}'+
+ '#mbBn .rf{flex:none;width:34px;height:30px;border:none;background:transparent;color:#fff;font-size:22px;line-height:1;padding:0;font-family:inherit}#mbBn .rf.spin{animation:mbspin 1s linear infinite}@keyframes mbspin{to{transform:rotate(360deg)}}'+
+ '#mbBn .r2{display:flex;align-items:center;gap:8px;min-height:62px;padding:6px 8px 6px 8px;background:#1B4D42;color:#fff}'+
+ '#mbBn .hm{flex:none;width:44px;height:44px;border:none;border-radius:12px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;padding:0}'+
+ '#mbBn .nm{flex:1;min-width:0;line-height:1.15}#mbBn .nm b{display:block;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mbBn .nm small{display:block;font-size:12px;color:#C8E6C9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '#mbBn .lp{flex:none;display:flex;background:#2E6B5C;border-radius:20px;padding:3px}#mbBn .lp button{border:none;background:transparent;color:#fff;font-weight:800;font-size:14px;min-width:38px;height:32px;border-radius:16px;padding:0 8px;font-family:inherit}#mbBn .lp button.on{background:#fff;color:#1B4D42}'+
+ '#mbBn .gr{flex:none;width:44px;height:44px;border:none;background:transparent;color:#fff;font-size:28px;line-height:1;padding:0}'+
+ '#mbBnT{position:fixed;left:50%;top:110px;transform:translateX(-50%);z-index:9999;background:#1A1A1A;color:#fff;border-radius:20px;padding:8px 16px;font-weight:700;font-size:14px;max-width:90%;text-align:center;display:none}';
+ document.head.appendChild(css);
+ var HOME='<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>';
+ var b=document.createElement('div');b.id='mbBn';
+ b.innerHTML='<div class="r1"><span class="lg">MB</span><span class="co">MANIKANTA BOREWELLS</span><button type="button" class="st ok" id="mbBnS"><i></i><span></span></button><button type="button" class="rf" id="mbBnR" aria-label="Refresh">⟳</button></div>'+
+  '<div class="r2">'+(cfg.home?'<button type="button" class="hm" id="mbBnH" aria-label="Home">'+HOME+'</button>':'')+'<div class="nm"><b id="mbBnN"></b><small id="mbBnSub"></small></div>'+
+  '<div class="lp" id="mbBnL"><button type="button" data-l="en">EN</button><button type="button" data-l="te">తె</button><button type="button" data-l="ta">த</button></div><button type="button" class="gr" id="mbBnG" aria-label="Settings">⚙</button></div>';
+ var hd=cfg.header||document.querySelector('header');if(hd){hd.parentNode.insertBefore(b,hd);hd.style.display='none';}else document.body.insertBefore(b,document.body.firstChild);
+ var toastT=document.createElement('div');toastT.id='mbBnT';document.body.appendChild(toastT);
+ function toast(m){toastT.textContent=m;toastT.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){toastT.style.display='none';},2600);}
+ var SY=0;function last(){return localStorage.getItem('mb_last_sync')||'';}
+ function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+ function pend(){try{return +cfg.pend()||0;}catch(e){return 0;}}
+ function draw(){try{var n=pend(),st,tx;
+   if(SY&&Date.now()-SY<15000){st='sync';tx=t('sync');}
+   else if(navigator.onLine===false){st='off';tx=t('off')+(n?' – '+n+' '+t('wait'):'');}
+   else if(n>0){st='wait';tx=n+' '+t('wait');}else{st='ok';tx=t('ok')+(last()?' '+last():'');}
+   var s=document.getElementById('mbBnS');s.className='st '+st;s.lastChild.textContent=tx;document.getElementById('mbBnR').classList.toggle('spin',st==='sync');
+   var nm=cfg.name(),sb=cfg.sub?cfg.sub():'';document.getElementById('mbBnN').textContent=nm;var sm=document.getElementById('mbBnSub');sm.textContent=sb||'';sm.style.display=sb?'':'none';
+   var l=L();Array.prototype.forEach.call(document.querySelectorAll('#mbBnL button'),function(x){x.classList.toggle('on',x.getAttribute('data-l')===l);});
+   if(cfg.home){var hb=document.getElementById('mbBnH');var sh=cfg.showHome?cfg.showHome():true;hb.style.visibility=sh?'visible':'hidden';}
+   fitNav();}catch(e){}}
+ function fitNav(){try{var h=b.getBoundingClientRect().height||100;(cfg.navs||['nav']).forEach(function(sel){Array.prototype.forEach.call(document.querySelectorAll(sel),function(n){n.style.top=h+'px';n.style.insetBlockStart=h+'px';});});}catch(e){}}
+ function sync(){if(navigator.onLine===false){toast(t('noi'));draw();return;}if(SY&&Date.now()-SY<15000)return;SY=Date.now();draw();
+   try{cfg.sync();}catch(e){}var k=0,iv=setInterval(function(){k++;if((pend()===0&&k>=4)||k>=15){clearInterval(iv);SY=0;if(pend()===0){try{localStorage.setItem('mb_last_sync',hhmm());}catch(e){}toast(t('done'));}draw();}},1000);}
+ document.getElementById('mbBnS').addEventListener('click',sync);document.getElementById('mbBnR').addEventListener('click',sync);
+ document.getElementById('mbBnG').addEventListener('click',function(){try{cfg.settings();}catch(e){}});
+ if(cfg.home)document.getElementById('mbBnH').addEventListener('click',function(){try{cfg.home();}catch(e){}});
+ document.getElementById('mbBnL').addEventListener('click',function(e){var x=e.target.closest('button[data-l]');if(!x)return;var l=x.getAttribute('data-l');if(l===L())return;try{cfg.lang(l);}catch(er){}setTimeout(draw,300);});
+ window.addEventListener('online',draw);window.addEventListener('offline',draw);window.addEventListener('resize',fitNav);setInterval(draw,2000);
+ window.MBBNSYNC=sync;window.MBBNDRAW=draw;draw();setTimeout(fitNav,500);
+}catch(e){try{console.log('banner',e);}catch(_){}}};
+
+function bnStart(){var NM={bill:['Bill','బిల్లు','பில்'],ven:['Vendors','సరఫరాదారులు','விற்பனையாளர்கள்'],stock:['Stocks','స్టాక్','இருப்பு'],emp:['Employees','ఉద్యోగులు','ஊழியர்கள்'],rep:['Reports','రిపోర్టులు','அறிக்கைகள்'],blv:['Bore Log','బోర్ లాగ్','போர் லாக்']};
+ var nm=function(){var k=P==='ven'&&sessionStorage.getItem('mb_off_stock')==='1'?'stock':P,a=NM[k]||[k,k,k],l=document.documentElement.lang;return l==='te'?a[1]:l==='ta'?a[2]:a[0];};
+ window.MBBANNER({name:nm,sub:function(){if(P==='bill'){var w=q('#hdrBw');var x=w?w.textContent.trim():'';return /\d/.test(x)?x:'';}return '';},
+  home:home,settings:function(){click('#btnGear,#btnSet');},
+  lang:function(n){LGK.forEach(function(k){try{localStorage.setItem(k,n);}catch(x){}});try{if(window.parent&&window.parent!==window)window.parent.location.reload();}catch(x){}location.reload();},
+  pend:function(){return window.MBPEND?window.MBPEND():0;},sync:function(){if(window.MBSYNC)window.MBSYNC();},navs:['nav']});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
