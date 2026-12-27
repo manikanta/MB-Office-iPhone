@@ -147,6 +147,7 @@ th{color:var(--mu);font-size:12px}tr.tot td{font-weight:700;border-top:2px solid
   <div class="row hidden" id="pCus"><label><span data-t="From">From</span><input type="date" id="pFrom"></label><label><span data-t="To">To</span><input type="date" id="pTo"></label></div>
   <div class="hint" id="pTxt"></div>
 </section>
+<section class="card hidden" id="ongCard"><h2 class="ongh">⏳ <span data-t="Ongoing bores">Ongoing bores</span> <small id="ongN"></small></h2><div id="ong"></div></section>
 <div class="tiles" id="tiles"></div>
 <section class="card" id="sumCard"><h2 id="sumH"></h2><div class="tw" id="sumTab"></div></section>
 <section class="card"><input type="search" id="q" autocomplete="off" placeholder="🔍 Search customer, village, Borewell ID, driller…" data-tp="🔍 Search customer, village, Borewell ID, driller…">
@@ -212,7 +213,23 @@ var VIEW={
    add:function(s,x){s.n++;s.p+=num(x['Pipes']);s.ft+=num(x['Total ft']);if(!isCust(x,'Loaded From'))s.a+=num(x['Amount']);},z:function(){return {n:0,p:0,ft:0,a:0};},
    card:function(x){var c=isCust(x,'Loaded From');return '<b>'+inr(num(x['Pipes']))+' × '+esc(x['Pipe Size']||'')+'</b> · '+inr(num(x['Total ft']))+' ft<br><small>'+esc(c?T('Customer')+(x['Customer']?' – '+x['Customer']:''):(x['Vendor']||x['Loaded From']||''))+'</small>'+(c?'':'<div class="kv"><span>₹'+inr(num(x['Amount']))+'</span></div>');}}};
 var OPEN={};
-function render(){var V=VIEW[U.v],R=range(),L=allRigs();
+/* 27-Dec-2026: ongoing bores (sent by the rig phones after Arrived) – customer, phone, village, map */
+Object.assign(TE,{'Ongoing bores':'జరుగుతున్న బోర్లు','Arrived':'చేరుకున్నారు','Last step':'చివరి దశ','Open in Maps':'మ్యాప్స్‌లో తెరవండి','updated':'నవీకరణ','Call':'కాల్','No location yet':'ఇంకా స్థలం లేదు'});
+function openU(u){try{if(window.AndroidPrinter&&typeof window.AndroidPrinter.openUrl==='function'){window.AndroidPrinter.openUrl(u);return;}}catch(e){}window.open(u,'_blank');}
+function ongoing(){var L=rows('ongoing').filter(function(x){return /progress/i.test(String(x['Status']||''));});
+  if(U.rigs.length)L=L.filter(function(x){return U.rigs.some(function(r){return nk(r)===nk(x._rig||x['Rig']);});});
+  var qq=String(($('q')||{}).value||'').trim().toLowerCase();if(qq)L=L.filter(function(x){return [x['Customer'],x['Village'],x['Phone'],x['Bore ID'],x['Rig Driver'],x['Driller']].join(' ').toLowerCase().indexOf(qq)>=0;});   /* the search box also finds ongoing bores */
+  var c=$('ongCard');if(!c)return;c.classList.toggle('hidden',!L.length);$('ongN').textContent=L.length?'('+L.length+')':'';
+  $('ong').innerHTML=L.map(function(x){var ph=String(x['Phone']||'').replace(/[^\d+]/g,''),map=x['Map']||(x['Latitude']&&x['Longitude']?'https://www.google.com/maps?q='+x['Latitude']+','+x['Longitude']:'');
+    return '<div class="ongc"><div class="ong1"><b>🚚 '+esc(x._rig||x['Rig']||'')+'</b><span>'+esc(x['Bore ID']||'')+'</span></div>'
+     +'<div class="ong2">👤 <b>'+esc(x['Customer']||'–')+'</b>'+(x['Village']?' · '+esc(x['Village']):'')+'</div>'
+     +'<div class="ong3">'+esc(T('Arrived'))+' '+esc(x['Arrived At']||'')+(x['Date']?' · '+esc(x['Date']):'')+(x['Last Step']?' · '+esc(T('Last step'))+': '+esc(x['Last Step']):'')+'</div>'
+     +'<div class="ong3">'+[x['Rig Driver'],x['Driller']].filter(Boolean).map(esc).join(' · ')+(x['Updated At']?' · '+esc(T('updated'))+' '+esc(x['Updated At']):'')+'</div>'
+     +'<div class="ongb">'+(ph?'<a class="ongcall" href="tel:'+esc(ph)+'">📞 '+esc(T('Call'))+' '+esc(ph)+'</a>':'')
+     +(map?'<button type="button" class="ongmap" data-map="'+esc(map)+'">🗺 '+esc(T('Open in Maps'))+'</button>':'<span class="ongno">📍 '+esc(T('No location yet'))+'</span>')+'</div></div>';}).join('');}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-map]');if(b){e.preventDefault();openU(b.getAttribute('data-map'));}});
+(function(){var st=document.createElement('style');st.textContent='.ongh small{font-size:15px;color:#666}.ongc{border:4px solid #1565C0;border-radius:16px;background:#E3F2FD;padding:10px 12px;margin:8px 0}.ong1{display:flex;justify-content:space-between;gap:8px;font-size:18px}.ong1 span{font-weight:800;color:#1565C0}.ong2{font-size:19px;margin:4px 0}.ong3{font-size:14px;color:#444}.ongb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ongcall,.ongmap{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-weight:900;font-size:17px;text-decoration:none}.ongcall{background:#fff;border:3px solid #2E7D32;color:#2E7D32}.ongmap{background:#2E7D32;border:0;color:#fff}.ongno{font-weight:800;color:#B26A00}';document.head.appendChild(st);})();
+function render(){try{ongoing();}catch(e){}var V=VIEW[U.v],R=range(),L=allRigs();
   Array.prototype.forEach.call(document.querySelectorAll('#secrow button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===U.v);});
   $('rigChips').innerHTML='<button type="button" data-rig="" class="'+(U.rigs.length?'':'on')+'">'+esc(T('All rigs'))+'</button>'+L.map(function(r){return '<button type="button" data-rig="'+esc(r)+'" class="'+(U.rigs.length&&rigOn(r)?'on':'')+'">🚚 '+esc(r)+'</button>';}).join('');
   $('pSeg').innerHTML=[['t','Today'],['w','Last 7 days'],['m','This month'],['l','Last month'],['c','Custom']].map(function(x){return '<button type="button" data-p="'+x[0]+'" class="'+(U.p===x[0]?'on':'')+'">'+esc(T(x[1]))+'</button>';}).join('');
