@@ -1820,10 +1820,10 @@ function setOnly(){var st=document.createElement('style');st.textContent='header
     if(P==='rep'){['#sUrl','#sKey'].forEach(function(id){var e=q(id);if(e){var f=e.closest('.f')||e;f.style.display='none';}});var b=q('#sSave');if(b)b.style.display='none';}};
   hide();setInterval(function(){hide();open();try{var fe=window.frameElement;if(fe){var h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);if(Math.abs((parseInt(fe.style.height,10)||0)-h)>4)fe.style.height=h+'px';}}catch(e){}},600);}
 function route(){
-  if(P==='bill'&&H==='est'){/* 26-Dec: iPhone – keep trying; if this phone still has an old Bill page saved, load the new one once */
+  if(P==='bill'&&(H==='est'||H==='estnew')){window.__e100new=H==='estnew';/* 26-Dec: iPhone – keep trying; if this phone still has an old Bill page saved, load the new one once */
     var tr=0,op=function(){if(window.ESTOPEN){try{window.ESTOPEN();sessionStorage.removeItem('mb_est_rl');}catch(e){alert('Estimate: '+(e&&e.message||e));}return;}
       if(tr++<110){setTimeout(op,150);return;}
-      if(!sessionStorage.getItem('mb_est_rl')){sessionStorage.setItem('mb_est_rl','1');location.replace('bill.html?r='+Date.now()+'#est');}
+      if(!sessionStorage.getItem('mb_est_rl')){sessionStorage.setItem('mb_est_rl','1');location.replace('bill.html?r='+Date.now()+'#'+H);}
       else{sessionStorage.removeItem('mb_est_rl');alert('Estimate needs the latest MB Office. Connect to the internet, close the app fully and open it again.');}};op();return;}
   if(P==='bill'){if(H==='entry'){click('#secrow [data-sec="bores"],nav .secrow [data-sec="bores"]');click('[data-tab="entry"]');}
     else if(H==='pentry'){click('nav .secrow [data-sec="pay"]');click('[data-tab="pentry"]');}
@@ -1892,13 +1892,165 @@ window.MBBANNER=function(cfg){try{
 }catch(e){try{console.log('banner',e);}catch(_){}}};
 
 function bnStart(){var NM={bill:['Bill','బిల్లు','பில்'],ven:['Vendors','సరఫరాదారులు','விற்பனையாளர்கள்'],stock:['Stocks','స్టాక్','இருப்பு'],emp:['Employees','ఉద్యోగులు','ஊழியர்கள்'],rep:['Reports','రిపోర్టులు','அறிக்கைகள்'],blv:['Bore Log','బోర్ లాగ్','போர் லாக்']};
- var nm=function(){var k=P==='ven'&&sessionStorage.getItem('mb_off_stock')==='1'?'stock':P,a=NM[k]||[k,k,k],l=document.documentElement.lang;return l==='te'?a[1]:l==='ta'?a[2]:a[0];};
- window.MBBANNER({name:nm,sub:function(){if(P==='bill'){var w=q('#hdrBw');var x=w?w.textContent.trim():'';return /\d/.test(x)?x:'';}return '';},
-  home:home,settings:function(){click('#btnGear,#btnSet');},
+ var nm=function(){try{var o=window.MBBNOVR&&window.MBBNOVR();if(o)return o.n;}catch(x){}var k=P==='ven'&&sessionStorage.getItem('mb_off_stock')==='1'?'stock':P,a=NM[k]||[k,k,k],l=document.documentElement.lang;return l==='te'?a[1]:l==='ta'?a[2]:a[0];};
+ window.MBBANNER({name:nm,sub:function(){try{var o=window.MBBNOVR&&window.MBBNOVR();if(o)return o.s;}catch(x){}if(P==='bill'){var w=q('#hdrBw');var x=w?w.textContent.trim():'';return /\d/.test(x)?x:'';}return '';},
+  home:home,settings:function(){try{if(window.MBBNOVR&&window.MBBNOVR()&&window.MBEST)window.MBEST.leave();}catch(x){}click('#btnGear,#btnSet');},
   lang:function(n){LGK.forEach(function(k){try{localStorage.setItem(k,n);}catch(x){}});try{if(window.parent&&window.parent!==window)window.parent.location.reload();}catch(x){}location.reload();},
   pend:function(){return window.MBPEND?window.MBPEND():0;},sync:function(){if(window.MBSYNC)window.MBSYNC();},navs:['nav']});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+/* 27-Dec-2026 VOICE SEARCH (MBVS): 🎤 button in every search box + Telugu/Tamil -> English letters,
+   so "రమేష్" (spoken or typed) finds "Ramesh". Shared by MB Office pages and Bore Log. */
+try{(function(){
+if(window.MBVS)return;
+var TE={c:{'క':'k','ఖ':'kh','గ':'g','ఘ':'gh','ఙ':'n','చ':'ch','ఛ':'ch','జ':'j','ఝ':'jh','ఞ':'n','ట':'t','ఠ':'th','డ':'d','ఢ':'dh','ణ':'n','త':'th','థ':'th','ద':'d','ధ':'dh','న':'n','ప':'p','ఫ':'ph','బ':'b','భ':'bh','మ':'m','య':'y','ర':'r','ఱ':'r','ల':'l','ళ':'l','వ':'v','శ':'sh','ష':'sh','స':'s','హ':'h'},
+ v:{'అ':'a','ఆ':'a','ఇ':'i','ఈ':'i','ఉ':'u','ఊ':'u','ఋ':'ri','ఎ':'e','ఏ':'e','ఐ':'ai','ఒ':'o','ఓ':'o','ఔ':'au'},
+ m:{'ా':'a','ి':'i','ీ':'i','ు':'u','ూ':'u','ృ':'ri','ె':'e','ే':'e','ై':'ai','ొ':'o','ో':'o','ౌ':'au'},
+ x:'్',n:{'ం':'n','ఁ':'n','ః':'h'},d:'౦'};
+var TA={c:{'க':'k','ங':'ng','ச':'s','ஞ':'nj','ட':'t','ண':'n','த':'th','ந':'n','ப':'p','ம':'m','ய':'y','ர':'r','ல':'l','வ':'v','ழ':'l','ள':'l','ற':'r','ன':'n','ஜ':'j','ஷ':'sh','ஸ':'s','ஹ':'h'},
+ v:{'அ':'a','ஆ':'a','இ':'i','ஈ':'i','உ':'u','ஊ':'u','எ':'e','ஏ':'e','ஐ':'ai','ஒ':'o','ஓ':'o','ஔ':'au'},
+ m:{'ா':'a','ி':'i','ீ':'i','ு':'u','ூ':'u','ெ':'e','ே':'e','ை':'ai','ொ':'o','ோ':'o','ௌ':'au'},
+ x:'்',n:{'ஃ':'h','ஂ':'m'},d:'௦'};
+var IND=/[\u0B80-\u0BFF\u0C00-\u0C7F]/;
+function has(s){return IND.test(String(s||''));}
+function roman(s){
+  s=String(s||'').replace(/ட்ச/g,'க்ஷ');var o='',i,ch,L,nx;
+  for(i=0;i<s.length;i++){
+    ch=s[i];L=/[\u0C00-\u0C7F]/.test(ch)?TE:(/[\u0B80-\u0BFF]/.test(ch)?TA:null);
+    if(!L){o+=ch;continue;}
+    var dc=ch.charCodeAt(0)-L.d.charCodeAt(0);if(dc>=0&&dc<=9){o+=dc;continue;}
+    if(L.c[ch]){
+      var c=L.c[ch];nx=s[i+1];
+      if(ch==='శ'&&nx===L.x&&s[i+2]==='ర')c='s';            // శ్రీ -> sri
+      if(ch==='శ'&&nx===L.x&&s[i+2]==='వ')c='s';            // శ్వ -> sw (Venkateswarlu)
+      if(ch==='వ'&&i>1&&s[i-1]===L.x&&/[సశదతజ]/.test(s[i-2]))c='w';      // స్వామి -> swami
+      if(L===TA&&nx!==L.x&&(s[i-1]!==L.x||/[nm]$/.test(o))&&/[aeiou]$|n$|m$/.test(o)){var sf={'k':'g','t':'d','p':'b'}[c];if(sf)c=sf;if(ch==='த'&&/n$/.test(o))c='d';}  // Tamil: முருகன் -> murugan
+      if(nx===L.x){o+=c;i++;continue;}
+      if(nx&&L.m[nx]){o+=c+L.m[nx];i++;continue;}
+      o+=c+'a';continue;
+    }
+    if(L.v[ch]){o+=L.v[ch];continue;}
+    if(L.n[ch]){var q=s[i+1],nm=L.n[ch];if(nm==='n'&&q&&/^(p|ph|b|bh|m)$/.test(L.c[q]||''))nm='m';o+=nm;continue;}
+    /* other marks: drop */
+  }
+  return o.toLowerCase().replace(/ayi\b/g,'ai').replace(/aya\b/g,'aiah');
+}
+/* search key: drop one ending vowel on longer words so Nandyala/Nandyal, Ramu/Ram, Reddi/Reddy all match */
+function key(s){return roman(s).split(/\s+/).map(function(w){return w.length>=5&&/[aiu]$/.test(w)&&!/[aeiou]{2}$/.test(w)?w.slice(0,-1):w;}).join(' ').trim();}
+function alts(s){
+  var r=roman(s).trim(),k=key(s),out=[],add=function(x){x=x.trim();if(x&&out.indexOf(x)<0&&x!==k)out.push(x);};
+  add(k.replace(/sh/g,'s'));add(k.replace(/th/g,'t'));add(r);
+  add(k.replace(/ayy\b/g,'aiah'));add(k.replace(/v/g,'w'));add(k.replace(/([^a])i\b/g,'$1ee'));
+  return out.slice(0,3);
+}
+function lang(){var l=(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0?'te-IN':(l.indexOf('ta')===0?'ta-IN':'en-IN');}
+function say(){var l=lang();return l==='te-IN'?'పేరు / ఊరు / ఫోన్ చెప్పండి':(l==='ta-IN'?'பெயர் / ஊர் / போன் சொல்லுங்கள்':'Say a name, village or phone');}
+function fire(inp){['input','keyup','change'].forEach(function(t){try{var e=t==='keyup'?new KeyboardEvent('keyup',{bubbles:true,key:'Unidentified'}):new Event(t,{bubbles:true});inp.dispatchEvent(e);}catch(x){}});}
+
+/* ---- chip under the box: "తె రమేష్ → ramesh" + other spellings ---- */
+function chip(inp,orig,k){
+  var id='mbvsC_'+(inp.id||'x'),c=document.getElementById(id);
+  if(!c){c=document.createElement('div');c.id=id;c.className='mbvsChip';var w=inp.closest('.mbvsW')||inp;w.parentNode.insertBefore(c,w.nextSibling);}
+  var a=alts(orig);
+  c.innerHTML='<span class="mbvsO">'+esc(orig)+'</span> → <b>'+esc(k)+'</b>'+a.map(function(x){return ' <button type="button" class="mbvsA" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+' <button type="button" class="mbvsA mbvsX" data-o="1">'+esc(orig)+'</button>';
+  c.onclick=function(e){var b=e.target.closest('button');if(!b)return;inp.value=b.getAttribute('data-o')?orig:b.getAttribute('data-v');inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;
+    [].forEach.call(c.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});};
+  c.style.display='';
+}
+function hideChip(inp){var c=document.getElementById('mbvsC_'+(inp.id||'x'));if(c)c.style.display='none';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+
+function convert(inp){
+  var v=inp.value;if(!has(v))return false;
+  var k=key(v);if(!k)return false;
+  inp.value=k;inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;chip(inp,v,k);return true;
+}
+/* typed/keyboard-mic Telugu: wait until the word is finished, then convert */
+document.addEventListener('input',function(e){
+  var inp=e.target;if(!inp||!inp.__mbvs||inp.__mbvsSkip)return;
+  clearTimeout(inp.__mbvsT);
+  if(!has(inp.value)){if(!inp.value)hideChip(inp);return;}
+  inp.__mbvsT=setTimeout(function(){if(!inp.__mbvsComp)convert(inp);},700);
+},true);
+document.addEventListener('compositionstart',function(e){if(e.target&&e.target.__mbvs)e.target.__mbvsComp=1;},true);
+document.addEventListener('compositionend',function(e){var inp=e.target;if(!inp||!inp.__mbvs)return;inp.__mbvsComp=0;clearTimeout(inp.__mbvsT);inp.__mbvsT=setTimeout(function(){convert(inp);},700);},true);
+
+/* ---- 🎤 button ---- */
+var cur=null;
+window.onVoiceText=function(list){
+  var inp=cur;cur=null;if(!inp)return;
+  list=(list||[]).filter(function(x){return x&&String(x).trim();});
+  if(!list.length){toast(lang()==='te-IN'?'వినిపించలేదు – మళ్ళీ 🎤 నొక్కండి':'Did not hear – tap 🎤 again');return;}
+  var t=String(list[0]).trim();
+  if(/^[\d\s+]+$/.test(t))t=t.replace(/[\s+]/g,'').replace(/^91(?=\d{10}$)/,'');   // spoken phone number
+  inp.value=t;inp.focus();
+  if(!convert(inp)){hideChip(inp);inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;}
+};
+function toast(m){try{if(typeof window.toast==='function'&&window.toast!==toast)return window.toast(m);}catch(e){}
+  var d=document.createElement('div');d.className='mbvsT';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove();},2500);}
+function listen(inp){
+  cur=inp;
+  var A=window.AndroidPrinter;
+  if(A&&typeof A.listen==='function'){try{A.listen(lang(),say());return;}catch(e){}}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){try{var r=new SR();r.lang=lang();r.maxAlternatives=5;r.interimResults=false;
+    var btn=inp.parentNode.querySelector('.mbvsB');if(btn)btn.classList.add('rec');
+    r.onresult=function(ev){var a=[],res=ev.results[0];for(var i=0;i<res.length;i++)a.push(res[i].transcript);window.onVoiceText(a);};
+    r.onerror=function(){window.onVoiceText([]);};r.onend=function(){if(btn)btn.classList.remove('rec');if(cur===inp)cur=null;};
+    r.start();return;}catch(e){}}
+  cur=null;inp.focus();
+  toast(lang()==='te-IN'?'కీబోర్డ్ లోని 🎤 నొక్కి చెప్పండి':'Tap the 🎤 on the keyboard and speak');
+}
+function wrap(inp){
+  if(inp.__mbvs)return;inp.__mbvs=1;
+  if(!inp.id)inp.id='mbvs'+Math.random().toString(36).slice(2,8);
+  var cs=getComputedStyle(inp),w=document.createElement('span');w.className='mbvsW';
+  var pd=inp.parentNode&&getComputedStyle(inp.parentNode).display;
+  if(pd&&pd.indexOf('flex')>=0){w.style.flex=cs.flex;w.style.minWidth='0';}
+  if(cs.marginBottom&&cs.marginBottom!=='0px'){w.style.marginBottom=cs.marginBottom;inp.style.marginBottom='0';}
+  if(cs.marginBlockEnd&&cs.marginBlockEnd!=='0px'){w.style.marginBlockEnd=cs.marginBlockEnd;inp.style.marginBlockEnd='0';}
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+  var b=document.createElement('button');b.type='button';b.className='mbvsB';b.title='Speak';b.setAttribute('aria-label','Speak');b.textContent='🎤';
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();listen(inp);});
+  w.appendChild(b);
+}
+var SEL='input[type=search],input[data-tp*="Search"],input[placeholder*="Search"],input[placeholder*="e.g. Ramesh"]';
+function scan(){try{[].forEach.call(document.querySelectorAll(SEL),function(i){if(!i.__mbvs&&i.type!=='hidden')wrap(i);});}catch(e){}}
+var st=document.createElement('style');
+st.textContent='.mbvsW{position:relative;display:block;width:100%}.mbvsW>input{width:100%;box-sizing:border-box;padding-right:46px!important}'
+ +'.mbvsB{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:#e8f0fe;font-size:19px;line-height:38px;padding:0;margin:0;cursor:pointer;z-index:2;min-height:0;box-shadow:none}'
+ +'.mbvsB.rec{background:#fdd;animation:mbvsP 1s infinite}@keyframes mbvsP{50%{transform:translateY(-50%) scale(1.12)}}'
+ +'.mbvsChip{font-size:13px;color:#334;margin:4px 2px 8px;line-height:1.9}.mbvsChip .mbvsO{font-weight:600}.mbvsChip b{color:#0b6b2e}'
+ +'.mbvsA{border:1px solid #b8c4d6;background:#fff;border-radius:14px;padding:2px 10px;margin:0 2px;font-size:13px;min-height:0;width:auto;display:inline-block}.mbvsA.on{background:#0b6b2e;color:#fff;border-color:#0b6b2e}'
+ +'.mbvsT{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:99999;font-size:14px}';
+(document.head||document.documentElement).appendChild(st);
+scan();
+try{new MutationObserver(function(){clearTimeout(window.__mbvsMo);window.__mbvsMo=setTimeout(scan,120);}).observe(document.body||document.documentElement,{childList:true,subtree:true});}catch(e){setInterval(scan,1500);}
+document.addEventListener('DOMContentLoaded',scan);
+window.MBVS={roman:roman,key:key,alts:alts,scan:scan,convert:convert};
+})();}catch(e){}
+
+
+/* 27-Dec-2026 (X3): every "close" ✕ that closes a page or panel becomes a red "✕ Close" pill; the phone's Back button closes it too */
+try{(function(){
+if(window.MBXC)return;
+var SEL='[data-hx="close"],#crX,#d99 [data-x],button[aria-label="Close"]:not(.qx):not([data-rm]):not([data-crm])';
+function lab(){var l=(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0?'మూసివేయి':l.indexOf('ta')===0?'மூடு':'Close';}
+var st=document.createElement('style');st.textContent='.mbX{display:inline-flex!important;align-items:center;gap:6px;background:#C62828!important;color:#fff!important;border:0!important;border-radius:20px!important;padding:8px 16px!important;font-weight:800!important;font-size:15px!important;line-height:1.2!important;width:auto!important;height:auto!important;min-height:38px!important;min-width:0!important;box-shadow:0 2px 6px rgba(0,0,0,.25)!important;white-space:nowrap;cursor:pointer;flex:none!important;opacity:1!important}.mbX b{font-size:16px}';
+(document.head||document.documentElement).appendChild(st);
+var SKIP=0,OPEN=0;
+function vis(e){if(!e||!e.isConnected)return false;for(var n=e;n&&n.nodeType===1;n=n.parentNode){if(n.hidden||n.classList.contains('hidden'))return false;var cs=getComputedStyle(n);if(cs.display==='none'||cs.visibility==='hidden')return false;}return true;}
+function scan(){try{var any=0;Array.prototype.forEach.call(document.querySelectorAll(SEL),function(b){
+    if(!b.classList.contains('mbX')){b.classList.add('mbX');b.innerHTML='<b>✕</b><span>'+lab()+'</span>';b.setAttribute('aria-label',lab());}
+    if(vis(b))any=1;});
+  if(any&&!OPEN){OPEN=1;try{history.pushState({mbx:1},'',location.href);}catch(e){}}
+  else if(!any&&OPEN){OPEN=0;SKIP++;try{history.back();}catch(e){SKIP--;}}}catch(e){}}
+window.addEventListener('popstate',function(){if(SKIP>0){SKIP--;return;}if(!OPEN)return;OPEN=0;
+  var L=Array.prototype.filter.call(document.querySelectorAll('.mbX'),vis),b=L[L.length-1];if(b)b.click();});
+scan();try{new MutationObserver(function(){clearTimeout(window.__mbxT);window.__mbxT=setTimeout(scan,80);}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});}catch(e){setInterval(scan,800);}
+window.MBXC={scan:scan};
+})();}catch(e){}
 </script>
 </body>
 </html>
