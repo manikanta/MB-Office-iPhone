@@ -177,7 +177,7 @@ function mbSha256(str){var u=unescape(encodeURIComponent(str)),b=[],i;for(i=0;i<
 function mbRigHash(rig,pw){return mbSha256('MB|'+String(rig||'').trim()+'|'+String(pw||'').trim());}
 </script>
 <script>(function(){'use strict';
-var OVER='4.8 · 27-Dec-2026';
+var OVER='4.9 · 27-Dec-2026';
 function $(i){return document.getElementById(i);}
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -460,5 +460,29 @@ try{window.MBBANNER({header:document.querySelector('header.oh')||document.queryS
  sync:function(){syncAll();},navs:[]});}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
+</script>
+<script>/* ===== fresh (27-Dec-2026): "Fresh start (testing)" – clears the bores, bills, payments, fills, loads, vendors' bills, salaries… kept on THIS phone,
+   keeps the settings (email link + key, rigs, rates, language, look). Typed confirmation. Used before starting testing again. ===== */
+try{(function(){
+if(window.MBFRESH)return;
+var KEEP=/(settings|_lang$|^mbLang$|_mode$|^mb_mode$|theme|font|^mb_rigs$|rig_pins|_pin$|_admin$|^mbadmin$|_layout|^mb_view$|printer|^mbPtr$|^mbPropsVer$|^mbbig$|^mbbold$|^mbcomp$|^mbn$|^mblook$|^mbleg$|^mbtop$|^mbact$|^mb_sheet_slabs$|^mb_off_tiles$|^mb_bl_rigshow$|^mb_bill_rig$|^mb_rep_ui$|^mb_gx$|^mb_blv_ui$|^mbCustGst$|^mbCdRate$|^mbCpRates$)/i;
+var DBS=['mbData','mb_vendors','mb_employees','mb_borelog'];
+function L(){var l=(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0?'te':l.indexOf('ta')===0?'ta':'en';}
+var TX={en:['🧹 Fresh start (testing)','Clears all bores, bills, payments, diesel, casing, vendors and staff entries kept on THIS phone. Settings, email link, rigs and rates stay. Data already in the Google Sheet is not touched – reset the Sheet separately.','Type RESET to clear this phone','Cleared. The app will open again.','Not cleared – type RESET exactly.'],
+ te:['🧹 కొత్తగా మొదలు (టెస్టింగ్)','ఈ ఫోన్‌లోని బోర్లు, బిల్లులు, చెల్లింపులు, డీజిల్, కేసింగ్, వెండర్లు, ఉద్యోగుల ఎంట్రీలు అన్నీ తొలగిస్తుంది. సెట్టింగ్స్, ఈమెయిల్ లింక్, రిగ్‌లు, రేట్లు అలాగే ఉంటాయి. గూగుల్ షీట్‌లోని డేటా మారదు.','ఈ ఫోన్ క్లియర్ చేయడానికి RESET అని టైప్ చేయండి','క్లియర్ అయింది. యాప్ మళ్ళీ తెరుచుకుంటుంది.','క్లియర్ కాలేదు – RESET అని సరిగా టైప్ చేయండి.'],
+ ta:['🧹 புதிதாக தொடங்கு (சோதனை)','இந்த போனில் உள்ள போர்கள், பில்கள், கட்டணங்கள், டீசல், கேசிங், விற்பனையாளர், ஊழியர் பதிவுகள் அனைத்தையும் நீக்கும். அமைப்புகள், மின்னஞ்சல் இணைப்பு, ரிக்குகள், விலைகள் அப்படியே இருக்கும். கூகுள் ஷீட் தரவு மாறாது.','இந்த போனை அழிக்க RESET என தட்டச்சு செய்யவும்','அழிக்கப்பட்டது. ஆப் மீண்டும் திறக்கும்.','அழிக்கப்படவில்லை – RESET என சரியாக தட்டச்சு செய்யவும்.']};
+function t(i){return (TX[L()]||TX.en)[i];}
+function wipe(){var rm=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!KEEP.test(k))rm.push(k);}rm.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+  try{sessionStorage.clear();}catch(e){}
+  var n=0;return new Promise(function(res){if(!window.indexedDB){res(rm.length);return;}DBS.forEach(function(db){try{var r=indexedDB.deleteDatabase(db);r.onsuccess=r.onerror=r.onblocked=function(){if(++n===DBS.length)res(rm.length);};}catch(e){if(++n===DBS.length)res(rm.length);}});setTimeout(function(){res(rm.length);},2500);});}
+function go(){var v=prompt(t(2),'');if(v==null)return;if(String(v).trim().toUpperCase()!=='RESET'){alert(t(4));return;}
+  wipe().then(function(){alert(t(3));try{if(window.top&&window.top!==window)window.top.location.replace(window.top.location.pathname);else location.replace(location.pathname);}catch(e){location.reload();}});}
+function card(){var host=document.getElementById('vSet')||document.getElementById('view-set');if(!host||document.getElementById('mbFresh'))return;
+  var c=document.createElement('section');c.className='card';c.id='mbFresh';c.style.cssText='border:2px solid #C62828;margin-top:14px';
+  c.innerHTML='<h2 style="color:#C62828;margin:0 0 6px;font-size:17px">'+t(0)+'</h2><div class="hint" style="margin-bottom:10px">'+t(1)+'</div><button type="button" id="mbFreshBtn" style="width:100%;padding:13px;border:0;border-radius:12px;background:#C62828;color:#fff;font-weight:800;font-size:16px">'+t(0)+'</button>';
+  host.appendChild(c);document.getElementById('mbFreshBtn').addEventListener('click',go);}
+card();setInterval(card,1500);
+window.MBFRESH={wipe:wipe,keep:KEEP};
+})();}catch(e){}
 </script>
 </body></html>
