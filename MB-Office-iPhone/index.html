@@ -177,7 +177,7 @@ function mbSha256(str){var u=unescape(encodeURIComponent(str)),b=[],i;for(i=0;i<
 function mbRigHash(rig,pw){return mbSha256('MB|'+String(rig||'').trim()+'|'+String(pw||'').trim());}
 </script>
 <script>(function(){'use strict';
-var OVER='3.2 · 27-Dec-2026';
+var OVER='3.7 · 27-Dec-2026';
 function $(i){return document.getElementById(i);}
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -263,7 +263,7 @@ function drawSet(){var adm=isAdm(),FS=parseFloat(g('mb_font','1'))||1,m=g('mb_mo
   var c=conn();$('oUrl').value=c.url;$('oKey').value=c.key;var first=!c.key||!g('mb_bill_pin','');$('oUrl').disabled=$('oKey').disabled=!(adm||first);$('oKeyW').classList.toggle('hidden',!(adm||first));
   var at=g('mb_off_syncat','');$('oConn').textContent=c.url&&c.key?'✓ '+T('Connected')+(at?' · '+T('last sync')+' '+at:''):'⚠ '+T('Add the Google script link and key in Settings first.');$('oConn').style.color=c.url&&c.key?'':'#B3261E';
   $('oApps').innerHTML=APPS.map(function(a){return '<button type="button" class="app" data-sub="'+a[0]+'"'+(adm?'':' data-lock="1"')+'><img alt="" src="'+LOGO[a[0]]+'"><span><b>'+esc(T(a[1]))+'</b><small>'+esc(T(a[2]))+'</small></span><i>'+(adm?'›':'🔒')+'</i></button>';}).join('');
-  $('oVer').textContent='Office app '+OVER+' · Bill 92 · Vendors 3.0 · Staff 2.1 · Reports 2.9';sto();}
+  $('oVer').textContent='Office app '+OVER+' · Bill 95 · Vendors 3.1 · Staff 2.2 · Reports 2.9';sto();}
 var APPS=[['bill','Bill','Rates, drilling slabs, receipt, printer, email'],['ven','Vendors','Item lists per supply type, bit sizes'],['emp','Employees','Backup and restore of staff data']];
 /* save "This phone" and the connection as soon as something changes (admin only) */
 function savePhone(){if(!isAdm())return;var bs=gj('mbSettings',{})||{};bs.devCode=$('oDev').value.replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,2);sj('mbSettings',bs);s('mb_bill_rig',$('oRig').value);
