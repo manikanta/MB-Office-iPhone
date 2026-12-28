@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script id="mbIST">/* 28-Dec-2026: India time (IST, UTC+5:30) for every date and time the app makes, whatever time zone the phone is set to.
+   istNow() = a Date whose getFullYear/getMonth/getDate/getHours/getMinutes are the IST wall clock; istIso() = '2026-12-28T04:52:10+05:30'. */
+var istNow=window.istNow=function(){var u=new Date(Date.now()+19800000);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),u.getUTCHours(),u.getUTCMinutes(),u.getUTCSeconds(),u.getUTCMilliseconds());};
+var istIso=window.istIso=function(){var d=istNow(),p=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'+05:30';};
+var istYmd=window.istYmd=function(d){d=d||istNow();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00695C">
 <title>MB Reports</title>
@@ -193,7 +197,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function inr(n){return typeof n==='number'?(Math.round(n*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2}):esc(n);}
 function num(x){var n=parseFloat(String(x==null?'':x).replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n;}
 function rs(n){return (n<0?'-':'')+'₹'+inr(Math.abs(Math.round(n)));}
-function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function today(){var d=istNow();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function monTxt(k){var p=String(k).split('-');return p.length>1&&+p[1]?MN[+p[1]-1]+' '+p[0]:k;}
 function dmy(d){var p=String(d).split('-');return p.length===3?p[2]+'-'+MN[+p[1]-1]+'-'+p[0]:d;}
@@ -489,7 +493,7 @@ function rigBar(){var L=allRigs();if(L.length<2&&!GRIG)return '';
 function home(){var fl=D&&D.counts;$('hRig').innerHTML=rigBar();
   $('hFlags').innerHTML=fl?'<button type="button" data-go="flags">🔴 '+fl.red+'</button><button type="button" data-go="flags">🟠 '+fl.orange+'</button><button type="button" data-go="flags">🟡 '+fl.yellow+'</button>':'';
   $('hChart').innerHTML=homeChart();
-  $('hGrid').innerHTML=ORDER.map(function(k){var ds=DS[k],y=String(new Date().getFullYear()),s={};ds.rows.forEach(function(x){if(x.d&&x.d.slice(0,4)===y&&rigOk(k,x))addM(s,x.m);});
+  $('hGrid').innerHTML=ORDER.map(function(k){var ds=DS[k],y=String(istNow().getFullYear()),s={};ds.rows.forEach(function(x){if(x.d&&x.d.slice(0,4)===y&&rigOk(k,x))addM(s,x.m);});
     return '<button class="rbtn" type="button" data-ds="'+k+'"><i>'+ds.icon+'</i><b>'+esc(T(ds.t))+'</b><small>'+(ds.rows.length?esc(T('This year'))+': '+esc(ds.sum(s)):'—')+'</small></button>';}).join('')
     +'<button class="rbtn" type="button" data-go="dues"><i>💰</i><b>'+esc(T('💰 Dues').replace('💰 ',''))+'</b><small>'+(D&&D.dues?rs(D.dues.customers):'—')+'</small></button>'
     +'<button class="rbtn" type="button" data-go="over"><i>📋</i><b>'+esc(T('📋 Overview').replace('📋 ',''))+'</b><small>'+esc(T('Bits & hammers'))+' · '+esc(T('By diameter'))+'</small></button>';
@@ -1049,7 +1053,7 @@ window.MBBANNER=function(cfg){try{
  var toastT=document.createElement('div');toastT.id='mbBnT';document.body.appendChild(toastT);
  function toast(m){toastT.textContent=m;toastT.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){toastT.style.display='none';},2600);}
  var SY=0;function last(){return localStorage.getItem('mb_last_sync')||'';}
- function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+ function hhmm(){var d=istNow();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
  function pend(){try{return +cfg.pend()||0;}catch(e){return 0;}}
  function draw(){try{var n=pend(),st,tx;
    if(SY&&Date.now()-SY<15000){st='sync';tx=t('sync');}

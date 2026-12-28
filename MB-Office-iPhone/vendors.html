@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8"><script id="mbIST">/* 28-Dec-2026: India time (IST, UTC+5:30) for every date and time the app makes, whatever time zone the phone is set to.
+   istNow() = a Date whose getFullYear/getMonth/getDate/getHours/getMinutes are the IST wall clock; istIso() = '2026-12-28T04:52:10+05:30'. */
+var istNow=window.istNow=function(){var u=new Date(Date.now()+19800000);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),u.getUTCHours(),u.getUTCMinutes(),u.getUTCSeconds(),u.getUTCMilliseconds());};
+var istIso=window.istIso=function(){var d=istNow(),p=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'+05:30';};
+var istYmd=window.istYmd=function(d){d=d||istNow();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};</script><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -512,8 +516,8 @@ function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
 function inr(n){return (Math.round(n*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
 function rs(n){return (n<0?'-':'')+'₹'+inr(Math.abs(n));}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
-function nowStr(){var d=new Date();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function today(){return istYmd();}
+function nowStr(){var d=istNow();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function dmy(s){if(!s)return '';var p=String(s).split('-');return p.length===3?p[2]+'-'+MON[+p[1]-1]+'-'+p[0]:s;}
 function idDate(s){var p=String(s||today()).split('-');return p[2]+MON[+p[1]-1]+p[0];}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show');},2400);}
@@ -1181,7 +1185,7 @@ function tl(){return jget(TKEY,[]);}function setTl(L){lsSet(TKEY,JSON.stringify(
 function tq(){return jget(QK,[]);}function setTq(L){lsSet(QK,JSON.stringify(L));}
 function ftMap(){return jget(FKEY,{});}
 function U(x){return String(x||'').trim().toUpperCase();}
-function hm(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function hm(){var d=istNow();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function kt(t){return String(t.date||'')+' '+String(t.time||'00:00')+' '+t.id;}
 function rowOf(t){return [t.id,t.date,t.time,t.kind,t.tid,t.size||'',t.act,t.cond||'',t.why||'',t.ven||'',t.amt===''||t.amt==null?'':t.amt,t.bill||'',t.by||'',t.note||'',t.savedAt||'',t.dev||'',t.life===''||t.life==null?'':t.life,(RIGS().indexOf(t.truck)>=0?'Rig truck':t.truck||''),t.fb===''||t.fb==null?'':t.fb,t.make||'',t.act==='Loaded'?(t.rig||(RIGS().indexOf(t.truck)>=0?t.truck:'')||RIGS()[0]):''];}
 function fromRow(o){var n=function(v){return v===''||v==null?'':num(v);};return {id:o['Tool Entry ID'],date:String(o['Date']||'').slice(0,10),time:o['Time']||'',kind:o['Kind']||'',tid:U(o['Tool ID']),size:o['Size']||'',act:o['Action']||'',cond:o['Condition']||'',why:o['Reason']||'',ven:o['Vendor']||'',amt:n(o['Amount']),bill:o['Bill No']||'',by:o['Done By']||'',note:o['Note']||'',savedAt:o['Saved At']||'',dev:o['Phone']||'',life:n(o['Estimated Life ft']),truck:o['Truck']||'',fb:n(o['Feet Before']),make:o['Make']||'',rig:o['Rig']||''};}
@@ -1362,7 +1366,7 @@ $('psMove').addEventListener('click',function(){var ft=num($('psFt').value),d=$(
   if(!todo.length&&!e.length)e.push(T('Pick how many pipes to move'));
   if(e.length){$('psErr').textContent='⚠ '+e.join(' · ');return;}$('psErr').textContent='';
   var pre='CL-'+String(d).replace(/-/g,'').slice(2)+'-S',mx=0;jgetP(PSL).concat(jgetP(PSK)).forEach(function(r){if(String(r.id).indexOf(pre)===0)mx=Math.max(mx,parseInt(String(r.id).slice(pre.length),10)||0);});
-  var t=new Date(),tm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'),add=todo.map(function(x){mx++;return {id:pre+mx,date:d,time:tm,size:x.size,pipes:x.n,pft:x.len||ft||20,mat:x.mat,ctype:x.type,rig:PRIG||prigs()[0],note:'Moved from company storage to '+(PRIG||prigs()[0])+' – no bill',savedAt:nowStr()};});
+  var t=istNow(),tm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'),add=todo.map(function(x){mx++;return {id:pre+mx,date:d,time:tm,size:x.size,pipes:x.n,pft:x.len||ft||20,mat:x.mat,ctype:x.type,rig:PRIG||prigs()[0],note:'Moved from company storage to '+(PRIG||prigs()[0])+' – no bill',savedAt:nowStr()};});
   if(!confirm(T('Move to')+' '+(PRIG||prigs()[0])+':\n'+add.map(function(r){return r.pipes+' × '+rlabel(rowOf(rowK(r.size,r.pft,r.mat,r.ctype)));}).join('\n')+'\n\n'+T('No bill is made.')))return;
   lsSet(PSK,JSON.stringify(jgetP(PSK).concat(add)));PSEL={};toast(T('Moved to rig')+' · '+add.reduce(function(a,r){return a+r.pipes;},0)+' '+T('pipes')+' · '+T('no bill'));draw();sendP();});
 window.VPIPES=function(){draw();pullP();};
@@ -1689,7 +1693,7 @@ var st=document.createElement('style');st.textContent=
 document.head.appendChild(st);
 function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function M(n){n=Math.round(+n||0);var s=Math.abs(n).toString(),l=s.slice(-3),o=s.slice(0,-3);if(o)l=o.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+l;return (n<0?'-':'')+l;}
-function start(p,today){var d=new Date(today+'T00:00:00');if(p==='m')return today.slice(0,8)+'01';if(p==='3'){d.setDate(1);d.setMonth(d.getMonth()-2);return d.toISOString().slice(0,8)+'01';}if(p==='y')return today.slice(0,4)+'-01-01';return '';}
+function start(p,today){var d=new Date(today+'T00:00:00');if(p==='m')return today.slice(0,8)+'01';if(p==='3'){d.setDate(1);d.setMonth(d.getMonth()-2);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';}if(p==='y')return today.slice(0,4)+'-01-01';return '';}
 function dm(d){var M2=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];d=String(d||'');return d.length>=10?d.slice(8,10)+'-'+M2[+d.slice(5,7)-1]:d;}
 /* cfg: col,title,top{img|ini,inicol,name,sub,btns[[label,col,act,href]]},kpis[[label,val,col,hi]],tabs[[k,label]],tab,filters,filter,rows[],cards[],stmt{cols,rows,opening,end,extra},bottom[[label,bg,act]],T */
 function draw(el,cfg){var T=cfg.T||function(x){return x;},c=cfg.col,h='<div class="hx">';
@@ -1827,7 +1831,7 @@ function draw(){try{var C=compute(),pl=['Storage'].concat(C.rigs);if(FILT!=='All
 function hist(k,pl,C){C=C||compute();var x=C.rows[k]||V.rowOf(k),L=(C.ev[pl+'||'+k]||[]).slice();HK=[k,pl];
   L.sort(function(a,b){return (a.d+a.t)<(b.d+b.t)?-1:(a.d+a.t)>(b.d+b.t)?1:0;});var bal=0;L.forEach(function(e){bal+=e.n;e.b=bal;});
   /* last 30 days line */
-  var days=[],t0=new Date();for(var i=29;i>=0;i--){var d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));}
+  var days=[],t0=istNow();for(var i=29;i>=0;i--){var d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));}
   var pts=days.map(function(d){var b=0;L.forEach(function(e){if(e.d<=d)b=e.b;});return b;}),mx=Math.max.apply(null,pts.concat([5])),mn=Math.min.apply(null,pts.concat([0])),W=320,H=110,
     X=function(i){return 8+i*(W-16)/29;},Y=function(v){return H-12-(v-mn)*(H-24)/((mx-mn)||1);},line=pts.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1);}).join(' ');
   var svg='<svg viewBox="0 0 '+W+' '+H+'" class="s6sv"><polygon points="'+X(0)+','+Y(mn)+' '+line+' '+X(29)+','+Y(mn)+'" fill="#BBDEFB" opacity=".7"/><line x1="8" x2="'+(W-8)+'" y1="'+Y(4)+'" y2="'+Y(4)+'" stroke="#E53935" stroke-dasharray="4 3"/><text x="'+(W-10)+'" y="'+(Y(4)-3)+'" fill="#E53935" font-size="10" text-anchor="end">'+E(T('low'))+' 4</text><polyline points="'+line+'" fill="none" stroke="#1565C0" stroke-width="2.5"/></svg>';
@@ -2112,7 +2116,7 @@ window.MBBANNER=function(cfg){try{
  var toastT=document.createElement('div');toastT.id='mbBnT';document.body.appendChild(toastT);
  function toast(m){toastT.textContent=m;toastT.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){toastT.style.display='none';},2600);}
  var SY=0;function last(){return localStorage.getItem('mb_last_sync')||'';}
- function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+ function hhmm(){var d=istNow();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
  function pend(){try{return +cfg.pend()||0;}catch(e){return 0;}}
  function draw(){try{var n=pend(),st,tx;
    if(SY&&Date.now()-SY<15000){st='sync';tx=t('sync');}

@@ -4,6 +4,11 @@
 <meta name="theme-color" content="#1B4D42"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MB Office">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <title>Manikanta Borewells – Office</title>
+<script id="mbIST">/* 28-Dec-2026: India time (IST, UTC+5:30) for every date and time the app makes, whatever time zone the phone is set to.
+   istNow() = a Date whose getFullYear/getMonth/getDate/getHours/getMinutes are the IST wall clock; istIso() = '2026-12-28T04:52:10+05:30'. */
+var istNow=window.istNow=function(){var u=new Date(Date.now()+19800000);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),u.getUTCHours(),u.getUTCMinutes(),u.getUTCSeconds(),u.getUTCMilliseconds());};
+var istIso=window.istIso=function(){var d=istNow(),p=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'+05:30';};
+var istYmd=window.istYmd=function(d){d=d||istNow();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};</script>
 <style>:root{--bg:#F4F6F5;--card:#fff;--tx:#1d2622;--mu:#5f6f69;--bd:#d6dcd9;--g:#1B4D42;--gl:#E6F0EC;--on:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Telugu","Noto Sans Tamil",sans-serif;font-size:16px}
 .hidden{display:none!important}
@@ -177,7 +182,7 @@ function mbSha256(str){var u=unescape(encodeURIComponent(str)),b=[],i;for(i=0;i<
 function mbRigHash(rig,pw){return mbSha256('MB|'+String(rig||'').trim()+'|'+String(pw||'').trim());}
 </script>
 <script>(function(){'use strict';
-var OVER='4.9 · 27-Dec-2026';
+var OVER='5.2 · 28-Dec-2026';
 function $(i){return document.getElementById(i);}
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -238,7 +243,7 @@ function draw(){var on=onTiles(),adm=isAdm();
   var Q=[];if(on.bill){Q.push(['+ New bill','bill.html#entry'],['+ Payment','bill.html#pentry']);}if(on.est)Q.push(['+ Estimate','bill.html#estnew']);if(on.ven)Q.push(['+ Vendor bill','vendors.html#bentry']);if(on.emp)Q.push(['+ Expense','employees.html#oentry']);
   $('oQuick').innerHTML=Q.map(function(q){return '<button type="button" data-go="'+q[1]+'">'+esc(T(q[0]))+'</button>';}).join('');
   var d=gj('mb_rep_data',null),at=g('mb_off_syncat','');
-  $('oStatus').textContent=(g('mb_bill_rig','')||T('All rigs'))+'  ·  '+new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})+'  ·  '+(at?'✓ '+T('synced')+' '+at:T('not synced yet'));
+  $('oStatus').textContent=(g('mb_bill_rig','')||T('All rigs'))+'  ·  '+istNow().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})+'  ·  '+(at?'✓ '+T('synced')+' '+at:T('not synced yet'));
   $('oNote').textContent=d?T('Figures are from the last Sync')+(d.updated?' ('+d.updated+')':'')+'.':T('Tap ⟳ Sync to load the figures.');
   drawSet();}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;var u=b.getAttribute('data-go');
@@ -296,10 +301,10 @@ function mb(n){return (n/1048576).toFixed(1)+' MB';}
 async function sto(){try{var parts=[];if(window.indexedDB){for(var i=0;i<DBS.length;i++){var o=await idbAll(DBS[i][0]),n=0;Object.keys(o).forEach(function(k){n+=String(o[k]||'').length*2;});parts.push(T(DBS[i][1])+' '+mb(n));}}
   var p=0;if(navigator.storage&&navigator.storage.estimate){var e=await navigator.storage.estimate();p=e.quota?Math.round(e.usage/e.quota*100):0;}
   $('oStoBar').style.width=Math.max(1,p)+'%';$('oStoBar').style.background=p>=85?'#B3261E':p>=70?'#A16207':'#2E7D32';$('oSto').textContent=p+'% '+T('used')+(parts.length?' · '+parts.join(' · '):'');}catch(x){}}
-$('oExport').addEventListener('click',async function(){var m=$('oBkMsg');m.textContent=T('Preparing…');var out={app:'MB Office',made:new Date().toISOString(),local:{},idb:{}};
+$('oExport').addEventListener('click',async function(){var m=$('oBkMsg');m.textContent=T('Preparing…');var out={app:'MB Office',made:istIso(),local:{},idb:{}};
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^mb/i.test(k)&&!/admin|pin/i.test(k))out.local[k]=localStorage.getItem(k);}}catch(e){}
   for(var j=0;j<DBS.length;j++)out.idb[DBS[j][0]]=await idbAll(DBS[j][0]);
-  var name='MB-Office-backup-'+new Date().toISOString().slice(0,10)+'.json',txt=JSON.stringify(out);
+  var name='MB-Office-backup-'+istYmd()+'.json',txt=JSON.stringify(out);
   try{if(window.AndroidPrinter&&AndroidPrinter.shareFile){AndroidPrinter.shareFile(name,txt);m.textContent=T('Saved ')+name;return;}}catch(e){}
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();m.textContent=T('Saved ')+name;});
 $('oRestore').addEventListener('click',function(){syncAll();});
@@ -389,7 +394,7 @@ async function syncAll(){if(BUSY)return;var c=conn(),msg=function(t){$('oSyncMsg
       msg(T('Syncing')+' '+T(P[i][1])+'…');$('oFrame').src=P[i][0]+'#sync';await new Promise(function(res){setTimeout(res,16000);});}
     $('oFrame').src='about:blank';msg(T('Syncing')+' '+T('Reports')+'…');
     try{var d=await post({type:'reports'});if(d&&d.ok)sj('mb_rep_data',d);}catch(e){}
-    var n=new Date();s('mb_off_syncat',('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2));msg(T('Sync done ✓'));}
+    var n=istNow();s('mb_off_syncat',('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2));msg(T('Sync done ✓'));}
   finally{BUSY=false;$('oSync').disabled=false;draw();}}
 $('oSync').addEventListener('click',syncAll);$('oUp').addEventListener('click',syncAll);$('oDown').addEventListener('click',syncAll);
 /* ---------- start ---------- */
@@ -430,7 +435,7 @@ window.MBBANNER=function(cfg){try{
  var toastT=document.createElement('div');toastT.id='mbBnT';document.body.appendChild(toastT);
  function toast(m){toastT.textContent=m;toastT.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){toastT.style.display='none';},2600);}
  var SY=0;function last(){return localStorage.getItem('mb_last_sync')||'';}
- function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+ function hhmm(){var d=istNow();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
  function pend(){try{return +cfg.pend()||0;}catch(e){return 0;}}
  function draw(){try{var n=pend(),st,tx;
    if(SY&&Date.now()-SY<15000){st='sync';tx=t('sync');}
@@ -460,29 +465,5 @@ try{window.MBBANNER({header:document.querySelector('header.oh')||document.queryS
  sync:function(){syncAll();},navs:[]});}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
-</script>
-<script>/* ===== fresh (27-Dec-2026): "Fresh start (testing)" – clears the bores, bills, payments, fills, loads, vendors' bills, salaries… kept on THIS phone,
-   keeps the settings (email link + key, rigs, rates, language, look). Typed confirmation. Used before starting testing again. ===== */
-try{(function(){
-if(window.MBFRESH)return;
-var KEEP=/(settings|_lang$|^mbLang$|_mode$|^mb_mode$|theme|font|^mb_rigs$|rig_pins|_pin$|_admin$|^mbadmin$|_layout|^mb_view$|printer|^mbPtr$|^mbPropsVer$|^mbbig$|^mbbold$|^mbcomp$|^mbn$|^mblook$|^mbleg$|^mbtop$|^mbact$|^mb_sheet_slabs$|^mb_off_tiles$|^mb_bl_rigshow$|^mb_bill_rig$|^mb_rep_ui$|^mb_gx$|^mb_blv_ui$|^mbCustGst$|^mbCdRate$|^mbCpRates$)/i;
-var DBS=['mbData','mb_vendors','mb_employees','mb_borelog'];
-function L(){var l=(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0?'te':l.indexOf('ta')===0?'ta':'en';}
-var TX={en:['🧹 Fresh start (testing)','Clears all bores, bills, payments, diesel, casing, vendors and staff entries kept on THIS phone. Settings, email link, rigs and rates stay. Data already in the Google Sheet is not touched – reset the Sheet separately.','Type RESET to clear this phone','Cleared. The app will open again.','Not cleared – type RESET exactly.'],
- te:['🧹 కొత్తగా మొదలు (టెస్టింగ్)','ఈ ఫోన్‌లోని బోర్లు, బిల్లులు, చెల్లింపులు, డీజిల్, కేసింగ్, వెండర్లు, ఉద్యోగుల ఎంట్రీలు అన్నీ తొలగిస్తుంది. సెట్టింగ్స్, ఈమెయిల్ లింక్, రిగ్‌లు, రేట్లు అలాగే ఉంటాయి. గూగుల్ షీట్‌లోని డేటా మారదు.','ఈ ఫోన్ క్లియర్ చేయడానికి RESET అని టైప్ చేయండి','క్లియర్ అయింది. యాప్ మళ్ళీ తెరుచుకుంటుంది.','క్లియర్ కాలేదు – RESET అని సరిగా టైప్ చేయండి.'],
- ta:['🧹 புதிதாக தொடங்கு (சோதனை)','இந்த போனில் உள்ள போர்கள், பில்கள், கட்டணங்கள், டீசல், கேசிங், விற்பனையாளர், ஊழியர் பதிவுகள் அனைத்தையும் நீக்கும். அமைப்புகள், மின்னஞ்சல் இணைப்பு, ரிக்குகள், விலைகள் அப்படியே இருக்கும். கூகுள் ஷீட் தரவு மாறாது.','இந்த போனை அழிக்க RESET என தட்டச்சு செய்யவும்','அழிக்கப்பட்டது. ஆப் மீண்டும் திறக்கும்.','அழிக்கப்படவில்லை – RESET என சரியாக தட்டச்சு செய்யவும்.']};
-function t(i){return (TX[L()]||TX.en)[i];}
-function wipe(){var rm=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!KEEP.test(k))rm.push(k);}rm.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
-  try{sessionStorage.clear();}catch(e){}
-  var n=0;return new Promise(function(res){if(!window.indexedDB){res(rm.length);return;}DBS.forEach(function(db){try{var r=indexedDB.deleteDatabase(db);r.onsuccess=r.onerror=r.onblocked=function(){if(++n===DBS.length)res(rm.length);};}catch(e){if(++n===DBS.length)res(rm.length);}});setTimeout(function(){res(rm.length);},2500);});}
-function go(){var v=prompt(t(2),'');if(v==null)return;if(String(v).trim().toUpperCase()!=='RESET'){alert(t(4));return;}
-  wipe().then(function(){alert(t(3));try{if(window.top&&window.top!==window)window.top.location.replace(window.top.location.pathname);else location.replace(location.pathname);}catch(e){location.reload();}});}
-function card(){var host=document.getElementById('vSet')||document.getElementById('view-set');if(!host||document.getElementById('mbFresh'))return;
-  var c=document.createElement('section');c.className='card';c.id='mbFresh';c.style.cssText='border:2px solid #C62828;margin-top:14px';
-  c.innerHTML='<h2 style="color:#C62828;margin:0 0 6px;font-size:17px">'+t(0)+'</h2><div class="hint" style="margin-bottom:10px">'+t(1)+'</div><button type="button" id="mbFreshBtn" style="width:100%;padding:13px;border:0;border-radius:12px;background:#C62828;color:#fff;font-weight:800;font-size:16px">'+t(0)+'</button>';
-  host.appendChild(c);document.getElementById('mbFreshBtn').addEventListener('click',go);}
-card();setInterval(card,1500);
-window.MBFRESH={wipe:wipe,keep:KEEP};
-})();}catch(e){}
 </script>
 </body></html>

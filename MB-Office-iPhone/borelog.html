@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script id="mbIST">/* 28-Dec-2026: India time (IST, UTC+5:30) for every date and time the app makes, whatever time zone the phone is set to.
+   istNow() = a Date whose getFullYear/getMonth/getDate/getHours/getMinutes are the IST wall clock; istIso() = '2026-12-28T04:52:10+05:30'. */
+var istNow=window.istNow=function(){var u=new Date(Date.now()+19800000);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),u.getUTCHours(),u.getUTCMinutes(),u.getUTCSeconds(),u.getUTCMilliseconds());};
+var istIso=window.istIso=function(){var d=istNow(),p=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'+05:30';};
+var istYmd=window.istYmd=function(d){d=d||istNow();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00695C">
 <title>Bore Log – all rigs</title>
@@ -187,7 +191,7 @@ function inr(n){n=Math.round(n*100)/100;var s=String(Math.abs(Math.round(n))),l=
 var U=gj('mb_blv_ui',{})||{};if(!U.p)U.p='m';if(!U.v)U.v='b';if(!Array.isArray(U.rigs))U.rigs=[];
 function saveU(){sj('mb_blv_ui',U);}
 var DATA=gj('mb_blv_cache',null),RIGS=gj('mb_rigs',['Rig 1'])||['Rig 1'];
-function range(){var t=new Date(),y=t.getFullYear(),m=t.getMonth();
+function range(){var t=istNow(),y=t.getFullYear(),m=t.getMonth();
   if(U.p==='t')return [ymd(t),ymd(t)];
   if(U.p==='w'){var a=new Date(t);a.setDate(a.getDate()-6);return [ymd(a),ymd(t)];}
   if(U.p==='m')return [ymd(new Date(y,m,1)),ymd(t)];
@@ -252,7 +256,7 @@ async function load(){var c=conn(),R=range();if(!c.key){$('msg').textContent=T('
   if(busy)return;busy=true;$('msg').textContent='⟳ '+T('Loading from the Google Sheet…');
   try{var r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,type:'boreview',from:R[0],to:R[1]})}),j=await r.json();
     if(!j||!j.ok||!j.logs)throw new Error((j&&j.error&&!/unknown|type/i.test(j.error))?j.error:T('Update the Google script (script 80) to see bore logs here.'));
-    var n=new Date();j._at=dmy(ymd(n))+' '+p2(n.getHours())+':'+p2(n.getMinutes());DATA=j;sj('mb_blv_cache',j);if(j.rigs&&j.rigs.length)sj('mb_rigs',j.rigs);
+    var n=istNow();j._at=dmy(ymd(n))+' '+p2(n.getHours())+':'+p2(n.getMinutes());DATA=j;sj('mb_blv_cache',j);if(j.rigs&&j.rigs.length)sj('mb_rigs',j.rigs);
     $('msg').textContent=T('Updated')+' '+j._at;}
   catch(e){$('msg').textContent='⚠ '+(e&&e.message||e)+(DATA?' · '+T('No internet – showing the saved copy'):'');}
   busy=false;render();}
@@ -513,7 +517,7 @@ window.MBBANNER=function(cfg){try{
  var toastT=document.createElement('div');toastT.id='mbBnT';document.body.appendChild(toastT);
  function toast(m){toastT.textContent=m;toastT.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){toastT.style.display='none';},2600);}
  var SY=0;function last(){return localStorage.getItem('mb_last_sync')||'';}
- function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+ function hhmm(){var d=istNow();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
  function pend(){try{return +cfg.pend()||0;}catch(e){return 0;}}
  function draw(){try{var n=pend(),st,tx;
    if(SY&&Date.now()-SY<15000){st='sync';tx=t('sync');}
