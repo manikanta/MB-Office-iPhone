@@ -455,7 +455,7 @@ function addLang(){var h=q('header');if(!h||q('#offLang'))return;var b=langBtn('
   if(g&&g.parentNode){g.parentNode.insertBefore(b,g);b.style.marginRight='6px';}else h.appendChild(b);}
 function addLangEst(){var v=q('#estView header');if(!v||q('#offLangE'))return;var b=langBtn('offLangE'),n=q('#eNew');if(n&&n.parentNode===v){var w=document.createElement('span');w.style.cssText='display:flex;align-items:center;gap:6px';v.insertBefore(w,n);w.appendChild(b);w.appendChild(n);}else v.appendChild(b);}
 function lockLook(){var l=q('#btnLang');if(l)l.style.display='none';addLang();setInterval(function(){addLang();addLangEst();homeEst();},500);
-  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#btnGear,#btnSet');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html#set-'+P;},true);}
+  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#btnGear,#btnSet');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html#set'+(P==='wo'?'':'-'+P);},true);}
 function stock(on){/* Vendors page: Pipes and Bits & Hammers live on the Stocks tile; the Vendors tile shows the rest */
   var keep=on?{pp:1,t:1}:{v:1,b:1,p:1,r:1};Array.prototype.forEach.call(document.querySelectorAll('#secrow [data-sec]'),function(b){b.style.display=keep[b.getAttribute('data-sec')]?'':'none';});
   var h1=q('header h1');if(h1){h1.removeAttribute('data-t');h1.textContent=on?'Manikanta Borewells – Stocks':'Manikanta Borewells – Vendors';}document.title=on?'Stocks':'Vendors';}
@@ -539,7 +539,7 @@ window.MBBANNER=function(cfg){try{
  window.MBBNSYNC=sync;window.MBBNDRAW=draw;draw();setTimeout(fitNav,500);
 }catch(e){try{console.log('banner',e);}catch(_){}}};
 
-function bnStart(){var NM={bill:['Bill','బిల్లు','பில்'],ven:['Vendors','సరఫరాదారులు','விற்பனையாளர்கள்'],stock:['Stocks','స్టాక్','இருப்பு'],emp:['Employees','ఉద్యోగులు','ஊழியர்கள்'],rep:['Reports','రిపోర్టులు','அறிக்கைகள்'],blv:['Bore Log','బోర్ లాగ్','போர் லாக்']};
+function bnStart(){var NM={bill:['Bill','బిల్లు','பில்'],ven:['Vendors','సరఫరాదారులు','விற்பனையாளர்கள்'],stock:['Stocks','స్టాక్','இருப்பு'],emp:['Employees','ఉద్యోగులు','ஊழியர்கள்'],rep:['Reports','రిపోర్టులు','அறிக்கைகள்'],blv:['Bore Log','బోర్ లాగ్','போர் லாக்'],wo:['Work Orders','వర్క్ ఆర్డర్లు','பணி ஆணைகள்']};
  var nm=function(){try{var o=window.MBBNOVR&&window.MBBNOVR();if(o)return o.n;}catch(x){}var k=P==='ven'&&sessionStorage.getItem('mb_off_stock')==='1'?'stock':P,a=NM[k]||[k,k,k],l=document.documentElement.lang;return l==='te'?a[1]:l==='ta'?a[2]:a[0];};
  window.MBBANNER({name:nm,sub:function(){try{var o=window.MBBNOVR&&window.MBBNOVR();if(o)return o.s;}catch(x){}if(P==='bill'){var w=q('#hdrBw');var x=w?w.textContent.trim():'';return /\d/.test(x)?x:'';}return '';},
   home:home,settings:function(){try{if(window.MBBNOVR&&window.MBBNOVR()&&window.MBEST)window.MBEST.leave();}catch(x){}click('#btnGear,#btnSet');},

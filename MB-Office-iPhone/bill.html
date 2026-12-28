@@ -2882,7 +2882,7 @@ function draw(){var c=cOf(),el=$('hxC');if(!c||!el)return;
   var L=ledgerRows(c),sr=L.map(function(e){return {d:e.d,t:e.dr?(T('Bore')+' '+String(e.id).replace(/^BW-/,'')):(function(){var p=c.pays.filter(function(x){return x.id===e.id;})[0];return p?payWhat(p):T('Payment');})(),a:e.dr,b:e.cr,bals:[e.bal]};});
   var wa=[T('Namaste')+' '+c.name+' '+T('garu')+', '+(S.company||''),T('Bores')+' ₹'+inr(c.billed)+' · '+T('Paid')+' ₹'+inr(c.recd+(c.setl||0)),(c.bal>0.5?T('Balance due')+' ₹'+inr(c.bal):T('Fully paid'))+'. '+T('Thank you')];
   HX.draw(el,{T:T,col:G,title:T('Customer history'),close:true,top:{img:custPhoto(c)||'',ini:(c.name||'?').charAt(0).toUpperCase(),inicol:'#1565C0',name:c.name,sub:[[c.village,c.phone,isAgentCust(c)?T('Agent'):T('Normal')].filter(Boolean).join(' · ')],
-    btns:[['📞 '+T('Call'),'#2E7D32',c.phone?'tel':'',c.phone?'tel:'+telOf(c.phone):''],['WhatsApp','#25A244','wa'],[T('Map'),'#1565C0','map']]},
+    btns:[['📞 '+T('Call'),'#2E7D32',c.phone?'tel':'',c.phone?'tel:'+telOf(c.phone):''],['WhatsApp','#25A244','wa'],[T('Map'),'#1565C0','map'],['📋 + '+T('Work order'),'#E65100','wo']]},
     kpis:[[T('Billed'),c.billed,'#111'],[T('Received'),c.recd+(c.setl||0),'#2E7D32'],[c.bal>=0?T('Due'):T('Advance'),Math.abs(c.bal),c.bal>0.5?'#C62828':'#2E7D32',1]],
     tabs:[['t',T('Timeline')],['c',T('Bores')],['s',T('Statement')]],tab:HS.tab,filters:[['all',T('All')],['b',T('Bores')],['p',T('Payments')],['g',T('Goods')]],filter:HS.filter,rows:rows,cards:cards,per:HS.per,today:today(),
     stmt:{cols:[T('Date'),T('Details'),T('Bill'),T('Paid'),T('Balance')],rows:sr,balCol:['#111'],end:'<div class="hxe" style="background:'+(c.bal>0.5?'#FFEBEE;color:#C62828':'#E8F5E9;color:#2E7D32')+'"><span>'+(c.bal>=0?T('Balance due'):T('Advance'))+'</span><span>₹'+inr(Math.abs(c.bal))+'</span></div>',
@@ -2891,6 +2891,7 @@ function draw(){var c=cOf(),el=$('hxC');if(!c||!el)return;
 function mapOf(q){var u='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);try{window.open(u,'_blank');}catch(e){location.href=u;}}
 var ACT={close:function(){try{$('cBack').click();}catch(e){}},wa:function(){try{$('cWa').click();}catch(e){}},pdf:function(){try{$('cStmt').click();}catch(e){}},
   tel:function(id,a,ev){try{if(window.AndroidPrinter&&typeof window.AndroidPrinter.dial==='function'){ev.preventDefault();window.AndroidPrinter.dial(a.getAttribute('href').replace('tel:',''));}else location.href=a.getAttribute('href');}catch(e){}},
+  wo:function(){var c=cOf();if(!c)return;var k=custByKey(c.k)||{};try{localStorage.setItem('mb_wo_prefill',JSON.stringify({name:c.name==='—'?'':c.name,phone:c.phone||'',vil:c.village||'',type:k.type==='Agent'?'Agent':'Direct',ck:c.k||'',src:'from customer'}));}catch(e){}location.href='workorders.html#new';},   /* 5.4: plan a work order for this customer */
   map:function(id){var c=cOf(),b=id?H.filter(function(x){return x.id===id;})[0]:null;mapOf(((b&&b.village)||(c&&c.village)||'')+' Andhra Pradesh');},
   rcpt:function(id){var b=H.filter(function(x){return x.id===id;})[0];if(!b)return;showReceipt(b);tab('receipt');window.scrollTo(0,0);},
   pay:function(id){editPay(id);tab('pentry');window.scrollTo(0,0);},
@@ -2988,7 +2989,7 @@ function drawL(){var box=g('e100L');if(!box)return;var L=EL(),now=tdy(),mo=now.s
      +'<div class="s">'+X(e.id||'')+' · '+X(e.ft||0)+' ft · '+X(T(e.dia||''))+(e.phone&&e.name?' · '+X(e.phone):'')+'</div><span class="st">'+X(s.t)+'</span>'
      +'<div class="bt3"><button type="button" data-o="'+X(e.id)+'">'+X(T('Open'))+'</button>'
      +(s.k==='ok'?'<button type="button" class="mb" data-sb="'+X(s.b&&s.b.id||'')+'">'+X(T('See bill →'))+'</button>'
-       :'<button type="button" class="wa" data-w="'+X(e.id)+'">'+X(T('WhatsApp'))+'</button><button type="button" class="mb" data-m="'+X(e.id)+'">'+X(T('Make bill →'))+'</button>')
+       :'<button type="button" class="wa" data-w="'+X(e.id)+'">'+X(T('WhatsApp'))+'</button><button type="button" class="mb" data-m="'+X(e.id)+'">'+X(T('Make bill →'))+'</button><button type="button" class="mw" data-mw="'+X(e.id)+'" style="border-color:#E65100;color:#E65100">📋 '+X(T('Make work order'))+'</button>')
      +'</div><button type="button" class="del" data-d="'+X(e.id)+'" aria-label="Delete">🗑</button></div>';});
   box.innerHTML=h+'</div>';
   var qi=g('e3Q');qi.addEventListener('input',function(){Q=qi.value;clearTimeout(qi.__t);qi.__t=setTimeout(function(){var p=qi.selectionStart;drawL();var n=g('e3Q');n.focus();try{n.setSelectionRange(p,p);}catch(x){}},250);});
@@ -3004,6 +3005,10 @@ function makeBill(id){var e=EL().filter(function(x){return x.id===id;})[0];if(!e
   var L=EL();L.forEach(function(x){if(x.id===id)x.bore=l.id;});setEL(L);
   leave();try{var sb=document.querySelector('nav .secrow [data-sec="bores"]');if(sb)sb.click();}catch(x){}
   try{blUse(l);}catch(x){}try{tab('entry');}catch(x){}window.scrollTo(0,0);}
+/* 5.4: saved estimate -> work order (customer, village, size, customer type, drill rate, jump, 1 bore) on the Work Orders page */
+function makeWO(id){var e=EL().filter(function(x){return x.id===id;})[0];if(!e)return;
+  try{localStorage.setItem('mb_wo_prefill',JSON.stringify({name:e.name||'',phone:e.phone||'',vil:e.vil||'',size:e.dia||'6.5 inch',type:e.via==='Agent'?'Agent':'Direct',rate:e.k||'',jump:e.jump===''||e.jump==null?'':e.jump,bores:'1',note:'',src:'from estimate',est:e.id}));}catch(x){}
+  location.href='workorders.html#new';}
 function seeBill(bid){leave();try{var sc=document.querySelector('nav .secrow [data-sec="cust"]');if(sc)sc.click();}catch(x){}
   try{var b=(H||[]).filter(function(x){return x.id===bid;})[0];if(b&&typeof showReceipt==='function')showReceipt(b);}catch(x){}}
 
@@ -3031,6 +3036,7 @@ function enhance(){var v=g('estView');if(!v||v.__e100)return;v.__e100=1;v.classL
   L.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-f')){FILT=b.getAttribute('data-f');drawL();return;}
     var o=b.getAttribute('data-o'),w=b.getAttribute('data-w'),m=b.getAttribute('data-m'),sb=b.getAttribute('data-sb'),d=b.getAttribute('data-d');
+    var mw=b.getAttribute('data-mw');if(mw){makeWO(mw);return;}
     if(o)openEst(o);else if(w){openEst(w);setTimeout(function(){var x=g('eWa');if(x)x.click();},60);}else if(m)makeBill(m);else if(sb)seeBill(sb);
     else if(d){viaOld('data-ed',d);drawL();}});
   var fab=document.createElement('button');fab.type='button';fab.id='e100Fab';fab.textContent=T('+ New estimate');v.appendChild(fab);
@@ -3340,7 +3346,10 @@ var css=document.createElement("style");css.textContent=
 ".cdw{border:2px solid #2E7D32;background:#F1F8E9;border-radius:14px;padding:10px 12px;margin:0 0 10px}.cdw h3{margin:0 0 6px;font-size:16px;color:#1B5E20}.cdw .it{background:#fff;border-radius:12px;padding:9px 10px;margin-top:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}.cdw .it b{font-size:16px}.cdw .it small{display:block;color:#546E7A;font-size:12px;margin:3px 0 6px}.cdw .it button{width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(180deg,#66BB6A,#2E7D32);color:#fff;font-weight:800;font-size:16px;font-family:inherit}.cdw .it input{width:110px;font-size:16px;padding:6px;margin-inline-start:6px}.cdw .m{font-size:13px;font-weight:700;margin-top:6px}html.mbn .cdw{background:#1B3A26}html.mbn .cdw .it{background:#1A2A40;color:#E3EEF9}";
 document.head.appendChild(css);
 
-var RIGF="all",CURL=null,TICK={},MODE=null,SKEY=null,PEND=null,SAVED=null,ERRMSG="";
+var RIGF="all",CURL=null,TICK={},MODE=null,SKEY=null,PEND=null,SAVED=null,ERRMSG="",WOG=localStorage.getItem("mb_bj_wog")==="1";
+/* 5.4: work order of a bore (from the Bore Log) – chip on the bore line, group the list by work order. Billing stays one bill per bore. */
+function woSid(id){var m=/^WO-(\d{2}[A-Za-z]{3})\d{4}-(\d+)$/.exec(String(id||""));return m?"WO-"+m[1]+"-"+m[2]:String(id||"");}
+try{var wcs=document.createElement("style");wcs.textContent=".bjtag.wo{background:#FFF3E0;color:#E65100;border:1px solid #E65100}.bjwg{font-weight:800;color:#E65100;margin:12px 2px 6px;border-bottom:2px solid #E65100;padding-bottom:3px;font-size:14px}";document.head.appendChild(wcs);}catch(e){}
 function waiting(){return (BLOGS||[]).filter(function(l){return l&&l.id&&!blBilled(l.id);});}
 function rigOf(l){return l.rig||rigFromId(l.id)||"";}
 function isIronL(l){return /^iron/i.test((l&&l.casMat)||"");}
@@ -3365,14 +3374,17 @@ function b1Draw(){try{
   var on=!FROMLOG&&!EDIT_ID;et.classList.toggle("bjl",on);if(!on)return;
   var all=waiting(),rigs=rigListB().slice();all.forEach(function(l){var r=rigOf(l);if(r&&rigs.indexOf(r)<0)rigs.push(r);});
   if(RIGF!=="all"&&rigs.indexOf(RIGF)<0)RIGF="all";
-  var L=all.filter(function(l){return RIGF==="all"||rigOf(l)===RIGF;});
+  var L=all.filter(function(l){return RIGF==="all"||rigOf(l)===RIGF;}),hasWo=all.some(function(l){return l.wo;});
+  if(WOG&&hasWo){var ix={};L.forEach(function(l,i){ix[l.id]=i;});L.sort(function(a,b){var x=a.wo||"~",y=b.wo||"~";return x<y?-1:x>y?1:ix[a.id]-ix[b.id];});}
   var h='<div class="bjhd"><div><b>🧾 '+T("Bores to bill")+'</b><small>'+all.length+' '+T("bores waiting")+'</small></div><button type="button" id="bjRef">'+T("⤓ Refresh")+'</button></div>';
-  h+='<div class="bjch">'+[["all",T("All")]].concat(rigs.map(function(r){return [r,r];})).map(function(x){return '<button type="button" data-rf="'+E(x[0])+'" class="'+(RIGF===x[0]?"on":"")+'">'+E(x[1])+'</button>';}).join("")+'</div>';
+  h+='<div class="bjch">'+[["all",T("All")]].concat(rigs.map(function(r){return [r,r];})).map(function(x){return '<button type="button" data-rf="'+E(x[0])+'" class="'+(RIGF===x[0]?"on":"")+'">'+E(x[1])+'</button>';}).join("")+(hasWo?'<button type="button" id="bjWog" class="'+(WOG?"on":"")+'">📋 '+T("By work order")+'</button>':'')+'</div>';
   if(!L.length)h+='<div class="bjc" style="text-align:center;color:#546E7A">'+T("No bores waiting. New bores come from the Bore Log app.")+'</div>';
-  L.forEach(function(l){var co=blNum(l.casCo),cu=blNum(l.casCu),ct=blNum(l.cas)||(co+cu),p=[];
+  var lastWo=null;
+  L.forEach(function(l){if(WOG&&hasWo&&(l.wo||"")!==lastWo){lastWo=l.wo||"";var nb=L.filter(function(x){return (x.wo||"")===lastWo;}).length;h+='<div class="bjwg">'+(lastWo?"📋 "+E(woSid(lastWo))+" · "+E(l.cust||"")+" · "+nb+" "+T("bores"):T("No work order"))+'</div>';}
+    var co=blNum(l.casCo),cu=blNum(l.casCu),ct=blNum(l.cas)||(co+cu),p=[];
     if(blNum(l.depth))p.push(blNum(l.depth)+" ft");if(l.dia)p.push(T(l.dia));
     if(ct)p.push(T("Casing")+" "+ct+" ft"+(cu?" ("+cu+" "+T("Customer")+")":""));if(isIronL(l))p.push(T("IRON"));
-    var tags=(isIronL(l)?'<span class="bjtag ir">'+T("IRON")+'</span>':'')+(isFailL(l)?'<span class="bjtag fl">'+T("FAIL")+'</span>':'');
+    var tags=(isIronL(l)?'<span class="bjtag ir">'+T("IRON")+'</span>':'')+(isFailL(l)?'<span class="bjtag fl">'+T("FAIL")+'</span>':'')+(l.wo?'<span class="bjtag wo">📋 '+E(woSid(l.wo))+'</span>':'')+(l.retry?'<span class="bjtag wo">'+T("retry of")+' '+E(String(l.retry).replace(/^.*-(R\d+-\d+)$/,"$1"))+'</span>':'');
     h+='<div class="bjk" style="border-left-color:'+(isFailL(l)?"#C62828":"#1E88E5")+'"><div class="t"><span>'+E((l.cust||l.phone||"—")+(l.vil?" – "+l.vil:""))+'</span><b>'+R$(est(l))+'</b></div>'
       +'<div class="id">'+E(l.id)+(l.date?" · "+E(dmy(l.date)):"")+(rigOf(l)?" · 🚚 "+E(rigOf(l)):"")+'</div><div class="x">'+T("expected")+'</div>'
       +'<div class="d">'+E(p.join(" · "))+'</div>'+(tags?'<div>'+tags+'</div>':'')
@@ -3381,6 +3393,7 @@ function b1Draw(){try{
 b1.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
   if(b.id==="bjRef"){try{BLAUTO=Date.now();blLoad();}catch(e){}return;}
   if(b.hasAttribute("data-rf")){RIGF=b.getAttribute("data-rf");b1Draw();return;}
+  if(b.id==="bjWog"){WOG=!WOG;try{localStorage.setItem("mb_bj_wog",WOG?"1":"0");}catch(e){}b1Draw();return;}
   var id=b.getAttribute("data-bj");if(id)startBore(id);});
 function startBore(id){var l=null;(BLOGS||[]).forEach(function(x){if(x.id===id)l=x;});if(!l)return;blUse(l);}
 
@@ -3419,7 +3432,7 @@ function c1Draw(){var r=calc(),l=CURL||{},J=jumpInfo(r),L=lines(r),done=L.filter
   var cn53=$("custName").value.trim()||l.cust||"",bn53=billNameOf(cn53,$("custPhone").value.trim()||l.phone||"");
   var nm=[bn53||"—",$("village").value.trim()||l.vil||"",$("custPhone").value.trim()||l.phone||""].filter(Boolean).join(" – ");
   var ag=st.via==="Agent",h='<div class="bjc"><div class="sb2" style="display:block">'+T("Bill to")+'</div><div class="nm"><span>'+E(nm)+'</span><button type="button" id="bjEd">'+T("Edit")+'</button></div>'+(bn53&&cn53&&bn53!==cn53?'<div class="sb" style="color:#1565C0">('+T("contact")+': '+E(cn53)+')</div>':'')
-    +'<div class="sb">'+E([r.id,dmy($("date").value),(FROMLOG&&FROMLOG.rig)||rigFromId(r.id),T("from Bore Log")].filter(Boolean).join(" · "))+'</div>'
+    +'<div class="sb">'+E([r.id,dmy($("date").value),(FROMLOG&&FROMLOG.rig)||rigFromId(r.id),T("from Bore Log")].filter(Boolean).join(" · "))+'</div>'+(l.wo?'<div><span class="bjtag wo">📋 '+E(woSid(l.wo))+'</span><span class="sb2">'+T("work order")+'</span></div>':'')
     +'<div><span class="bjtag '+(ag?"ag":"dr")+'">'+T(ag?"AGENT":"DIRECT")+'</span><span class="sb2">'+T("customer type")+'</span></div>';
   if(st.dia&&r.depth>J.base)h+='<div><span class="bjtag jp">'+T("Jump")+' +'+R$(J.j)+' / '+J.step+' ft</span><span class="sb2">'+E(srcTxt(J))+'</span></div>';
   if(J.tier&&J.TS.length>1&&!J.typed)h+='<div class="sb2">'+E(J.TS.map(function(x){return x.from+"–"+x.to+": +"+R$(ag?x.ja:x.jc);}).join(" · "))+'</div>';
@@ -3653,6 +3666,18 @@ var _cp=custPull;custPull=function(){var p=_cp.apply(this,arguments);try{if(wind
 window.MB53={billNameOf:billNameOf,custBill:custBill,receipt:function(b){return receipt(b);},waText:function(b){return waText(b);},payWaText:function(p){return payWaText(p);},custs:function(){return CUSTS;}};
 })();}catch(e){try{console.log("c53",e);}catch(_){}}
 
+/* ===== 5.4 (28-Dec-2026): WORK ORDERS links – labels; customers typed new on a work order are added here too (the Google Sheet gets them from the work order) ===== */
+try{(function(){
+try{Object.assign(TE,{"Work order":"వర్క్ ఆర్డర్","work order":"వర్క్ ఆర్డర్","Make work order":"వర్క్ ఆర్డర్ చేయి","By work order":"వర్క్ ఆర్డర్ వారీగా","No work order":"వర్క్ ఆర్డర్ లేదు","retry of":"మళ్లీ ప్రయత్నం –"});
+  Object.assign(TAMIL,{"Work order":"பணி ஆணை","work order":"பணி ஆணை","Make work order":"பணி ஆணை செய்","By work order":"பணி ஆணை வாரியாக","No work order":"பணி ஆணை இல்லை","retry of":"மறு முயற்சி –"});}catch(e){}
+function addWoCusts(){try{var L=JSON.parse(localStorage.getItem('mb_wo_newcust')||'[]');if(!L.length)return;var ch=0;
+  L.forEach(function(c){var n=String(c.name||'').trim(),ph=String(c.phone||'').trim();if(!n&&!ph)return;var k=ckey(n,ph),d=ph.replace(/\D/g,'').slice(-10);
+    if(custByKey(k)||(d.length===10&&CUSTS.some(function(x){return String(x.phone||'').replace(/\D/g,'').slice(-10)===d;})))return;
+    CUSTS.push({k:k,name:n,phone:ph,village:c.village||'',type:c.type==='Agent'?'Agent':'Direct',note:'',created:today()});ch++;});
+  localStorage.removeItem('mb_wo_newcust');if(ch){saveCusts();if(typeof fillCustList==='function')fillCustList();}}catch(e){}}
+addWoCusts();window.addEventListener('pageshow',addWoCusts);
+})();}catch(e){}
+
 window.__APPOK=1;
 })();
 </script>
@@ -3839,7 +3864,7 @@ function addLang(){var h=q('header');if(!h||q('#offLang'))return;var b=langBtn('
   if(g&&g.parentNode){g.parentNode.insertBefore(b,g);b.style.marginRight='6px';}else h.appendChild(b);}
 function addLangEst(){var v=q('#estView header');if(!v||q('#offLangE'))return;var b=langBtn('offLangE'),n=q('#eNew');if(n&&n.parentNode===v){var w=document.createElement('span');w.style.cssText='display:flex;align-items:center;gap:6px';v.insertBefore(w,n);w.appendChild(b);w.appendChild(n);}else v.appendChild(b);}
 function lockLook(){var l=q('#btnLang');if(l)l.style.display='none';addLang();setInterval(function(){addLang();addLangEst();homeEst();},500);
-  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#btnGear,#btnSet');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html#set-'+P;},true);}
+  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#btnGear,#btnSet');if(!b)return;e.preventDefault();e.stopPropagation();location.href='index.html#set'+(P==='wo'?'':'-'+P);},true);}
 function stock(on){/* Vendors page: Pipes and Bits & Hammers live on the Stocks tile; the Vendors tile shows the rest */
   var keep=on?{pp:1,t:1}:{v:1,b:1,p:1,r:1};Array.prototype.forEach.call(document.querySelectorAll('#secrow [data-sec]'),function(b){b.style.display=keep[b.getAttribute('data-sec')]?'':'none';});
   var h1=q('header h1');if(h1){h1.removeAttribute('data-t');h1.textContent=on?'Manikanta Borewells – Stocks':'Manikanta Borewells – Vendors';}document.title=on?'Stocks':'Vendors';}
@@ -3923,7 +3948,7 @@ window.MBBANNER=function(cfg){try{
  window.MBBNSYNC=sync;window.MBBNDRAW=draw;draw();setTimeout(fitNav,500);
 }catch(e){try{console.log('banner',e);}catch(_){}}};
 
-function bnStart(){var NM={bill:['Bill','బిల్లు','பில்'],ven:['Vendors','సరఫరాదారులు','விற்பனையாளர்கள்'],stock:['Stocks','స్టాక్','இருப்பு'],emp:['Employees','ఉద్యోగులు','ஊழியர்கள்'],rep:['Reports','రిపోర్టులు','அறிக்கைகள்'],blv:['Bore Log','బోర్ లాగ్','போர் லாக்']};
+function bnStart(){var NM={bill:['Bill','బిల్లు','பில்'],ven:['Vendors','సరఫరాదారులు','விற்பனையாளர்கள்'],stock:['Stocks','స్టాక్','இருப்பு'],emp:['Employees','ఉద్యోగులు','ஊழியர்கள்'],rep:['Reports','రిపోర్టులు','அறிக்கைகள்'],blv:['Bore Log','బోర్ లాగ్','போர் லாக்'],wo:['Work Orders','వర్క్ ఆర్డర్లు','பணி ஆணைகள்']};
  var nm=function(){try{var o=window.MBBNOVR&&window.MBBNOVR();if(o)return o.n;}catch(x){}var k=P==='ven'&&sessionStorage.getItem('mb_off_stock')==='1'?'stock':P,a=NM[k]||[k,k,k],l=document.documentElement.lang;return l==='te'?a[1]:l==='ta'?a[2]:a[0];};
  window.MBBANNER({name:nm,sub:function(){try{var o=window.MBBNOVR&&window.MBBNOVR();if(o)return o.s;}catch(x){}if(P==='bill'){var w=q('#hdrBw');var x=w?w.textContent.trim():'';return /\d/.test(x)?x:'';}return '';},
   home:home,settings:function(){try{if(window.MBBNOVR&&window.MBBNOVR()&&window.MBEST)window.MBEST.leave();}catch(x){}click('#btnGear,#btnSet');},
