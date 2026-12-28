@@ -718,7 +718,7 @@ function receipt(b){
   L.push(wrap(S.company,w));if(S.address)L.push(wrap(S.address,w));if(S.phone)L.push(wrap("Ph: "+S.phone,w));if(S.gstin)L.push(wrap("GSTIN: "+S.gstin,w));
   L.push(dash);L.push(center("BOREWELL BILL",w));L.push(dash);
   L.push(pad("Bill No:","INV-"+b.id.slice(3),w));L.push(pad("Date:",dmy(b.date),w));L.push(pad("Borewell:",b.id,w));
-  var cp=custOf(b);if(cp.name)L.push("Customer: "+cp.name);if(cp.phone)L.push(pad("Phone:",cp.phone,w));if(b.village)L.push("Village: "+b.village);
+  var cp=custBill(b);if(cp.name)L.push("Customer: "+cp.name);if(cp.phone)L.push(pad("Phone:",cp.phone,w));if(b.village)L.push("Village: "+b.village);
   L.push(pad("Bore:",b.dia+" / "+b.depth+" ft",w));
   if(b.casTotal>0)L.push(pad("Casing:",(b.size?b.size+" / ":"")+b.casTotal+" ft",w));
   L.push(dash);L.push("DRILLING");
@@ -1038,7 +1038,7 @@ function stmtPages(L,who,R){var W=1754,HH=1240,M=50,pages=[],cv,x,y,pn=0,F='syst
  newPage();var T0={d:0,c:0,sup:0,lab:0,di:0,ex:0,t:0,dr:0,ca:0},RH=62;
  L.forEach(function(b,i){if(y+RH>HH-140)newPage();if(i%2){x.fillStyle="#F6F8F7";x.fillRect(M,y,W-2*M,RH);}
   var fail=b.casBy==="Failed",cr=b.casBy==="Company"?"₹"+b.rCo+"/ft":b.casBy==="Customer"?"₹"+b.rCu+"/ft":b.casBy==="Both"?"₹"+b.rCo+" / ₹"+b.rCu:"₹"+b.rF+"/ft";
-  var cells=[[i+1],[b.id,MC?custOf(b).name:""],[b.village||"—"],[b.dia==="8 inch"?"8″":"6.5″"],[inr(+b.depth||0)],[b.casTotal?inr(b.casTotal):"—",b.casBy==="Both"?"Co "+b.coFt+" · Cu "+b.cuFt:b.casBy],[fail?"FAIL":"PASS"],
+  var cells=[[i+1],[b.id,MC?custBill(b).name:""],[b.village||"—"],[b.dia==="8 inch"?"8″":"6.5″"],[inr(+b.depth||0)],[b.casTotal?inr(b.casTotal):"—",b.casBy==="Both"?"Co "+b.coFt+" · Cu "+b.cuFt:b.casBy],[fail?"FAIL":"PASS"],
    ["₹"+b.k+"/ft"+(b.slabs&&b.slabs.length>1?(b.j!=null?" +"+b.j:" +slabs"):""),"₹"+inr(b.drill||0)],[b.cas?cr:"—",b.cas?"₹"+inr(b.cas):""],[b.supFt?b.supFt+" ft × ₹"+b.supRate:"—",b.supFt?"₹"+inr(b.sup):""],
    [b.lab?"₹"+inr(b.lab):"—"],[(b.disc||b.cd||b.cpAmt)?"− ₹"+inr((+b.disc||0)+(+b.cd||0)+(+b.cpAmt||0)):"—",[b.disc?(b.discNote||""):"",b.cd?T("Diesel by customer"):"",b.cpAmt?T("Customer pipes"):""].filter(Boolean).join(" + "),(b.disc||b.cd||b.cpAmt)?"#B3261E":""],[(b.extra||b.flt)?"₹"+inr((+b.extra||0)+(+b.flt||0)):"—",[b.extra?(b.extraNote||""):"",b.flt?T("Filter casing")+" "+b.fltN:""].filter(Boolean).join(" + ")],["₹"+inr(b.total)]];
   var X=M;cells.forEach(function(v,ci){var c=cols[ci],al=c[2]==="r"?"right":c[2]==="c"?"center":"left",px=al==="right"?X+c[1]-8:al==="center"?X+c[1]/2:X+8;
@@ -1060,7 +1060,7 @@ function stmtPages(L,who,R){var W=1754,HH=1240,M=50,pages=[],cv,x,y,pn=0,F='syst
  if(y+200>HH-120)newPage(true);txt("PAYMENTS RECEIVED",M,y+16,"bold 26px","#1E3A8A");y+=40;var PT=0,RH2=46;
  if(!P.length){txt("No payments recorded in this period.",M,y+16,"19px","#777");y+=46;}
  else{phead();P.forEach(function(p,i){if(y+RH2>HH-140){newPage(true);txt("PAYMENTS RECEIVED (continued)",M,y+16,"bold 22px","#1E3A8A");y+=40;phead();}if(i%2){x.fillStyle="#F3F6FB";x.fillRect(M,y,W-2*M,RH2);}PT+=+p.amount||0;
-   var v=[String(i+1),dmy(p.date),p.id].concat(MC?[p.custName||""]:[]).concat([payWhat(p),p.boreId||"General",p.ref||"—","₹"+inr(p.amount)]),X=M;
+   var v=[String(i+1),dmy(p.date),p.id].concat(MC?[billNameOf(p.custName,p.custPhone)||""]:[]).concat([payWhat(p),p.boreId||"General",p.ref||"—","₹"+inr(p.amount)]),X=M;
    pc.forEach(function(c,ci){var al=c[2]==="r"?"right":c[2]==="c"?"center":"left";txt(v[ci],al==="right"?X+c[1]-8:al==="center"?X+c[1]/2:X+8,y+RH2/2,ci===pc.length-1?"bold 20px":(ci===1?"bold 19px":"19px"),ci===pc.length-1?"#2E7D32":"#111",al,c[1]-12);X+=c[1];});
    x.strokeStyle="#DDE3E0";x.beginPath();x.moveTo(M,y+RH2);x.lineTo(W-M,y+RH2);x.stroke();y+=RH2;});
   if(y+60>HH-120)newPage(true);x.fillStyle="#EAF0FA";x.fillRect(M,y,W-2*M,54);txt("TOTAL RECEIVED · "+P.length+" payment(s)",M+12,y+27,"bold 20px","#111");txt("₹"+inr(PT),W-M-8,y+27,"bold 23px","#2E7D32","right");y+=74;}
@@ -1096,7 +1096,7 @@ function queueDeletes(k){if(!mailOn())return;var q=mailQ();k.forEach(function(i)
   q=q.filter(function(x){return x.id!==b.id;});
   q.push({id:b.id,del:true,subject:"DELETED "+mailSubject(b,false),csv:csvText([i]),info:[S.company,T("Deleted from the app")+": "+b.id,T("Date")+": "+dmy(b.date),T("Customer")+": "+(custOf(b).name||"-"),T("Village")+": "+(b.village||"-"),T("Total")+": ₹"+inr(b.total),T("Deleted on")+": "+istNow().toLocaleString()].join("\n")});});
   setMailQ(q);}
-function mailSubject(b,upd){var nm=String(custOf(b).name||"").replace(/\|/g,"/").trim();return (upd?"UPDATED ":"")+b.id+" | "+(nm?nm+" | ":"")+(+b.depth||0)+" ft | "+(+b.casTotal||0)+" ft | "+(b.casBy==="Failed"?"FAIL":"PASS")+" | ₹"+inr(b.total);}
+function mailSubject(b,upd){var nm=String(custBill(b).name||"").replace(/\|/g,"/").trim();return (upd?"UPDATED ":"")+b.id+" | "+(nm?nm+" | ":"")+(+b.depth||0)+" ft | "+(+b.casTotal||0)+" ft | "+(b.casBy==="Failed"?"FAIL":"PASS")+" | ₹"+inr(b.total);}
 function thermalCanvas(b){return textCanvas(receipt(b));}
 function textCanvas(txt){var w=+S.width||32,dots=w>=42?576:384,L=txt.replace(/\s+$/,"").split("\n"),cv=document.createElement("canvas"),x=cv.getContext("2d");
   var fs=Math.floor(dots/(w*0.6)),lh=Math.round(fs*1.25),pad=Math.round(fs*0.8);cv.width=dots;cv.height=L.length*lh+pad*2;
@@ -1118,7 +1118,7 @@ async function sendMails(manual){if(MAILING)return;var q=mailQ();if(!q.length){i
     if(it.kind==="pay"){try{var rs=await sendPayMail(it);if(rs==="ok"||rs==="skip"){it.done=true;if(rs==="ok")sent++;}else{err=rs;break;}}catch(e){err=(e&&e.message)||String(e);break;}continue;}
     if(it.del){try{var rd=await fetch(S.mailUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:S.mailKey||"",type:"delete",id:it.id,subject:it.subject,body:it.info,csv:it.csv,csvName:it.id+" (deleted).csv"})});
         var jd=await rd.json();if(jd&&jd.ok){it.done=true;sent++;}else{err=(jd&&jd.error)||"?";break;}}catch(e){err=(e&&e.message)||String(e);break;}continue;}H.forEach(function(h,i){if(h.id===it.id)ix=i;});if(ix<0){it.done=true;continue;}var b=H[ix];
-    try{var c=custOf(b),body=[S.company,T("Borewell bill")+": "+b.id,T("Date")+": "+dmy(b.date),T("Customer")+": "+(c.name||"-")+(c.phone?" ("+c.phone+")":""),T("Village")+": "+(b.village||"-"),T("Bore")+": "+(b.dia||"")+" · "+(+b.depth||0)+" ft",T("Casing")+": "+(+b.casTotal||0)+" ft · "+T(b.casBy||"")+" · "+(b.casBy==="Failed"?"FAIL":"PASS"),T("Total")+": ₹"+inr(b.total),"","Sent automatically by the Manikanta Borewells Bill app ("+(IOS?"iPhone":"Android")+")."].join("\n");
+    try{var c=custBill(b),body=[S.company,T("Borewell bill")+": "+b.id,T("Date")+": "+dmy(b.date),T("Customer")+": "+(c.name||"-")+(c.phone?" ("+c.phone+")":""),T("Village")+": "+(b.village||"-"),T("Bore")+": "+(b.dia||"")+" · "+(+b.depth||0)+" ft",T("Casing")+": "+(+b.casTotal||0)+" ft · "+T(b.casBy||"")+" · "+(b.casBy==="Failed"?"FAIL":"PASS"),T("Total")+": ₹"+inr(b.total),"","Sent automatically by the Manikanta Borewells Bill app ("+(IOS?"iPhone":"Android")+")."].join("\n");
       var r=await fetch(S.mailUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:S.mailKey||"",subject:mailSubject(b,it.upd),body:body,csv:csvText([ix]),csvName:b.id+".csv",pdf:u8b64(billPdfBytes(b)),pdfName:b.id+".pdf",files:thermalFiles(b)})});
       var j=await r.json();if(j&&j.ok){it.done=true;sent++;b.mailed=istIso();}else{err=(j&&j.error)||"?";break;}}
     catch(e){err=(e&&e.message)||String(e);break;}}
@@ -1204,7 +1204,7 @@ function csvText(k){
   var cols=["Borewell ID","Date","Job No","Customer","Location","Diameter","Depth","Casing By","Total Casing Depth ft","Customer Casing ft (if Both)","Company Casing Rate","Customer Casing Rate","Failed Casing Rate","Support Casing Rate","Support Casing ft","Support By","Agreed Drill Rate","Agreed Jump Rate","Labour","Adjustment","Total Bill","Notes","Customer Name","Phone","Customer Type","Drill Rate","Jump Rate","Extra","Extra For","Discount","Discount For","Filter Pipes","Filter Rate","Filter Amount","Customer Diesel L","Customer Diesel Amount","Customer Diesel Rate","Customer Pipes","Customer Pipes Amount","Drill Slabs","Rig"];
   var casMap={Both:"Customer + Company top-up"};
   var rows=[cols.join(",")];
-  k.slice().sort(function(a,b){return b-a;}).forEach(function(i){var b=H[i];rows.push([b.id,b.date,b.jobNo,b.cust,b.village,b.dia,b.depth,casMap[b.casBy]||b.casBy,b.casTotal,b.casCust||"",b.rCo,b.rCu,b.rF,b.supFt?b.supRate:"",b.supFt||"",b.supBy==="None"?"":b.supBy,b.agreedDrill||"",b.agreedJump==null?"":b.agreedJump,b.lab||"",(b.extra||b.disc||b.flt||b.cd)?(b.extra||0)+(b.flt||0)-(b.disc||0)-(b.cd||0):"",Math.round(b.total),[b.extra?"Extra "+(b.extraNote||"")+" "+b.extra:"",b.disc?"Discount "+(b.discNote||"")+" "+b.disc:""].filter(Boolean).join("; "),custOf(b).name,custOf(b).phone,b.via==="Agent"?"Agent":"Normal",b.k,b.j,b.extra||"",b.extraNote||"",b.disc||"",b.discNote||"",b.fltN||"",b.fltN?b.fltRate:"",b.flt||"",b.cdL||"",b.cd||"",b.cdRate||"",(b.cp||[]).map(function(x){return (x.size?x.size+" ":"")+x.n+" x "+x.rate;}).join("; "),b.cpAmt||"",(b.rs&&b.rs.DrillSlabs)||"",b.rig||rigFromId(b.id)].map(function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(","));});
+  k.slice().sort(function(a,b){return b-a;}).forEach(function(i){var b=H[i];rows.push([b.id,b.date,b.jobNo,b.cust,b.village,b.dia,b.depth,casMap[b.casBy]||b.casBy,b.casTotal,b.casCust||"",b.rCo,b.rCu,b.rF,b.supFt?b.supRate:"",b.supFt||"",b.supBy==="None"?"":b.supBy,b.agreedDrill||"",b.agreedJump==null?"":b.agreedJump,b.lab||"",(b.extra||b.disc||b.flt||b.cd)?(b.extra||0)+(b.flt||0)-(b.disc||0)-(b.cd||0):"",Math.round(b.total),[b.extra?"Extra "+(b.extraNote||"")+" "+b.extra:"",b.disc?"Discount "+(b.discNote||"")+" "+b.disc:""].filter(Boolean).join("; "),custBill(b,1).name,custOf(b).phone,b.via==="Agent"?"Agent":"Normal",b.k,b.j,b.extra||"",b.extraNote||"",b.disc||"",b.discNote||"",b.fltN||"",b.fltN?b.fltRate:"",b.flt||"",b.cdL||"",b.cd||"",b.cdRate||"",(b.cp||[]).map(function(x){return (x.size?x.size+" ":"")+x.n+" x "+x.rate;}).join("; "),b.cpAmt||"",(b.rs&&b.rs.DrillSlabs)||"",b.rig||rigFromId(b.id)].map(function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(","));});
   return rows.join("\n");}
 function parseCsv(t){t=String(t).replace(/^\uFEFF/,"");var rows=[],row=[],f="",q=false;for(var i=0;i<t.length;i++){var ch=t[i];
   if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
@@ -1401,7 +1401,7 @@ function waText(b){
   L.push(T("Bill No")+": INV-"+b.id.slice(3));
   L.push(T("Date")+": "+dmy(b.date));
   L.push(T("Borewell")+": "+b.id);
-  var cp=custOf(b);if(cp.name)L.push(T("Customer")+": "+cp.name);if(cp.phone)L.push(T("Phone")+": "+cp.phone);
+  var cp=custBill(b);if(cp.name)L.push(T("Customer")+": "+cp.name);if(cp.phone)L.push(T("Phone")+": "+cp.phone);
   if(b.village)L.push(T("Village")+": "+b.village);
   L.push(T("Bore")+": "+T(b.dia)+" • "+b.depth+" "+T("ft"));
   if(b.casTotal>0)L.push(T("Casing")+": "+(b.size?T(b.size)+" • ":"")+b.casTotal+" "+T("ft"));
@@ -1487,7 +1487,7 @@ function billCanvas(b){
   x.fillStyle=G;x.fillRect(W/2-tw/2,y,tw,30);txt(tg,W/2,y+15,"bold 17px","#fff","center");y+=42;
   x.fillStyle=G;x.fillRect(P+10,y,IW-20,3);y+=16;
   // info grid
-  var cp=custOf(b),info=[[T("Bill No"),"INV-"+b.id.slice(3)],[T("Date"),dmy(b.date)]];
+  var cp=custBill(b),info=[[T("Bill No"),"INV-"+b.id.slice(3)],[T("Date"),dmy(b.date)]];
   if(cp.name||cp.phone){info.push([T("Customer"),cp.name||"—"]);info.push([T("Phone"),cp.phone||"—"]);}
   info.push([T("Village"),b.village||"—"]);info.push([T("Borewell"),b.id]);
   info.push([T("Bore"),T(b.dia)+" · "+b.depth+" "+T("ft")]);info.push([T("Casing"),b.casTotal>0?((b.size?T(b.size)+" · ":"")+b.casTotal+" "+T("ft")):"—"]);
@@ -1621,7 +1621,7 @@ $("pSave").addEventListener("click",function(){var name=$("pName").value.trim(),
 function showPayDone(p){PCUR=p;try{$("pImg").src=payCanvas(p).toDataURL("image/png");}catch(e){}$("pDone").style.display="";$("pDoneMsg").textContent="";if(IOS&&!NATIVE)$("pPrint").style.display="none";setTimeout(function(){$("pDone").scrollIntoView({behavior:"smooth"});},50);}
 function payPdfBytes(p){return makePdf([payCanvas(p)],false,true);}
 $("pShare").addEventListener("click",function(){if(PCUR)sharePdfBytes(payPdfBytes(PCUR),PCUR.id+".pdf");});
-function payWaText(p){var c=custFor(p.custName,p.custPhone),L=[S.company,"*"+T("PAYMENT RECEIPT")+"*",T("Receipt No")+": "+p.id,T("Date")+": "+dmy(p.date),T("Customer")+": "+p.custName+(p.custPhone?" ("+p.custPhone+")":"")];
+function payWaText(p){var c=custFor(p.custName,p.custPhone),L=[S.company,"*"+T("PAYMENT RECEIPT")+"*",T("Receipt No")+": "+p.id,T("Date")+": "+dmy(p.date),T("Customer")+": "+billNameOf(p.custName,p.custPhone)+(p.custPhone?" ("+p.custPhone+")":"")];
   if(p.boreId)L.push(T("Borewell")+": "+p.boreId+(p.village?" · "+p.village:""));L.push(T("Received as")+": "+payWhat(p));if(p.ref)L.push(T("Reference no.")+": "+p.ref);
   L.push("*"+T("Amount received")+": ₹"+inr(p.amount)+"*");if(c){L.push(T("Total billed")+": ₹"+inr(c.billed));L.push(T("Total received")+": ₹"+inr(c.recd));L.push("*"+balTxt(c.bal)+"*");}L.push(T("Thank you"));return L.join("\n");}
 async function shareTextAny(title,t){if(NATIVE){window.AndroidPrinter.shareText(title,t);return;}if(navigator.share){try{await navigator.share({text:t});}catch(e){}return;}location.href="https://wa.me/?text="+encodeURIComponent(t);}
@@ -1656,7 +1656,7 @@ function payCanvas(p){var W=760,P=26,IW=W-2*P,cv=document.createElement("canvas"
 // ---------- thermal ----------
 function payReceiptText(p){var w=+S.width||32,L=[],dash="-".repeat(w),c=custFor(p.custName,p.custPhone);
   L.push(wrap(S.company,w));if(S.address)L.push(wrap(S.address,w));if(S.phone)L.push(wrap("Ph: "+S.phone,w));L.push(dash);L.push(center("PAYMENT RECEIPT",w));L.push(dash);
-  L.push(pad("Receipt:",p.id,w));L.push(pad("Date:",dmy(p.date),w));L.push("Customer: "+p.custName);if(p.custPhone)L.push(pad("Phone:",p.custPhone,w));if(p.boreId)L.push(pad("Borewell:",p.boreId,w));if(p.village)L.push("Village: "+p.village);
+  L.push(pad("Receipt:",p.id,w));L.push(pad("Date:",dmy(p.date),w));L.push("Customer: "+billNameOf(p.custName,p.custPhone));if(p.custPhone)L.push(pad("Phone:",p.custPhone,w));if(p.boreId)L.push(pad("Borewell:",p.boreId,w));if(p.village)L.push("Village: "+p.village);
   L.push(dash);L.push(pad("Received as:",PMODES.filter(function(m){return m[0]===p.mode;}).map(function(m){return m[1];})[0]||p.mode,w));if(p.mode==="Goods"){L.push("Item: "+p.item+(p.qty?" ("+p.qty+")":""));}if(p.ref)L.push("Ref: "+p.ref);
   L.push("=".repeat(w));L.push(pad(p.mode==="Settle"?"SETTLE-UP DISC Rs":"AMOUNT Rs",inr(p.amount),w));if(p.mode==="Settle"&&p.note)L.push(p.note);L.push("=".repeat(w));
   if(c){L.push(pad("Total billed",inr(c.billed),w));L.push(pad("Total received",inr(c.recd),w));L.push(pad(c.bal>=0?"BALANCE DUE Rs":"ADVANCE Rs",inr(Math.abs(c.bal)),w));L.push(dash);}
@@ -1680,7 +1680,7 @@ async function printRaw(data,msg){if(NATIVE){var a=$("prnSel").value||localStora
 // ---------- CSV ----------
 var PCOLS=["Payment ID","Date","Customer Name","Phone","Borewell ID","Village","Received As","Item","Quantity / Details","Amount","Reference No","Notes","Saved At","Rig"];
 function payCsv(list){var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  return [PCOLS.join(",")].concat(list.map(function(p){return [p.id,p.date,p.custName,p.custPhone,p.boreId,p.village,PMODES.filter(function(m){return m[0]===p.mode;}).map(function(m){return m[1];})[0]||p.mode,p.item,p.qty,Math.round((+p.amount||0)*100)/100,p.ref,p.note,p.saved,p.rig||rigFromId(p.boreId)||""].map(q).join(",");})).join("\n");}
+  return [PCOLS.join(",")].concat(list.map(function(p){return [p.id,p.date,billNameOf(p.custName,p.custPhone,1),p.custPhone,p.boreId,p.village,PMODES.filter(function(m){return m[0]===p.mode;}).map(function(m){return m[1];})[0]||p.mode,p.item,p.qty,Math.round((+p.amount||0)*100)/100,p.ref,p.note,p.saved,p.rig||rigFromId(p.boreId)||""].map(q).join(",");})).join("\n");}
 function payFromRow(o){var md=String(o["Received As"]||"Cash").trim(),m="Cash";PMODES.forEach(function(x){if(x[0].toLowerCase()===md.toLowerCase()||x[1].toLowerCase()===md.toLowerCase())m=x[0];});
   return {id:String(o["Payment ID"]||"").trim(),date:impDate(o["Date"]),custName:o["Customer Name"]||"",custPhone:o["Phone"]||"",boreId:o["Borewell ID"]||"",village:o["Village"]||"",mode:m,item:o["Item"]||"",qty:o["Quantity / Details"]||"",amount:parseFloat(String(o["Amount"]||"0").replace(/[^0-9.\-]/g,""))||0,ref:o["Reference No"]||"",note:o["Notes"]||"",saved:o["Saved At"]||istIso(),rig:o["Rig"]||""};}
 
@@ -1775,7 +1775,7 @@ var CSELS={};
 try{$("cMore").addEventListener("toggle",function(){$("cMain").classList.toggle("more",this.open);});}catch(e){}
 function custShown(){var q=($("cQ").value||"").trim().toLowerCase(),show=$("cShow").value,sort=$("cSort").value,vil=$("cVil").value,all=custLedger();
   var ph=String($("cPh").value||"").replace(/\D/g,"");if(ph.length>10)ph=ph.slice(-10);else if(ph.length===11&&ph[0]==="0")ph=ph.slice(1);
-  var L=all.filter(function(c){if(vil&&String(c.village||"").toLowerCase()!==vil)return false;if(ph&&String(c.phone||"").replace(/\D/g,"").slice(-10).indexOf(ph)<0)return false;if(q){var t=[c.name,c.phone,c.village].concat((c.bores||[]).map(function(b){return b.id;})).join(" ").toLowerCase(),qd=q.replace(/\D/g,"");if(t.indexOf(q)<0&&!(qd.length>=3&&String(c.phone).replace(/\D/g,"").indexOf(qd)>=0))return false;}
+  var L=all.filter(function(c){if(vil&&String(c.village||"").toLowerCase()!==vil)return false;if(ph&&String(c.phone||"").replace(/\D/g,"").slice(-10).indexOf(ph)<0)return false;if(q){var t=[c.name,c.phone,c.village,bnOf53(c.k)].concat((c.bores||[]).map(function(b){return b.id;})).join(" ").toLowerCase(),qd=q.replace(/\D/g,"");if(t.indexOf(q)<0&&!(qd.length>=3&&String(c.phone).replace(/\D/g,"").indexOf(qd)>=0))return false;}
     return show==="all"||(show==="due"&&c.bal>0.5)||(show==="clear"&&Math.abs(c.bal)<=0.5)||(show==="adv"&&c.bal<-0.5);});
   L.sort(sort==="name"?function(a,b){return a.name.localeCompare(b.name);}:sort==="recent"?function(a,b){return a.last<b.last?1:-1;}:function(a,b){return b.bal-a.bal;});return {L:L,all:all};}
 /* 24-Dec-2026: default pictures – Agent customers get the agent picture, others the customer picture */
@@ -1790,7 +1790,7 @@ function renderCust(){var cs=custShown(),L=cs.L,all=cs.all,vil=$("cVil").value,v
   var tb=0,tr=0,td=0,nd=0;all.forEach(function(c){tb+=c.billed;tr+=c.recd;if(c.bal>0){td+=c.bal;nd++;}});
   function tile(v,l,cls,st){return '<div class="rt '+(cls||"")+'"><b'+(st?' style="'+st+'"':'')+'>'+v+'</b><span>'+l+'</span></div>';}
   $("cTiles").innerHTML='<div class="rt big"><b>₹ '+inr(td)+'</b><span>'+T("Total balance due")+' · '+nd+' '+T("customer(s)")+'</span></div>'+tile(all.length,T("customers"))+tile("₹"+inr(tb),T("billed"))+tile("₹"+inr(tr),T("received"));
-  $("cList").innerHTML=L.map(function(c){return '<div class="crow'+(c.bal>0.5?' due':'')+'"><input type="checkbox" class="hk" data-ck="'+esc(c.k)+'"'+(CSELS[c.k]?" checked":"")+' aria-label="Select '+esc(c.name)+'"><button type="button" class="rrow" data-k="'+esc(c.k)+'">'+custAv(c)+'<span style="flex:1"><b>'+esc(c.name)+'</b><small>'+esc(c.phone||"")+(c.village?' · 📍 '+esc(c.village):'')+'<br>'+c.bores.length+' '+T("bore(s)")+' · '+T("billed")+' ₹'+inr(c.billed)+' · '+T("paid")+' ₹'+inr(c.recd)+'</small></span><b style="color:'+balCol(c.bal)+'">'+(c.bal>0.5?'₹'+inr(c.bal):c.bal<-0.5?T("Adv")+' ₹'+inr(-c.bal):'✓ '+T("Paid"))+'</b></button></div>';}).join("")||'<div class="hempty">'+T("No customers to show.")+'</div>';selInfo();
+  $("cList").innerHTML=L.map(function(c){return '<div class="crow'+(c.bal>0.5?' due':'')+'"><input type="checkbox" class="hk" data-ck="'+esc(c.k)+'"'+(CSELS[c.k]?" checked":"")+' aria-label="Select '+esc(c.name)+'"><button type="button" class="rrow" data-k="'+esc(c.k)+'">'+custAv(c)+'<span style="flex:1"><b>'+esc(c.name)+'</b>'+bnLine53(c.k)+'<small>'+esc(c.phone||"")+(c.village?' · 📍 '+esc(c.village):'')+'<br>'+c.bores.length+' '+T("bore(s)")+' · '+T("billed")+' ₹'+inr(c.billed)+' · '+T("paid")+' ₹'+inr(c.recd)+'</small></span><b style="color:'+balCol(c.bal)+'">'+(c.bal>0.5?'₹'+inr(c.bal):c.bal<-0.5?T("Adv")+' ₹'+inr(-c.bal):'✓ '+T("Paid"))+'</b></button></div>';}).join("")||'<div class="hempty">'+T("No customers to show.")+'</div>';selInfo();
   if(CSEL)renderCDet(CSEL);}
 function ledgerRows(c){var E=[];c.bores.forEach(function(b){E.push({d:b.date,s:0,id:b.id,t:T("Bore")+" "+b.id+(b.village?" · "+b.village:"")+" · "+(+b.depth||0)+" ft",dr:+b.total||0,cr:0});});
   c.pays.forEach(function(p){E.push({d:p.date,s:1,id:p.id,t:T("Payment")+" "+p.id+" · "+payWhat(p)+(p.boreId?" · "+p.boreId:""),dr:0,cr:+p.amount||0});});
@@ -1847,7 +1847,7 @@ async function sendDuesMail(d,el){var msg=el||$("cMsg");if(!d.L.length){msg.text
     var body=[S.company,T("Customer dues")+" – "+dmy(today()),d.how,""].concat(d.L.map(function(c){return c.name+(c.phone?" ("+c.phone+")":"")+(c.village?" · "+c.village:"")+" – "+balTxt(c.bal);})).concat(["",T("Total balance due")+": ₹"+inr(tl)]).join("\n");
     var csv=balCsv(d.L),r=await fetch(S.mailUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:S.mailKey||"",type:"dues",subject:subj,body:body,pdf:pdf,pdfName:name,files:[{name:name.replace(/\.pdf$/,".csv"),type:"text/csv",b64:btoa(unescape(encodeURIComponent("\ufeff"+csv)))}]})});
     var j=await r.json();msg.textContent=j&&j.ok?T("Emailed to Gmail ✓")+" ("+d.L.length+" "+T("customer(s)")+")":T("Email not sent: ")+((j&&j.error)||"?");}catch(e){msg.textContent=T("Email not sent: ")+((e&&e.message)||e);}}$("cQ").addEventListener("input",renderCust);$("cQx").addEventListener("click",function(){$("cQ").value="";renderCust();});
-function balCsv(L){var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};return ["Customer Name,Phone,Village,Bores,Total Billed,Payments,Total Received,Balance,Last Activity"].concat(L.map(function(c){return [c.name,c.phone,c.village,c.bores.length,Math.round(c.billed),c.pays.length,Math.round(c.recd),Math.round(c.bal),c.last].map(q).join(",");})).join("\n");}
+function balCsv(L){var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};return ["Customer Name,Phone,Village,Bores,Total Billed,Payments,Total Received,Balance,Last Activity"].concat(L.map(function(c){return [billNameOf(c.name,c.phone),c.phone,c.village,c.bores.length,Math.round(c.billed),c.pays.length,Math.round(c.recd),Math.round(c.bal),c.last].map(q).join(",");})).join("\n");}
 $("cCsv").addEventListener("click",function(){shareCsv("MB-Customer-balances_"+stamp()+".csv",balCsv(custLedger().sort(function(a,b){return b.bal-a.bal;})));});
 $("cPdf").addEventListener("click",function(){var L=custLedger().filter(function(c){return Math.abs(c.bal)>0.5||$("cShow").value==="all";}).sort(function(a,b){return b.bal-a.bal;}),tb=0,tr=0,tl=0;L.forEach(function(c){tb+=c.billed;tr+=c.recd;tl+=c.bal;});
   var pages=docPages({title:T("Customer balances")+" – "+dmy(today()),tiles:[[T("customers"),String(L.length)],[T("billed"),"₹"+inr(tb)],[T("received"),"₹"+inr(tr)],[T("Balance"),"₹"+inr(tl),"#B3261E"]],
@@ -1866,7 +1866,7 @@ async function custPushNow(){if(typeof S==="undefined"||!S.mailUrl||!S.mailKey||
   var last=[];try{last=JSON.parse(localStorage.getItem("mbCustSyncKeys")||"[]")||[];}catch(e){last=[];}
   var now=CUSTS.map(function(c){return c.k;}),gone=last.filter(function(k){return now.indexOf(k)<0;});
   try{var r=await fetch(S.mailUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:S.mailKey||"",type:"custsync",
-      customers:CUSTS.map(function(c){return {k:c.k,name:c.name||"",phone:c.phone||"",village:c.village||"",type:c.type||"",note:c.note||"",created:c.created||""};}),deleted:gone})});
+      customers:CUSTS.map(function(c){return {k:c.k,name:c.name||"",phone:c.phone||"",village:c.village||"",type:c.type||"",note:c.note||"",created:c.created||"",bn:c.bn||""};}),deleted:gone})});
     var j=await r.json();if(j&&j.ok){localStorage.setItem("mbCustSyncKeys",JSON.stringify(now));localStorage.setItem("mbCustSyncAt",istIso());}}catch(e){}}
 /* 75b: download every customer from the Google Sheet "Customers" tab (bills from all phones, Bore Log customers) and add the missing ones here */
 var CPULLAT=0;
@@ -1874,8 +1874,8 @@ async function custPull(quiet){if(typeof S==="undefined"||!S.mailUrl||!S.mailKey
   try{var r=await fetch(S.mailUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:S.mailKey||"",type:"custlist"})});var j=await r.json();
     if(!j||!j.ok||!Array.isArray(j.customers))return 0;var add=0;
     j.customers.forEach(function(c){var n=String(c.name||"").trim(),ph=String(c.phone||"").trim();if(!n&&!ph)return;var k=ckey(n,ph);
-      if(custByKey(k))return;var d=ph.replace(/\D/g,"").slice(-10);if(d.length===10&&CUSTS.some(function(x){return String(x.phone||"").replace(/\D/g,"").slice(-10)===d;}))return;
-      CUSTS.push({k:k,name:n,phone:ph,village:c.vil||"",type:c.type==="Agent"?"Agent":"Direct",note:"",created:today()});add++;});
+      var o53=custByKey(k);if(o53){if(o53.bn===undefined&&c.bn){o53.bn=String(c.bn).trim();add++;}return;}var d=ph.replace(/\D/g,"").slice(-10);if(d.length===10&&CUSTS.some(function(x){return String(x.phone||"").replace(/\D/g,"").slice(-10)===d;}))return;
+      CUSTS.push({k:k,name:n,phone:ph,village:c.vil||"",type:c.type==="Agent"?"Agent":"Direct",note:"",created:today(),bn:String(c.bn||"").trim()});add++;});
     if(add){save("mbCustomers",CUSTS);if(typeof fillCustList==="function")fillCustList();if(!$("tab-cust").classList.contains("hidden"))renderCust();}
     if(!quiet&&add&&typeof toast==="function")toast(add+" "+T("customers loaded from the Google Sheet ✓"));return add;}catch(e){return 0;}}
 window.addEventListener("online",function(){setTimeout(function(){custPull(true).then(custPushNow);},3000);});setTimeout(function(){custPull(true).then(custPushNow);},4000);
@@ -1886,7 +1886,7 @@ function seedCusts(){var ch=false,seen={};CUSTS.forEach(function(c){seen[c.k]=1;
   PAYS.forEach(function(p){add(p.custName,p.custPhone,p.village,"Direct",p.date);});if(ch)saveCusts();}
 function custLabel(c){return (c.name||"—")+(c.phone?" · "+c.phone:"")+(c.village?" · "+c.village:"");}
 function fillCustSel(selId,qId,curKey){var q=String($(qId).value||"").trim().toLowerCase(),qd=q.replace(/\D/g,""),cur=curKey!==undefined?curKey:$(selId).value;
-  var L=CUSTS.filter(function(c){if(c.k===cur)return true;if(!q)return true;var t=custLabel(c).toLowerCase();return t.indexOf(q)>=0||(qd.length>=3&&String(c.phone).replace(/\D/g,"").indexOf(qd.replace(/^(91|0)(?=\d{10})/,""))>=0);}).sort(function(a,b){return a.name.localeCompare(b.name);});
+  var L=CUSTS.filter(function(c){if(c.k===cur)return true;if(!q)return true;var t=(custLabel(c)+" "+(c.bn||"")).toLowerCase();return t.indexOf(q)>=0||(qd.length>=3&&String(c.phone).replace(/\D/g,"").indexOf(qd.replace(/^(91|0)(?=\d{10})/,""))>=0);}).sort(function(a,b){return a.name.localeCompare(b.name);});
   $(selId).innerHTML='<option value="">'+T(L.length?"— Pick customer —":"No customer found – add a new one")+'</option>'+L.map(function(c){return '<option value="'+esc(c.k).replace(/"/g,"&quot;")+'">'+esc(custLabel(c))+'</option>';}).join("");
   $(selId).value=cur||"";if(q&&!cur&&L.length===1)$(selId).value=L[0].k;}
 function selectCustFor(selId,qId,name,phone){var k=ckey(name,phone);if(!name&&!phone){$(qId).value="";fillCustSel(selId,qId,"");return null;}
@@ -1913,14 +1913,14 @@ $("caPhone").addEventListener("input",function(){var v=this.value,c=v.replace(/[
 $("caSave").addEventListener("click",function(){var n=$("caName").value.trim(),ph=$("caPhone").value.trim(),er=[];if(!n)er.push(T("Enter the customer name"));if(!ph)er.push(T("Enter the phone number"));else if(phoneCheck(ph))er.push(phoneCheck(ph));
   var k=ckey(n,ph),o=custByKey(k);if(!o)o=custLedger().filter(function(x){return x.k===k&&x.name&&x.name!=="—";})[0]||null;if(!er.length&&o&&o.k!==CAEDIT&&ph.replace(/\D/g,"").length>=10)er.push(T("This phone number is already saved for")+" "+o.name+" – "+T("open that customer instead"));
   if(er.length){$("caMsg").className="msg err";$("caMsg").textContent=er.join(" · ");return;}
-  var rec={k:k,name:n,phone:ph,village:$("caVil").value.trim(),type:CATYPE,note:$("caNote").value.trim(),created:today()},moved=0;
+  var rec={k:k,name:n,phone:ph,village:$("caVil").value.trim(),type:CATYPE,note:$("caNote").value.trim(),created:today(),bn:(($("caBill")||{}).value||"").trim()},moved=0;
   if(CAEDIT){var old=custByKey(CAEDIT);rec.created=old?old.created:rec.created;CUSTS=CUSTS.filter(function(c){return c.k!==CAEDIT;});
     H.forEach(function(b){var c=custOf(b);if(ckey(c.name,c.phone)===CAEDIT){b.custName=n;b.custPhone=ph;b.cust=custStr(n,ph);moved++;}});
     PAYS.forEach(function(p){if(ckey(p.custName,p.custPhone)===CAEDIT){p.custName=n;p.custPhone=ph;moved++;}});if(moved){save("mbHistory",H);savePays();}}
   CUSTS.push(rec);saveCusts();fillCustList();CAEDIT=k;
   $("caMsg").className="msg";$("caMsg").textContent=T("Customer saved")+": "+n+(moved?" · "+moved+" "+T("bills/payments updated"):"");$("caDel").style.display="";
   if(CARET==="entry"){selectCustFor("bCust","bCustQ",n,ph);bCustPicked(true);CAOPEN=false;tab("entry");return;}if(CARET==="pentry"){selectCustFor("pCust","pCustQ",n,ph);pCustPicked();CAOPEN=false;tab("pentry");return;}
-  $("caAfter").style.display="";});
+  custSaved53(k,n);});
 $("caPick").addEventListener("click",async function(){if(NATIVE&&typeof window.AndroidPrinter.pickContact==="function"){window.AndroidPrinter.pickContact();return;}
   try{var r=await navigator.contacts.select(["name","tel"],{multiple:false});if(r&&r[0])window.onContactPicked((r[0].name||[])[0]||"",(r[0].tel||[])[0]||"");}catch(e){}});
 try{var ocf0=openCustForm;openCustForm=function(){var r=ocf0.apply(this,arguments);try{var pv=$("caPhPrev");if(pv)pv.style.display="none";}catch(e){}return r;};}catch(e){}
@@ -2300,7 +2300,7 @@ function ck(b){var c=custOf(b);return ckey(c.name,c.phone);}
 /* customer has a GSTIN: the first two digits are the state code – another state means IGST */
 function posFromGstin(v){v=String(v||"").trim().toUpperCase();if(!/^[0-9]{2}[A-Z0-9]{13}$/.test(v))return null;var sc=v.slice(0,2),me=String(S.GstStateCode||"").padStart(2,"0");return sc===me?{pos:"same"}:{pos:"other",posName:(STC[sc]||"State")+" ("+sc+")"};}
 var STC={"01":"Jammu & Kashmir","02":"Himachal Pradesh","03":"Punjab","04":"Chandigarh","05":"Uttarakhand","06":"Haryana","07":"Delhi","08":"Rajasthan","09":"Uttar Pradesh","10":"Bihar","19":"West Bengal","20":"Jharkhand","21":"Odisha","22":"Chhattisgarh","23":"Madhya Pradesh","24":"Gujarat","27":"Maharashtra","29":"Karnataka","30":"Goa","32":"Kerala","33":"Tamil Nadu","34":"Puducherry","36":"Telangana","37":"Andhra Pradesh"};
-function openBox(){if(!CUR){$("prMsg").textContent=T("Save a bill first.");return;}var m=memo()[ck(CUR)]||{},g=Object.assign({},m,CUR.gst||{}),c=custOf(CUR);$("gName").value=g.name||c.name||"";$("gAddr").value=g.addr||CUR.village||"";$("gGstin").value=g.gstin||"";
+function openBox(){if(!CUR){$("prMsg").textContent=T("Save a bill first.");return;}var m=memo()[ck(CUR)]||{},g=Object.assign({},m,CUR.gst||{}),c=custBill(CUR);$("gName").value=g.name||c.name||"";$("gAddr").value=g.addr||CUR.village||"";$("gGstin").value=g.gstin||"";
   $("gPos").value=g.pos||"same";$("gPosName").value=g.posName||"";$("gPosNameW").classList.toggle("hidden",$("gPos").value!=="other");$("gMsg").textContent=S.gstin?"":T("Add the company GSTIN in Settings first.");$("gOut").classList.add("hidden");OUT={};$("gstBox").classList.remove("hidden");}
 $("btnGst").addEventListener("click",openBox);
 $("gPos").addEventListener("change",function(){$("gPosNameW").classList.toggle("hidden",this.value!=="other");});
@@ -3416,8 +3416,9 @@ function dieselL(){var id=FROMLOG&&FROMLOG.id,n=0;if(!id)return 0;try{var G=wind
   return CURL&&CURL.id===id?blNum(CURL.cdL):0;}
 function c1Draw(){var r=calc(),l=CURL||{},J=jumpInfo(r),L=lines(r),done=L.filter(function(x){return TICK[x.k];}).length;
   $("bjT").textContent=T("Bill check");$("bjST").textContent=[$("custName").value.trim()||l.cust||"",r.id].filter(Boolean).join(" · ");
-  var nm=[$("custName").value.trim()||l.cust||"—",$("village").value.trim()||l.vil||"",$("custPhone").value.trim()||l.phone||""].filter(Boolean).join(" – ");
-  var ag=st.via==="Agent",h='<div class="bjc"><div class="nm"><span>'+E(nm)+'</span><button type="button" id="bjEd">'+T("Edit")+'</button></div>'
+  var cn53=$("custName").value.trim()||l.cust||"",bn53=billNameOf(cn53,$("custPhone").value.trim()||l.phone||"");
+  var nm=[bn53||"—",$("village").value.trim()||l.vil||"",$("custPhone").value.trim()||l.phone||""].filter(Boolean).join(" – ");
+  var ag=st.via==="Agent",h='<div class="bjc"><div class="sb2" style="display:block">'+T("Bill to")+'</div><div class="nm"><span>'+E(nm)+'</span><button type="button" id="bjEd">'+T("Edit")+'</button></div>'+(bn53&&cn53&&bn53!==cn53?'<div class="sb" style="color:#1565C0">('+T("contact")+': '+E(cn53)+')</div>':'')
     +'<div class="sb">'+E([r.id,dmy($("date").value),(FROMLOG&&FROMLOG.rig)||rigFromId(r.id),T("from Bore Log")].filter(Boolean).join(" · "))+'</div>'
     +'<div><span class="bjtag '+(ag?"ag":"dr")+'">'+T(ag?"AGENT":"DIRECT")+'</span><span class="sb2">'+T("customer type")+'</span></div>';
   if(st.dia&&r.depth>J.base)h+='<div><span class="bjtag jp">'+T("Jump")+' +'+R$(J.j)+' / '+J.step+' ft</span><span class="sb2">'+E(srcTxt(J))+'</span></div>';
@@ -3607,6 +3608,51 @@ $("crOk").addEventListener("click",function(){PENDU=null;var cb=$("crSaveSet");i
 $("crOk").addEventListener("click",function(){var U=PENDU;PENDU=null;if(!U)return;var n=saveSettings(U);window.__MBSETSAVED=U;if(n)toast("✓ "+T("Saved in Settings for next bores"));});
 sync();
 })();}catch(e){try{console.log("crset47",e);}catch(_){}}
+/* ===== 5.3 (28-Dec-2026): TWO NAMES (contact name + billing name), back to the list after saving a customer,
+   Import contacts button (only the phone with the switch ON, Android), same number in another list = soft notice ===== */
+function billNameOf(n,ph,strict){try{if(strict&&String(ph||"").replace(/\D/g,"").length<10)return n;var m=custByKey(ckey(n,ph)),b=m&&String(m.bn||"").trim();return b||n;}catch(e){return n;}}
+function custBill(x,strict){var c=custOf(x);return {name:billNameOf(c.name,c.phone,strict),phone:c.phone};}
+function bnOf53(k){try{var m=custByKey(k);return m&&m.bn?String(m.bn):"";}catch(e){return "";}}
+function bnLine53(k){var m=null;try{m=custByKey(k);}catch(e){}if(!m)return "";var b=String(m.bn||"").trim();
+  return '<small class="bn53">'+(b&&b!==m.name?esc(T("bill"))+': '+esc(b):esc(T("bill: same as contact name")))+'</small>';}
+function custSaved53(k,n){try{CAOPEN=false;CSEL=null;try{$("cDet").style.display="none";}catch(e){}
+  tab("cust");var find=function(){var r=null;Array.prototype.forEach.call(document.querySelectorAll("#cList button.rrow[data-k]"),function(b){if(b.getAttribute("data-k")===k)r=b;});return r;};
+  renderCust();if(!find()){try{$("cQ").value="";$("cShow").value="all";$("cVil").value="";$("cPh").value="";}catch(e){}renderCust();}
+  var b=find(),row=b&&b.closest(".crow");if(row&&row.parentNode){row.parentNode.insertBefore(row,row.parentNode.firstChild);row.classList.add("hl53");setTimeout(function(){row.classList.remove("hl53");},3500);}
+  var old=document.getElementById("cSaved53");if(old)old.remove();var m=document.createElement("div");m.id="cSaved53";m.className="msg53";m.textContent="✓ "+T("Customer saved")+": "+n;
+  $("cList").parentNode.insertBefore(m,$("cList"));setTimeout(function(){try{m.remove();}catch(e){}},4000);try{window.scrollTo(0,0);}catch(e){}
+}catch(e){try{tab("cust");}catch(_){}}}
+try{(function(){
+try{Object.assign(TE,{"Contact name":"కాంటాక్ట్ పేరు","as saved in the phone (from contacts)":"ఫోన్‌లో సేవ్ చేసినట్లు (కాంటాక్ట్స్ నుండి)","Billing name (optional)":"బిల్లు పేరు (ఐచ్ఛికం)","printed on bills, receipts, WhatsApp bill":"బిల్లులు, రసీదులు, వాట్సాప్ బిల్లుపై వస్తుంది","bill":"బిల్","bill: same as contact name":"బిల్: కాంటాక్ట్ పేరే","Bill to":"బిల్లు ఎవరికి","contact":"కాంటాక్ట్","Search contact name, billing name, phone":"కాంటాక్ట్ పేరు, బిల్లు పేరు, ఫోన్ వెతకండి"});}catch(e){}
+try{Object.assign(TA,{"Contact name":"தொடர்பு பெயர்","Billing name (optional)":"பில் பெயர் (விருப்பம்)","bill":"பில்","bill: same as contact name":"பில்: தொடர்பு பெயரே","Bill to":"பில் யாருக்கு","contact":"தொடர்பு"});}catch(e){}
+var css=document.createElement("style");css.textContent=".bn53{display:block;color:#6D4C41!important;font-size:12px!important;margin:1px 0 2px}.crow.hl53{outline:3px solid #2E7D32;border-radius:12px;background:#E8F5E9;transition:background .4s}"+
+ ".msg53{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#2E7D32;color:#fff;font-weight:800;font-size:16px}.ca53h{font-size:12px;color:var(--mu,#666);margin-top:3px}#caBill{font-size:19px}.also53{margin:-4px 0 10px;padding:8px 12px;border:2px solid #EF6C00;background:#FFF3E0;color:#E65100;border-radius:12px;font-weight:700;font-size:14px}";
+document.head.appendChild(css);
+/* the form: Contact name (old name box) + Billing name (optional) */
+var nf=$("caName").closest(".f");try{var lb=nf.querySelector("label");lb.innerHTML=esc(T("Contact name"))+' <span class="req">*</span>';}catch(e){}
+var h1=document.createElement("div");h1.className="ca53h";h1.textContent=T("as saved in the phone (from contacts)");nf.appendChild(h1);
+var bf=document.createElement("div");bf.className="f";bf.innerHTML='<label>'+esc(T("Billing name (optional)"))+'</label><input autocomplete="off" id="caBill" type="text"><div class="ca53h">'+esc(T("printed on bills, receipts, WhatsApp bill"))+'</div>';
+nf.parentNode.insertBefore(bf,nf.nextSibling);
+var also=document.createElement("div");also.className="also53";also.id="caAlso53";also.style.display="none";var pf=$("caPhone").closest(".f");pf.parentNode.insertBefore(also,pf.nextSibling);
+function alsoDraw(){var t="";try{if(window.MBIMP)t=window.MBIMP.alsoText("cust",$("caPhone").value);}catch(e){}also.textContent=t;also.style.display=t?"":"none";}
+$("caPhone").addEventListener("input",alsoDraw);
+var _ocf=openCustForm;openCustForm=function(k){var x=_ocf.apply(this,arguments);try{var c=k?custByKey(k):null;$("caBill").value=c&&c.bn?c.bn:"";alsoDraw();}catch(e){}return x;};
+try{$("cQ").setAttribute("placeholder",T("Search contact name, billing name, phone"));}catch(e){}
+/* phone index for the soft "also a vendor / employee" notice on the other pages */
+function idx(){try{var m={};CUSTS.forEach(function(c){var d=String(c.phone||"").replace(/\D/g,"").slice(-10);if(d.length===10)m[d]=c.name||"";});if(window.MBIMP)window.MBIMP.setIndex("cust",m);else localStorage.setItem("mb_phidx_cust",JSON.stringify(m));}catch(e){}}
+var _sc=saveCusts;saveCusts=function(){var x=_sc.apply(this,arguments);idx();return x;};
+/* Import contacts (Android, switch ON in Settings on this phone only) */
+function imp(){try{if(!window.MBIMP)return;window.MBIMP.button("hdAddCust",{kind:"customer",plural:"customers",already:"Already a customer",
+  exists:function(d){return custByKey("p"+d);},
+  add:function(L,note){var n=0;L.forEach(function(x){var k=ckey(x.name,x.phone);if(custByKey(k))return;CUSTS.push({k:k,name:x.name,phone:x.phone,village:"",type:"",note:note,created:today()});n++;});
+    if(n){saveCusts();try{fillCustList();}catch(e){}try{renderCust();}catch(e){}}return n;}});}catch(e){}}
+var _rc=renderCust;renderCust=function(){var x=_rc.apply(this,arguments);imp();return x;};
+setTimeout(function(){idx();imp();alsoDraw();},0);window.addEventListener("load",function(){idx();imp();});
+/* villages typed in the Customers form / bill entry / estimate: type-ahead (shared MBVIL); the list comes with the customer download */
+var _cp=custPull;custPull=function(){var p=_cp.apply(this,arguments);try{if(window.MBVIL)window.MBVIL.pull(false);}catch(e){}return p;};
+window.MB53={billNameOf:billNameOf,custBill:custBill,receipt:function(b){return receipt(b);},waText:function(b){return waText(b);},payWaText:function(p){return payWaText(p);},custs:function(){return CUSTS;}};
+})();}catch(e){try{console.log("c53",e);}catch(_){}}
+
 window.__APPOK=1;
 })();
 </script>
@@ -3886,81 +3932,19 @@ function bnStart(){var NM={bill:['Bill','బిల్లు','பில்'],ven
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 
-/* 27-Dec-2026 VOICE SEARCH (MBVS): 🎤 button in every search box + Telugu/Tamil -> English letters,
-   so "రమేష్" (spoken or typed) finds "Ramesh". Shared by MB Office pages and Bore Log. */
+/* 27-Dec-2026 VOICE SEARCH (MBVS): 🎤 button in every search box. Shared by MB Office pages and Bore Log.
+   28-Dec-2026: the words go into the box exactly as heard / typed (Telugu stays Telugu) – no conversion to English letters. */
 try{(function(){
 if(window.MBVS)return;
-var TE={c:{'క':'k','ఖ':'kh','గ':'g','ఘ':'gh','ఙ':'n','చ':'ch','ఛ':'ch','జ':'j','ఝ':'jh','ఞ':'n','ట':'t','ఠ':'th','డ':'d','ఢ':'dh','ణ':'n','త':'th','థ':'th','ద':'d','ధ':'dh','న':'n','ప':'p','ఫ':'ph','బ':'b','భ':'bh','మ':'m','య':'y','ర':'r','ఱ':'r','ల':'l','ళ':'l','వ':'v','శ':'sh','ష':'sh','స':'s','హ':'h'},
- v:{'అ':'a','ఆ':'a','ఇ':'i','ఈ':'i','ఉ':'u','ఊ':'u','ఋ':'ri','ఎ':'e','ఏ':'e','ఐ':'ai','ఒ':'o','ఓ':'o','ఔ':'au'},
- m:{'ా':'a','ి':'i','ీ':'i','ు':'u','ూ':'u','ృ':'ri','ె':'e','ే':'e','ై':'ai','ొ':'o','ో':'o','ౌ':'au'},
- x:'్',n:{'ం':'n','ఁ':'n','ః':'h'},d:'౦'};
-var TA={c:{'க':'k','ங':'ng','ச':'s','ஞ':'nj','ட':'t','ண':'n','த':'th','ந':'n','ப':'p','ம':'m','ய':'y','ர':'r','ல':'l','வ':'v','ழ':'l','ள':'l','ற':'r','ன':'n','ஜ':'j','ஷ':'sh','ஸ':'s','ஹ':'h'},
- v:{'அ':'a','ஆ':'a','இ':'i','ஈ':'i','உ':'u','ஊ':'u','எ':'e','ஏ':'e','ஐ':'ai','ஒ':'o','ஓ':'o','ஔ':'au'},
- m:{'ா':'a','ி':'i','ீ':'i','ு':'u','ூ':'u','ெ':'e','ே':'e','ை':'ai','ொ':'o','ோ':'o','ௌ':'au'},
- x:'்',n:{'ஃ':'h','ஂ':'m'},d:'௦'};
 var IND=/[\u0B80-\u0BFF\u0C00-\u0C7F]/;
 function has(s){return IND.test(String(s||''));}
-function roman(s){
-  s=String(s||'').replace(/ட்ச/g,'க்ஷ');var o='',i,ch,L,nx;
-  for(i=0;i<s.length;i++){
-    ch=s[i];L=/[\u0C00-\u0C7F]/.test(ch)?TE:(/[\u0B80-\u0BFF]/.test(ch)?TA:null);
-    if(!L){o+=ch;continue;}
-    var dc=ch.charCodeAt(0)-L.d.charCodeAt(0);if(dc>=0&&dc<=9){o+=dc;continue;}
-    if(L.c[ch]){
-      var c=L.c[ch];nx=s[i+1];
-      if(ch==='శ'&&nx===L.x&&s[i+2]==='ర')c='s';            // శ్రీ -> sri
-      if(ch==='శ'&&nx===L.x&&s[i+2]==='వ')c='s';            // శ్వ -> sw (Venkateswarlu)
-      if(ch==='వ'&&i>1&&s[i-1]===L.x&&/[సశదతజ]/.test(s[i-2]))c='w';      // స్వామి -> swami
-      if(L===TA&&nx!==L.x&&(s[i-1]!==L.x||/[nm]$/.test(o))&&/[aeiou]$|n$|m$/.test(o)){var sf={'k':'g','t':'d','p':'b'}[c];if(sf)c=sf;if(ch==='த'&&/n$/.test(o))c='d';}  // Tamil: முருகன் -> murugan
-      if(nx===L.x){o+=c;i++;continue;}
-      if(nx&&L.m[nx]){o+=c+L.m[nx];i++;continue;}
-      o+=c+'a';continue;
-    }
-    if(L.v[ch]){o+=L.v[ch];continue;}
-    if(L.n[ch]){var q=s[i+1],nm=L.n[ch];if(nm==='n'&&q&&/^(p|ph|b|bh|m)$/.test(L.c[q]||''))nm='m';o+=nm;continue;}
-    /* other marks: drop */
-  }
-  return o.toLowerCase().replace(/ayi\b/g,'ai').replace(/aya\b/g,'aiah');
-}
-/* search key: drop one ending vowel on longer words so Nandyala/Nandyal, Ramu/Ram, Reddi/Reddy all match */
-function key(s){return roman(s).split(/\s+/).map(function(w){return w.length>=5&&/[aiu]$/.test(w)&&!/[aeiou]{2}$/.test(w)?w.slice(0,-1):w;}).join(' ').trim();}
-function alts(s){
-  var r=roman(s).trim(),k=key(s),out=[],add=function(x){x=x.trim();if(x&&out.indexOf(x)<0&&x!==k)out.push(x);};
-  add(k.replace(/sh/g,'s'));add(k.replace(/th/g,'t'));add(r);
-  add(k.replace(/ayy\b/g,'aiah'));add(k.replace(/v/g,'w'));add(k.replace(/([^a])i\b/g,'$1ee'));
-  return out.slice(0,3);
-}
 function lang(){var l=(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0?'te-IN':(l.indexOf('ta')===0?'ta-IN':'en-IN');}
 function say(){var l=lang();return l==='te-IN'?'పేరు / ఊరు / ఫోన్ చెప్పండి':(l==='ta-IN'?'பெயர் / ஊர் / போன் சொல்லுங்கள்':'Say a name, village or phone');}
 function fire(inp){['input','keyup','change'].forEach(function(t){try{var e=t==='keyup'?new KeyboardEvent('keyup',{bubbles:true,key:'Unidentified'}):new Event(t,{bubbles:true});inp.dispatchEvent(e);}catch(x){}});}
 
-/* ---- chip under the box: "తె రమేష్ → ramesh" + other spellings ---- */
-function chip(inp,orig,k){
-  var id='mbvsC_'+(inp.id||'x'),c=document.getElementById(id);
-  if(!c){c=document.createElement('div');c.id=id;c.className='mbvsChip';var w=inp.closest('.mbvsW')||inp;w.parentNode.insertBefore(c,w.nextSibling);}
-  var a=alts(orig);
-  c.innerHTML='<span class="mbvsO">'+esc(orig)+'</span> → <b>'+esc(k)+'</b>'+a.map(function(x){return ' <button type="button" class="mbvsA" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+' <button type="button" class="mbvsA mbvsX" data-o="1">'+esc(orig)+'</button>';
-  c.onclick=function(e){var b=e.target.closest('button');if(!b)return;inp.value=b.getAttribute('data-o')?orig:b.getAttribute('data-v');inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;
-    [].forEach.call(c.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});};
-  c.style.display='';
-}
-function hideChip(inp){var c=document.getElementById('mbvsC_'+(inp.id||'x'));if(c)c.style.display='none';}
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
-
-function convert(inp){
-  var v=inp.value;if(!has(v))return false;
-  var k=key(v);if(!k)return false;
-  inp.value=k;inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;chip(inp,v,k);return true;
-}
-/* typed/keyboard-mic Telugu: wait until the word is finished, then convert */
-document.addEventListener('input',function(e){
-  var inp=e.target;if(!inp||!inp.__mbvs||inp.__mbvsSkip)return;
-  clearTimeout(inp.__mbvsT);
-  if(!has(inp.value)){if(!inp.value)hideChip(inp);return;}
-  inp.__mbvsT=setTimeout(function(){if(!inp.__mbvsComp)convert(inp);},700);
-},true);
-document.addEventListener('compositionstart',function(e){if(e.target&&e.target.__mbvs)e.target.__mbvsComp=1;},true);
-document.addEventListener('compositionend',function(e){var inp=e.target;if(!inp||!inp.__mbvs)return;inp.__mbvsComp=0;clearTimeout(inp.__mbvsT);inp.__mbvsT=setTimeout(function(){convert(inp);},700);},true);
+/* 28-Dec-2026 (5.3 / 4.0): no Telugu/Tamil -> English conversion any more. What is typed or heard stays in its own script. */
+function hideChip(inp){var c=document.getElementById('mbvsC_'+(inp.id||'x'));if(c)c.style.display='none';}
 
 /* ---- 🎤 button ---- */
 var cur=null;
@@ -3970,8 +3954,7 @@ window.onVoiceText=function(list){
   if(!list.length){toast(lang()==='te-IN'?'వినిపించలేదు – మళ్ళీ 🎤 నొక్కండి':'Did not hear – tap 🎤 again');return;}
   var t=String(list[0]).trim();
   if(/^[\d\s+]+$/.test(t))t=t.replace(/[\s+]/g,'').replace(/^91(?=\d{10}$)/,'');   // spoken phone number
-  inp.value=t;inp.focus();
-  if(!convert(inp)){hideChip(inp);inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;}
+  inp.value=t;inp.focus();hideChip(inp);inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;
 };
 function toast(m){try{if(typeof window.toast==='function'&&window.toast!==toast)return window.toast(m);}catch(e){}
   var d=document.createElement('div');d.className='mbvsT';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove();},2500);}
@@ -4007,14 +3990,13 @@ var st=document.createElement('style');
 st.textContent='.mbvsW{position:relative;display:block;width:100%}.mbvsW>input{width:100%;box-sizing:border-box;padding-right:46px!important}'
  +'.mbvsB{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:#e8f0fe;font-size:19px;line-height:38px;padding:0;margin:0;cursor:pointer;z-index:2;min-height:0;box-shadow:none}'
  +'.mbvsB.rec{background:#fdd;animation:mbvsP 1s infinite}@keyframes mbvsP{50%{transform:translateY(-50%) scale(1.12)}}'
- +'.mbvsChip{font-size:13px;color:#334;margin:4px 2px 8px;line-height:1.9}.mbvsChip .mbvsO{font-weight:600}.mbvsChip b{color:#0b6b2e}'
- +'.mbvsA{border:1px solid #b8c4d6;background:#fff;border-radius:14px;padding:2px 10px;margin:0 2px;font-size:13px;min-height:0;width:auto;display:inline-block}.mbvsA.on{background:#0b6b2e;color:#fff;border-color:#0b6b2e}'
+
  +'.mbvsT{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:99999;font-size:14px}';
 (document.head||document.documentElement).appendChild(st);
 scan();
 try{new MutationObserver(function(){clearTimeout(window.__mbvsMo);window.__mbvsMo=setTimeout(scan,120);}).observe(document.body||document.documentElement,{childList:true,subtree:true});}catch(e){setInterval(scan,1500);}
 document.addEventListener('DOMContentLoaded',scan);
-window.MBVS={roman:roman,key:key,alts:alts,scan:scan,convert:convert};
+window.MBVS={scan:scan,has:has};
 })();}catch(e){}
 
 
@@ -4061,6 +4043,190 @@ scan();
 try{new MutationObserver(function(){clearTimeout(window.__nkT);window.__nkT=setTimeout(scan,150);}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){setInterval(scan,1500);}
 document.addEventListener('focusin',function(e){var i=e.target;if(i&&i.tagName==='INPUT')fix(i);},true);
 window.MBNK={scan:scan,fix:fix};
+})();}catch(e){}
+
+/* 28-Dec-2026 (MB Office 5.3 / Bore Log 4.0) VILLAGES (MBVIL): type-ahead list on every village / place box.
+   The list comes from the Google Sheet "Villages" tab (kept on the phone for no-internet days).
+   Telugu letters -> Telugu names, English letters -> English names; most used first; the mandal is shown beside.
+   Nothing matches -> "+ Add" keeps exactly what was typed and adds it to the Villages tab (all phones get it next download).
+   The box always keeps exactly what was picked / typed – nothing is converted. */
+try{(function(){
+if(window.MBVIL)return;
+var LK='mb_villages',UK='mb_vil_use',PK='mb_vil_pend',PU='mb_vil_upuse',AK='mb_vil_at';
+var TEL=/[\u0C00-\u0C7F]/;
+var IDS=['caVil','eVil','vaVil','eaVil','village','lVil','fCVil','cCVil'];
+function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function low(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim();}
+function tnorm(s){return String(s||'').replace(/[\u200c\u200d]/g,'').replace(/\s+/g,' ').trim();}
+function te(){var l=(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0;}
+/* list rows: {e,t,m,mt,d,s,n} (English, Telugu, mandal, mandal Telugu, district, state, times used) */
+function list(){var L=gj(LK,[]);return Array.isArray(L)?L:[];}
+function uses(){return gj(UK,{})||{};}
+function score(v,U){U=U||uses();return (+v.n||0)+(U[low(v.e)]||0)+(U[tnorm(v.t)]||0);}
+function conn(){try{if(typeof window.MBVIL_CONN==='function'){var c=window.MBVIL_CONN();if(c&&c.url&&c.key)return c;}}catch(e){}
+  var ks=['mbSettings','mb_vendor_settings','mb_emp_settings','mb_rep_settings','mb_bl_settings'];
+  for(var i=0;i<ks.length;i++){var o=gj(ks[i],{});if(o&&o.mailUrl&&o.mailKey)return {url:o.mailUrl,key:o.mailKey};}return null;}
+function fromRows(R){return (R||[]).map(function(r){return Array.isArray(r)?{e:r[0]||'',t:r[1]||'',m:r[2]||'',mt:r[3]||'',d:r[4]||'',s:r[5]||'',n:+r[6]||0}:r;}).filter(function(v){return v.e||v.t;});}
+/* phone -> Sheet (new villages + how often each was used), then Sheet -> phone */
+var BUSY=false;
+async function pull(force){
+  var c=conn();if(!c||navigator.onLine===false||BUSY)return false;
+  if(!force&&Date.now()-(+localStorage.getItem(AK)||0)<6*3600e3&&list().length&&!gj(PK,[]).length&&!Object.keys(gj(PU,{})).length)return false;
+  BUSY=true;
+  try{var adds=gj(PK,[]),up=gj(PU,{});
+    var r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,type:(adds.length||Object.keys(up).length)?'villagesync':'villages',adds:adds,uses:up})});
+    var j=await r.json();if(!j||!j.ok||!Array.isArray(j.villages))return false;
+    var L=fromRows(j.villages),now=gj(PK,[]).filter(function(x){return adds.indexOf(x)<0;});
+    var keep=list().filter(function(v){return v.p&&now.indexOf(v.e||v.t)>=0;});
+    sj(LK,L.concat(keep));sj(PK,now);
+    var u2=gj(PU,{});Object.keys(up).forEach(function(k){u2[k]=(u2[k]||0)-up[k];if(u2[k]<=0)delete u2[k];});sj(PU,u2);
+    localStorage.setItem(AK,String(Date.now()));return true;
+  }catch(e){return false;}finally{BUSY=false;}}
+function used(name){name=String(name||'').trim();if(!name)return;var k=TEL.test(name)?tnorm(name):low(name);
+  var U=uses();U[k]=(U[k]||0)+1;sj(UK,U);var P=gj(PU,{});P[name]=(P[name]||0)+1;sj(PU,P);}
+function add(name){name=String(name||'').trim();if(!name)return;var tel=TEL.test(name),L=list();
+  var hit=L.some(function(v){return tel?tnorm(v.t)===tnorm(name):low(v.e)===low(name);});
+  if(!hit){L.push({e:tel?'':name,t:tel?name:'',m:'',mt:'',d:'',s:'',n:0,p:1});sj(LK,L);var P=gj(PK,[]);if(P.indexOf(name)<0)P.push(name);sj(PK,P);}
+  used(name);setTimeout(function(){pull(true);},300);}
+/* matches in the typed script only (Telugu -> Telugu names, Latin -> English names) */
+function match(q,max){max=max||8;q=String(q||'').trim();var L=list(),U=uses(),out=[],seen={};
+  if(!q){var tl=te();L.slice().sort(function(a,b){return score(b,U)-score(a,U)||String(a.e).localeCompare(String(b.e));}).forEach(function(v){
+      var nm=tl?(v.t||v.e):(v.e||v.t),mm=tl?(v.mt||v.m):(v.m||v.mt),k=nm+'|'+mm;if(!nm||seen[k]||out.length>=max)return;seen[k]=1;out.push({name:nm,mandal:mm,v:v});});return out;}
+  var tel=TEL.test(q),qq=tel?tnorm(q):low(q),R=[];
+  L.forEach(function(v){var nm=tel?v.t:v.e;if(!nm)return;var t=tel?tnorm(nm):low(nm),i=t.indexOf(qq);if(i<0)return;
+    var rk=i===0?0:/[\s.\-(]/.test(t.charAt(i-1))?1:2;R.push({rk:rk,sc:score(v,U),name:nm,mandal:tel?(v.mt||v.m):(v.m||v.mt),v:v});});
+  R.sort(function(a,b){return a.rk-b.rk||b.sc-a.sc||String(a.name).localeCompare(String(b.name));});
+  R.forEach(function(x){var k=x.name+'|'+x.mandal;if(seen[k]||out.length>=max)return;seen[k]=1;out.push(x);});return out;}
+function exact(q){q=String(q||'').trim();if(!q)return true;var tel=TEL.test(q);return list().some(function(v){return tel?tnorm(v.t)===tnorm(q):low(v.e)===low(q);});}
+function fire(inp){['input','change'].forEach(function(t){try{inp.dispatchEvent(new Event(t,{bubbles:true}));}catch(e){}});}
+function lab(){return te()?{add:'+ చేర్చు',none:'ఊళ్ళ జాబితా ఇంకా రాలేదు – టైప్ చేయండి'}:{add:'+ Add',none:''};}
+/* ---- the drop-down ---- */
+function attach(inp){if(typeof inp==='string')inp=document.getElementById(inp);if(!inp||inp.__mbvil)return;inp.__mbvil=1;
+  try{inp.removeAttribute('list');inp.setAttribute('autocomplete','off');}catch(e){}
+  var dd=document.createElement('div');dd.className='mbvl';dd.style.display='none';var skip=0,hideT=null;
+  function place(){if(dd.parentNode!==inp.parentNode||dd.previousSibling!==inp){var w=inp.closest('.mbvsW')||inp;w.parentNode.insertBefore(dd,w.nextSibling);}}
+  function draw(){place();var q=inp.value,M=match(q,8),h='';
+    M.forEach(function(x){h+='<button type="button" class="mbvlI" data-v="'+esc(x.name)+'"><b>'+esc(x.name)+'</b>'+(x.mandal?'<small>'+esc(x.mandal)+'</small>':'')+'</button>';});
+    if(String(q).trim()&&!exact(q))h+='<button type="button" class="mbvlI mbvlA" data-add="'+esc(String(q).trim())+'">'+esc(lab().add)+' "'+esc(String(q).trim())+'"</button>';
+    dd.innerHTML=h;dd.style.display=h?'':'none';}
+  function hide(){dd.style.display='none';}
+  inp.addEventListener('focus',function(){clearTimeout(hideT);draw();});
+  inp.addEventListener('input',function(){if(skip)return;draw();});
+  inp.addEventListener('blur',function(){hideT=setTimeout(hide,250);});
+  inp.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
+  dd.addEventListener('mousedown',function(e){e.preventDefault();});
+  dd.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;clearTimeout(hideT);
+    if(b.hasAttribute('data-add')){var v=b.getAttribute('data-add');add(v);inp.value=v;}
+    else{inp.value=b.getAttribute('data-v');used(inp.value);}
+    skip=1;fire(inp);skip=0;hide();});
+  inp.__mbvilDraw=draw;return inp;}
+function scan(){IDS.forEach(function(id){var e=document.getElementById(id);if(e&&!e.__mbvil&&e.tagName==='INPUT')attach(e);});}
+var st=document.createElement('style');
+st.textContent='.mbvl{position:relative;z-index:30;margin:4px 0 8px;border:2px solid #1565C0;border-radius:12px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);overflow:hidden}'
+ +'.mbvlI{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border:0;border-bottom:1px solid #E3EAF3;background:#fff;color:#0D2B4E;font:inherit;font-size:17px;text-align:start;min-height:0;box-shadow:none;border-radius:0;margin:0}'
+ +'.mbvlI b{font-weight:800}.mbvlI small{color:#607D8B;font-size:13px;white-space:nowrap}.mbvlI:last-child{border-bottom:0}.mbvlA{color:#2E7D32;font-weight:800;background:#F1F8E9}';
+(document.head||document.documentElement).appendChild(st);
+scan();
+try{new MutationObserver(function(){clearTimeout(window.__mbvilMo);window.__mbvilMo=setTimeout(scan,150);}).observe(document.body||document.documentElement,{childList:true,subtree:true});}catch(e){setInterval(scan,1500);}
+document.addEventListener('DOMContentLoaded',scan);
+window.addEventListener('online',function(){setTimeout(function(){pull(false);},2500);});
+setTimeout(function(){pull(false);},2000);
+window.MBVIL={attach:attach,scan:scan,match:match,add:add,used:used,pull:pull,list:list,exact:exact};
+})();}catch(e){}
+
+/* 28-Dec-2026 (MB Office 5.3) IMPORT CONTACTS FROM ONE PHONE (MBIMP).
+   Only on the Android app, only when "Import contacts on this phone" is ON in ⚙ Settings (kept on this phone only,
+   never sent anywhere). Customers, Vendors and Employees pages get an "Import contacts" button next to "+ Add …".
+   The screen lists the phone's contacts with tick boxes; numbers already in that list (last 10 digits) are greyed.
+   ADD n … saves name + phone (village / type / role empty, note "from contacts – <phone name>"); the page then sends
+   them to the Google Sheet the normal way. */
+try{(function(){
+if(window.MBIMP)return;
+var ONK='mb_imp_on',NMK='mb_imp_phone';
+function bridge(){var A=window.AndroidPrinter;return !!(A&&typeof A.readContacts==='function');}
+function on(){try{return localStorage.getItem(ONK)==='1'&&bridge();}catch(e){return false;}}
+function phoneName(){try{return String(localStorage.getItem(NMK)||'').trim();}catch(e){return '';}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function d10(p){return String(p||'').replace(/\D/g,'').slice(-10);}
+function fmt(p){var d=d10(p);return d.length===10?d.slice(0,5)+' '+d.slice(5):String(p||'');}
+function te(){return String(document.documentElement.lang||'').toLowerCase().indexOf('te')===0;}
+var TT={'Import contacts':'కాంటాక్ట్స్ తెచ్చు','contacts on this phone':'ఈ ఫోన్‌లో కాంటాక్ట్స్','Search name or number':'పేరు లేదా నంబర్ వెతకండి',
+ 'New only':'కొత్తవి మాత్రమే','All':'అన్నీ','Ticked':'టిక్ చేసినవి','Reading contacts…':'కాంటాక్ట్స్ చదువుతోంది…','Close':'మూసివేయి',
+ 'Already a customer':'ఇప్పటికే కస్టమర్','Already a vendor':'ఇప్పటికే వెండర్','Already an employee':'ఇప్పటికే ఉద్యోగి',
+ 'customers':'కస్టమర్లు','vendors':'వెండర్లు','employees':'ఉద్యోగులు','added':'చేర్చబడ్డారు','No contacts found.':'కాంటాక్ట్స్ లేవు.',
+ 'Type to search the other contacts':'మిగతా కాంటాక్ట్స్ కోసం టైప్ చేయండి',
+ 'Contacts permission is off. Allow it: phone Settings → Apps → MB Office → Permissions → Contacts.':'కాంటాక్ట్స్ అనుమతి లేదు. ఫోన్ Settings → Apps → MB Office → Permissions → Contacts లో అనుమతించండి.',
+ 'Nothing ticked':'ఏదీ టిక్ చేయలేదు','only on this phone':'ఈ ఫోన్‌లో మాత్రమే'};
+function T(x){return te()&&TT[x]?TT[x]:x;}
+var CFG=null,ALL=[],TICK={},MODE='new',Q='',BOX=null,WAIT=false;
+function css(){if(document.getElementById('imp53css'))return;var st=document.createElement('style');st.id='imp53css';st.textContent=
+ '.imp53b{background:linear-gradient(#66BB6A,#2E7D32)!important;color:#fff!important;border:0!important;margin-inline-start:6px}'+
+ '#imp53{position:fixed;inset:0;z-index:9000;background:#E3F2FD;display:flex;flex-direction:column;font-family:inherit}'+
+ '#imp53 .ih{background:linear-gradient(#64B5F6,#1565C0);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}#imp53 .ih b{font-size:21px;display:block}#imp53 .ih small{opacity:.9}'+
+ '#imp53 .ih button{margin-inline-start:auto;border:2px solid #fff;background:transparent;color:#fff;border-radius:20px;padding:6px 12px;font-weight:800;font-family:inherit;font-size:15px}'+
+ '#imp53 .is{padding:10px 12px 0}#imp53 .is input{width:100%;box-sizing:border-box;font-size:17px;padding:11px 12px;border:2px solid #90A4AE;border-radius:12px}'+
+ '#imp53 .ic{display:flex;gap:8px;padding:8px 12px}#imp53 .ic button{border:2px solid #6A1B9A;background:#fff;color:#6A1B9A;border-radius:20px;padding:7px 14px;font-weight:800;font-family:inherit;font-size:15px}#imp53 .ic button.on{background:#6A1B9A;color:#fff}'+
+ '#imp53 .il{flex:1;overflow:auto;padding:0 12px 10px}#imp53 .ir{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.12);width:100%;border:0;text-align:start;font-family:inherit}'+
+ '#imp53 .ir.on{background:#F1F8E9}#imp53 .ir .k{width:28px;height:28px;flex:none;border:2px solid #90A4AE;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}#imp53 .ir.on .k{background:#43A047;border-color:#43A047}'+
+ '#imp53 .ir .n{flex:1;min-width:0}#imp53 .ir .n b{display:block;font-size:17px;color:#0D2B4E}#imp53 .ir .n small{color:#455A64;font-size:14px}#imp53 .ir.x{background:#ECEFF1;opacity:.75}#imp53 .ir.x .k{border:0;color:#78909C}#imp53 .ir .al{font-size:12px;color:#1565C0;white-space:nowrap}'+
+ '#imp53 .ib{padding:10px 12px 14px}#imp53 .ib button{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(#66BB6A,#2E7D32);color:#fff;font-size:20px;font-weight:800;font-family:inherit}#imp53 .ib button:disabled{opacity:.5}'+
+ '#imp53 .im{padding:20px;text-align:center;color:#455A64;font-size:16px}';
+ (document.head||document.documentElement).appendChild(st);}
+function rows(){var q=Q.trim(),ql=q.toLowerCase(),qd=q.replace(/\D/g,'');
+  return ALL.filter(function(c){if(MODE==='new'&&c.ex)return false;if(MODE==='tick'&&!TICK[c.d])return false;
+    if(q){var nm=String(c.name||'');if(nm.toLowerCase().indexOf(ql)<0&&!(qd.length>=3&&c.d.indexOf(qd)>=0))return false;}return true;});}
+function nTick(){return Object.keys(TICK).filter(function(k){return TICK[k];}).length;}
+function draw(){if(!BOX)return;var L=rows(),n=nTick(),h='';
+  if(WAIT)h='<div class="im">'+esc(T('Reading contacts…'))+'</div>';
+  else if(BOX.__err)h='<div class="im">'+esc(BOX.__err)+'</div>';
+  else if(!L.length)h='<div class="im">'+esc(T('No contacts found.'))+'</div>';
+  else{L.slice(0,400).forEach(function(c){var t=!!TICK[c.d];h+='<button type="button" class="ir'+(c.ex?' x':t?' on':'')+'" data-d="'+esc(c.d)+'"><span class="k">✓</span><span class="n"><b>'+esc(c.name||fmt(c.ph))+'</b><small>'+esc(fmt(c.ph))+'</small></span>'+(c.ex?'<span class="al">'+esc(T(CFG.already))+'</span>':'')+'</button>';});
+    if(L.length>400)h+='<div class="im">'+esc(T('Type to search the other contacts'))+' ('+(L.length-400)+')</div>';}
+  BOX.querySelector('.il').innerHTML=h;
+  BOX.querySelector('.ic').innerHTML=[['new','New only'],['all','All'],['tick','Ticked']].map(function(x){return '<button type="button" data-m="'+x[0]+'" class="'+(MODE===x[0]?'on':'')+'">'+esc(T(x[1]))+(x[0]==='tick'?' ('+n+')':'')+'</button>';}).join('');
+  BOX.querySelector('.ihs').textContent=ALL.length+' '+T('contacts on this phone');
+  var b=BOX.querySelector('#imp53Add');b.textContent='ADD '+n+' '+T(CFG.plural);b.disabled=!n;}
+function close(){if(BOX){BOX.remove();BOX=null;}window.onContactsList=null;try{document.body.style.overflow='';}catch(e){}}
+function load(list){WAIT=false;if(!BOX)return;
+  if(list&&!Array.isArray(list)&&list.error){BOX.__err=T('Contacts permission is off. Allow it: phone Settings → Apps → MB Office → Permissions → Contacts.');draw();return;}
+  var seen={};ALL=[];(Array.isArray(list)?list:[]).forEach(function(c){var nm=String((c&&c.name)||'').trim(),P=(c&&(c.phones||(c.phone?[c.phone]:[])))||[];
+    P.forEach(function(p){var d=d10(p);if(d.length!==10||seen[d])return;seen[d]=1;ALL.push({name:nm,ph:d,d:d,ex:false});});});
+  ALL.forEach(function(c){var ex=null;try{ex=CFG.exists(c.d);}catch(e){}c.ex=!!ex;});
+  ALL.sort(function(a,b){return String(a.name||'~').localeCompare(String(b.name||'~'));});draw();}
+function open(cfg){if(!bridge())return false;close();css();CFG=cfg;TICK={};MODE='new';Q='';ALL=[];WAIT=true;
+  BOX=document.createElement('div');BOX.id='imp53';
+  BOX.innerHTML='<div class="ih"><div><b>'+esc(T('Import contacts'))+'</b><small class="ihs"></small></div><button type="button" id="imp53X">✕ '+esc(T('Close'))+'</button></div>'+
+   '<div class="is"><input type="search" id="imp53Q" autocomplete="off" placeholder="'+esc(T('Search name or number'))+'"></div><div class="ic"></div><div class="il"></div><div class="ib"><button type="button" id="imp53Add"></button></div>';
+  document.body.appendChild(BOX);try{document.body.style.overflow='hidden';}catch(e){}
+  BOX.addEventListener('click',function(e){var t=e.target;
+    if(t.closest('#imp53X')){close();return;}
+    var m=t.closest('[data-m]');if(m){MODE=m.getAttribute('data-m');draw();return;}
+    var r=t.closest('.ir[data-d]');if(r){var c=ALL.filter(function(x){return x.d===r.getAttribute('data-d');})[0];if(!c||c.ex)return;TICK[c.d]=!TICK[c.d];draw();return;}
+    if(t.closest('#imp53Add')){var L=ALL.filter(function(c){return TICK[c.d]&&!c.ex;});if(!L.length)return;
+      var pn=phoneName(),note='from contacts – '+(pn||'this phone'),n=0;
+      try{n=CFG.add(L.map(function(c){return {name:c.name||fmt(c.ph),phone:c.ph};}),note)||0;}catch(x){n=0;}
+      close();try{var msg=n+' '+T(CFG.plural)+' '+T('added')+' ✓';if(typeof window.MBTOAST==='function')window.MBTOAST(msg);else if(typeof window.toast==='function')window.toast(msg);}catch(x){}}});
+  BOX.querySelector('#imp53Q').addEventListener('input',function(){Q=this.value;draw();});
+  draw();
+  window.onContactsList=function(list){if(typeof list==='string'){try{list=JSON.parse(list);}catch(e){list=[];}}load(list);};
+  try{window.AndroidPrinter.readContacts();}catch(e){WAIT=false;BOX.__err=String(e&&e.message||e);draw();}
+  return true;}
+/* "Import contacts" button next to the "+ Add …" button (only when ON and on Android) */
+function button(addBtn,cfg){if(typeof addBtn==='string')addBtn=document.getElementById(addBtn);if(!addBtn)return null;css();
+  var id='imp53B_'+(addBtn.id||'x'),b=document.getElementById(id);
+  if(!b){b=document.createElement('button');b.type='button';b.id=id;b.className=(addBtn.className||'btn')+' imp53b';b.textContent=T('Import contacts');
+    addBtn.parentNode.insertBefore(b,addBtn.nextSibling);b.addEventListener('click',function(){open(typeof cfg==='function'?cfg():cfg);});}
+  b.style.display=on()?'':'none';if(!on())b.classList.add('hidden');else b.classList.remove('hidden');return b;}
+function refresh(){Array.prototype.forEach.call(document.querySelectorAll('.imp53b'),function(b){var o=on();b.style.display=o?'':'none';b.classList.toggle('hidden',!o);});}
+window.addEventListener('storage',refresh);document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
+/* a phone number used in another list (customer / vendor / employee): soft notice only. Each page keeps its own small index. */
+function setIndex(kind,map){try{localStorage.setItem('mb_phidx_'+kind,JSON.stringify(map||{}));}catch(e){}}
+function also(kind,phone){var d=d10(phone),out=[];if(d.length!==10)return out;
+  [['cust','customer'],['ven','vendor'],['emp','employee']].forEach(function(k){if(k[0]===kind)return;var m={};try{m=JSON.parse(localStorage.getItem('mb_phidx_'+k[0])||'{}')||{};}catch(e){}if(m[d])out.push({kind:k[1],name:m[d]});});return out;}
+function alsoText(kind,phone){var L=also(kind,phone);return L.map(function(x){return (te()?({customer:'ఈ నంబర్ కస్టమర్ కూడా',vendor:'ఈ నంబర్ వెండర్ కూడా',employee:'ఈ నంబర్ ఉద్యోగి కూడా'})[x.kind]:'This number is also a '+x.kind)+': '+x.name;}).join(' · ');}
+window.MBIMP={on:on,bridge:bridge,open:open,close:close,button:button,refresh:refresh,phoneName:phoneName,setIndex:setIndex,also:also,alsoText:alsoText,d10:d10};
 })();}catch(e){}
 </script>
 </body>

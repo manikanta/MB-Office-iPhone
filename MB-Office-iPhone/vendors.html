@@ -1869,6 +1869,59 @@ window.VST46={draw:draw,compute:compute,hist:hist,close:closeH};
 draw();
 })();}catch(e){try{console.log('st46',e);}catch(_){}}
 
+/* ===== 5.3 (28-Dec-2026): TWO NAMES – contact name (as in the phone) + optional "Bill name" (name on their bills / GST,
+   used on purchases, payments, PDFs and vendor reports; empty = contact name). Sheet "Vendors" tab: "Bill Name" column at the end.
+   Import contacts button (only the phone with the switch ON, Android). A number also saved as a customer / employee = soft notice. ===== */
+try{(function(){
+try{Object.assign(TE,{'Contact name':'కాంటాక్ట్ పేరు','as saved in the phone (from contacts)':'ఫోన్‌లో సేవ్ చేసినట్లు (కాంటాక్ట్స్ నుండి)','Bill name (optional)':'బిల్ పేరు (ఐచ్ఛికం)','name on their bills / GST – used in purchases':'వారి బిల్లులు / GST పై పేరు – కొనుగోళ్లలో వాడతారు','bill':'బిల్','bill: same as contact name':'బిల్: కాంటాక్ట్ పేరే'});}catch(e){}
+function E(x){return esc(String(x==null?'':x));}
+function bn(v){return v&&String(v.billName||'').trim()||'';}
+window.vBillName=function(v){return bn(v)||(v&&v.name)||'';};
+var st=document.createElement('style');st.textContent='.bn53{display:block;font-size:13px;color:#6D4C41;margin:2px 0 0 2px}.ph53{display:block;font-size:13px;color:#455A64;margin:1px 0 2px 2px}.ca53h{font-size:12px;color:#666;margin-top:3px}.also53{margin:-4px 0 10px;padding:8px 12px;border:2px solid #EF6C00;background:#FFF3E0;color:#E65100;border-radius:12px;font-weight:700;font-size:14px}';document.head.appendChild(st);
+/* form */
+var nf=$('vaName').closest('.f');try{nf.querySelector('label').innerHTML='<span>'+E(T('Contact name'))+'</span> <span class="req">*</span>';}catch(e){}
+var h1=document.createElement('div');h1.className='ca53h';h1.textContent=T('as saved in the phone (from contacts)');nf.appendChild(h1);
+var bf=document.createElement('div');bf.className='f';bf.innerHTML='<label>'+E(T('Bill name (optional)'))+'</label><input id="vaBill" autocomplete="off"><div class="ca53h">'+E(T('name on their bills / GST – used in purchases'))+'</div>';nf.parentNode.insertBefore(bf,nf.nextSibling);
+var also=document.createElement('div');also.className='also53';also.style.display='none';var pf=$('vaPhone').closest('.f');pf.parentNode.insertBefore(also,pf.nextSibling);
+function alsoDraw(){var t='';try{if(window.MBIMP)t=window.MBIMP.alsoText('ven',$('vaPhone').value);}catch(e){}also.textContent=t;also.style.display=t?'':'none';}
+$('vaPhone').addEventListener('input',alsoDraw);
+var _ev=editVendor;editVendor=function(v){var x=_ev.apply(this,arguments);try{$('vaBill').value=bn(v);alsoDraw();}catch(e){}return x;};
+var _rv=resetVendorForm;resetVendorForm=function(){var x=_rv.apply(this,arguments);try{$('vaBill').value='';alsoDraw();}catch(e){}return x;};
+var STASH=null;$('view-vadd').addEventListener('click',function(ev){if(ev.target.closest('#vaSave'))STASH={t:Date.now(),id:VEDIT,n:$('vaBill').value.trim()};},true);
+var _mv=mailVendor;mailVendor=function(v,act){try{if(STASH&&Date.now()-STASH.t<3000&&v&&(act==='new'||act==='upd')&&(STASH.id?STASH.id===v.id:act==='new')){v.billName=STASH.n;STASH=null;persist();}}catch(e){}return _mv.apply(this,arguments);};
+/* Sheet columns: "Bill Name" at the end of Vendors; bills / payments carry the bill name in "Vendor Name" */
+VCOLS.push('Bill Name');
+var _vr=vendorRows;vendorRows=function(L){var R=_vr.apply(this,arguments);for(var i=1;i<R.length;i++)R[i].push(bn(L[i-1]));return R;};
+var VN=BCOLS.indexOf('Vendor Name'),PN=PCOLS.indexOf('Vendor Name');
+var _br=billRows;billRows=function(L){var R=_br.apply(this,arguments);try{for(var i=1;i<R.length;i++){var v=vendorById(R[i][3]);if(v&&bn(v))R[i][VN]=bn(v);}}catch(e){}return R;};
+var _pr=payRows;payRows=function(L){var R=_pr.apply(this,arguments);try{for(var i=1;i<R.length;i++){var v=vendorById(R[i][2]);if(v&&bn(v))R[i][PN]=bn(v);}}catch(e){}return R;};
+var _kv=vendorKv;vendorKv=function(v){var R=_kv.apply(this,arguments);try{if(v&&bn(v)&&bn(v)!==v.name){R[0]=[R[0][0],bn(v)];R.splice(1,0,[T('Contact name'),v.name]);}}catch(e){}return R;};
+/* download: the "Bill Name" column comes back (rows taken from the Sheet keep it) */
+var _post=post;post=function(body){var p=_post.apply(this,arguments);try{if(body&&body.type==='vendorexport')p.then(function(j){setTimeout(function(){try{if(!j||!j.ok)return;var ch=0;
+  parseCsv(j.vendors).forEach(function(r){if(!('Bill Name' in r))return;var v=vendorById(r['Vendor ID']);if(!v)return;var b=String(r['Bill Name']||'').trim();
+    if((v.savedAt===r['Saved At']||v.billName===undefined)&&(v.billName||'')!==b){v.billName=b;ch++;}});if(ch){persist();try{renderAll();}catch(e){}}}catch(e){}},0);});}catch(e){}return p;};
+/* search: contact name, bill name, phone, place */
+vMatch=function(v,q){q=String(q||'').trim().toLowerCase();if(!q)return true;var qd=q.replace(/\D/g,'');return [v.name,bn(v),v.phone,v.village,v.id].some(function(x){return String(x||'').toLowerCase().indexOf(q)>=0;})||(qd.length>=3&&String(v.phone||'').replace(/\D/g,'').indexOf(qd)>=0);};
+/* list: contact name bold on top, "bill: …" below, then phone + place */
+function deco(){try{Array.prototype.forEach.call(document.querySelectorAll('#v1 .v9c'),function(c){if(c.querySelector('.bn53'))return;var t=c.querySelector('.t[data-open]');if(!t)return;var v=vendorById(t.getAttribute('data-open'));if(!v)return;
+  var b=bn(v),d=document.createElement('div');d.innerHTML='<span class="bn53">'+(b&&b!==v.name?E(T('bill'))+': '+E(b):E(T('bill: same as contact name')))+'</span><span class="ph53">'+E([v.phone,v.village].filter(Boolean).join('  -  '))+'</span>';t.parentNode.insertBefore(d,t.nextSibling);});}catch(e){}}
+try{new MutationObserver(function(){deco();}).observe($('v1')||document.body,{childList:true,subtree:true});}catch(e){}
+/* phone index (soft notice on the other pages) */
+function idx(){try{var m={};db.vendors.forEach(function(v){var d=String(v.phone||'').replace(/\D/g,'').slice(-10);if(d.length===10)m[d]=v.name||'';});if(window.MBIMP)window.MBIMP.setIndex('ven',m);else localStorage.setItem('mb_phidx_ven',JSON.stringify(m));}catch(e){}}
+var _ps=persist;persist=function(){var x=_ps.apply(this,arguments);idx();return x;};
+/* Import contacts */
+function imp(){try{if(!window.MBIMP)return;window.MBIMP.button('hvAdd',{kind:'vendor',plural:'vendors',already:'Already a vendor',
+  exists:function(d){return db.vendors.filter(function(v){return String(v.phone||'').replace(/\D/g,'').slice(-10)===d;})[0]||null;},
+  add:function(L,note){var nw=[];L.forEach(function(x){var d=String(x.phone).replace(/\D/g,'').slice(-10);if(db.vendors.some(function(v){return String(v.phone||'').replace(/\D/g,'').slice(-10)===d;}))return;
+      var v={id:nextId('V-',db.vendors,3),status:'Active',name:x.name,phone:x.phone,cat:'',village:'',note:note,created:today(),savedAt:nowStr()};db.vendors.push(v);nw.push(v);});
+    if(!nw.length)return 0;persist();
+    (async function(){var ok=false;try{if(S.mailUrl&&S.mailKey&&navigator.onLine!==false){var j=await post({key:S.mailKey||'',type:'vendorsync',vendors:toCsv(vendorRows(nw))});ok=!!(j&&j.ok);}}catch(e){}
+      nw.forEach(function(v){if(ok){v.mailed='Google Sheet';}else{try{mailVendor(v,'new');}catch(e){}}});persist();})();
+    try{renderAll();}catch(e){}return nw.length;}});}catch(e){}}
+var _rvl=renderVList;renderVList=function(){var x=_rvl.apply(this,arguments);imp();deco();return x;};
+setTimeout(function(){idx();imp();deco();},0);window.addEventListener('load',function(){idx();imp();});
+})();}catch(e){try{console.log('v53',e);}catch(_){}}
+
 })();
 
 </script>
@@ -2147,81 +2200,19 @@ function bnStart(){var NM={bill:['Bill','బిల్లు','பில்'],ven
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 
-/* 27-Dec-2026 VOICE SEARCH (MBVS): 🎤 button in every search box + Telugu/Tamil -> English letters,
-   so "రమేష్" (spoken or typed) finds "Ramesh". Shared by MB Office pages and Bore Log. */
+/* 27-Dec-2026 VOICE SEARCH (MBVS): 🎤 button in every search box. Shared by MB Office pages and Bore Log.
+   28-Dec-2026: the words go into the box exactly as heard / typed (Telugu stays Telugu) – no conversion to English letters. */
 try{(function(){
 if(window.MBVS)return;
-var TE={c:{'క':'k','ఖ':'kh','గ':'g','ఘ':'gh','ఙ':'n','చ':'ch','ఛ':'ch','జ':'j','ఝ':'jh','ఞ':'n','ట':'t','ఠ':'th','డ':'d','ఢ':'dh','ణ':'n','త':'th','థ':'th','ద':'d','ధ':'dh','న':'n','ప':'p','ఫ':'ph','బ':'b','భ':'bh','మ':'m','య':'y','ర':'r','ఱ':'r','ల':'l','ళ':'l','వ':'v','శ':'sh','ష':'sh','స':'s','హ':'h'},
- v:{'అ':'a','ఆ':'a','ఇ':'i','ఈ':'i','ఉ':'u','ఊ':'u','ఋ':'ri','ఎ':'e','ఏ':'e','ఐ':'ai','ఒ':'o','ఓ':'o','ఔ':'au'},
- m:{'ా':'a','ి':'i','ీ':'i','ు':'u','ూ':'u','ృ':'ri','ె':'e','ే':'e','ై':'ai','ొ':'o','ో':'o','ౌ':'au'},
- x:'్',n:{'ం':'n','ఁ':'n','ః':'h'},d:'౦'};
-var TA={c:{'க':'k','ங':'ng','ச':'s','ஞ':'nj','ட':'t','ண':'n','த':'th','ந':'n','ப':'p','ம':'m','ய':'y','ர':'r','ல':'l','வ':'v','ழ':'l','ள':'l','ற':'r','ன':'n','ஜ':'j','ஷ':'sh','ஸ':'s','ஹ':'h'},
- v:{'அ':'a','ஆ':'a','இ':'i','ஈ':'i','உ':'u','ஊ':'u','எ':'e','ஏ':'e','ஐ':'ai','ஒ':'o','ஓ':'o','ஔ':'au'},
- m:{'ா':'a','ி':'i','ீ':'i','ு':'u','ூ':'u','ெ':'e','ே':'e','ை':'ai','ொ':'o','ோ':'o','ௌ':'au'},
- x:'்',n:{'ஃ':'h','ஂ':'m'},d:'௦'};
 var IND=/[\u0B80-\u0BFF\u0C00-\u0C7F]/;
 function has(s){return IND.test(String(s||''));}
-function roman(s){
-  s=String(s||'').replace(/ட்ச/g,'க்ஷ');var o='',i,ch,L,nx;
-  for(i=0;i<s.length;i++){
-    ch=s[i];L=/[\u0C00-\u0C7F]/.test(ch)?TE:(/[\u0B80-\u0BFF]/.test(ch)?TA:null);
-    if(!L){o+=ch;continue;}
-    var dc=ch.charCodeAt(0)-L.d.charCodeAt(0);if(dc>=0&&dc<=9){o+=dc;continue;}
-    if(L.c[ch]){
-      var c=L.c[ch];nx=s[i+1];
-      if(ch==='శ'&&nx===L.x&&s[i+2]==='ర')c='s';            // శ్రీ -> sri
-      if(ch==='శ'&&nx===L.x&&s[i+2]==='వ')c='s';            // శ్వ -> sw (Venkateswarlu)
-      if(ch==='వ'&&i>1&&s[i-1]===L.x&&/[సశదతజ]/.test(s[i-2]))c='w';      // స్వామి -> swami
-      if(L===TA&&nx!==L.x&&(s[i-1]!==L.x||/[nm]$/.test(o))&&/[aeiou]$|n$|m$/.test(o)){var sf={'k':'g','t':'d','p':'b'}[c];if(sf)c=sf;if(ch==='த'&&/n$/.test(o))c='d';}  // Tamil: முருகன் -> murugan
-      if(nx===L.x){o+=c;i++;continue;}
-      if(nx&&L.m[nx]){o+=c+L.m[nx];i++;continue;}
-      o+=c+'a';continue;
-    }
-    if(L.v[ch]){o+=L.v[ch];continue;}
-    if(L.n[ch]){var q=s[i+1],nm=L.n[ch];if(nm==='n'&&q&&/^(p|ph|b|bh|m)$/.test(L.c[q]||''))nm='m';o+=nm;continue;}
-    /* other marks: drop */
-  }
-  return o.toLowerCase().replace(/ayi\b/g,'ai').replace(/aya\b/g,'aiah');
-}
-/* search key: drop one ending vowel on longer words so Nandyala/Nandyal, Ramu/Ram, Reddi/Reddy all match */
-function key(s){return roman(s).split(/\s+/).map(function(w){return w.length>=5&&/[aiu]$/.test(w)&&!/[aeiou]{2}$/.test(w)?w.slice(0,-1):w;}).join(' ').trim();}
-function alts(s){
-  var r=roman(s).trim(),k=key(s),out=[],add=function(x){x=x.trim();if(x&&out.indexOf(x)<0&&x!==k)out.push(x);};
-  add(k.replace(/sh/g,'s'));add(k.replace(/th/g,'t'));add(r);
-  add(k.replace(/ayy\b/g,'aiah'));add(k.replace(/v/g,'w'));add(k.replace(/([^a])i\b/g,'$1ee'));
-  return out.slice(0,3);
-}
 function lang(){var l=(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0?'te-IN':(l.indexOf('ta')===0?'ta-IN':'en-IN');}
 function say(){var l=lang();return l==='te-IN'?'పేరు / ఊరు / ఫోన్ చెప్పండి':(l==='ta-IN'?'பெயர் / ஊர் / போன் சொல்லுங்கள்':'Say a name, village or phone');}
 function fire(inp){['input','keyup','change'].forEach(function(t){try{var e=t==='keyup'?new KeyboardEvent('keyup',{bubbles:true,key:'Unidentified'}):new Event(t,{bubbles:true});inp.dispatchEvent(e);}catch(x){}});}
 
-/* ---- chip under the box: "తె రమేష్ → ramesh" + other spellings ---- */
-function chip(inp,orig,k){
-  var id='mbvsC_'+(inp.id||'x'),c=document.getElementById(id);
-  if(!c){c=document.createElement('div');c.id=id;c.className='mbvsChip';var w=inp.closest('.mbvsW')||inp;w.parentNode.insertBefore(c,w.nextSibling);}
-  var a=alts(orig);
-  c.innerHTML='<span class="mbvsO">'+esc(orig)+'</span> → <b>'+esc(k)+'</b>'+a.map(function(x){return ' <button type="button" class="mbvsA" data-v="'+esc(x)+'">'+esc(x)+'</button>';}).join('')+' <button type="button" class="mbvsA mbvsX" data-o="1">'+esc(orig)+'</button>';
-  c.onclick=function(e){var b=e.target.closest('button');if(!b)return;inp.value=b.getAttribute('data-o')?orig:b.getAttribute('data-v');inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;
-    [].forEach.call(c.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});};
-  c.style.display='';
-}
-function hideChip(inp){var c=document.getElementById('mbvsC_'+(inp.id||'x'));if(c)c.style.display='none';}
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
-
-function convert(inp){
-  var v=inp.value;if(!has(v))return false;
-  var k=key(v);if(!k)return false;
-  inp.value=k;inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;chip(inp,v,k);return true;
-}
-/* typed/keyboard-mic Telugu: wait until the word is finished, then convert */
-document.addEventListener('input',function(e){
-  var inp=e.target;if(!inp||!inp.__mbvs||inp.__mbvsSkip)return;
-  clearTimeout(inp.__mbvsT);
-  if(!has(inp.value)){if(!inp.value)hideChip(inp);return;}
-  inp.__mbvsT=setTimeout(function(){if(!inp.__mbvsComp)convert(inp);},700);
-},true);
-document.addEventListener('compositionstart',function(e){if(e.target&&e.target.__mbvs)e.target.__mbvsComp=1;},true);
-document.addEventListener('compositionend',function(e){var inp=e.target;if(!inp||!inp.__mbvs)return;inp.__mbvsComp=0;clearTimeout(inp.__mbvsT);inp.__mbvsT=setTimeout(function(){convert(inp);},700);},true);
+/* 28-Dec-2026 (5.3 / 4.0): no Telugu/Tamil -> English conversion any more. What is typed or heard stays in its own script. */
+function hideChip(inp){var c=document.getElementById('mbvsC_'+(inp.id||'x'));if(c)c.style.display='none';}
 
 /* ---- 🎤 button ---- */
 var cur=null;
@@ -2231,8 +2222,7 @@ window.onVoiceText=function(list){
   if(!list.length){toast(lang()==='te-IN'?'వినిపించలేదు – మళ్ళీ 🎤 నొక్కండి':'Did not hear – tap 🎤 again');return;}
   var t=String(list[0]).trim();
   if(/^[\d\s+]+$/.test(t))t=t.replace(/[\s+]/g,'').replace(/^91(?=\d{10}$)/,'');   // spoken phone number
-  inp.value=t;inp.focus();
-  if(!convert(inp)){hideChip(inp);inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;}
+  inp.value=t;inp.focus();hideChip(inp);inp.__mbvsSkip=1;fire(inp);inp.__mbvsSkip=0;
 };
 function toast(m){try{if(typeof window.toast==='function'&&window.toast!==toast)return window.toast(m);}catch(e){}
   var d=document.createElement('div');d.className='mbvsT';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove();},2500);}
@@ -2268,14 +2258,13 @@ var st=document.createElement('style');
 st.textContent='.mbvsW{position:relative;display:block;width:100%}.mbvsW>input{width:100%;box-sizing:border-box;padding-right:46px!important}'
  +'.mbvsB{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:#e8f0fe;font-size:19px;line-height:38px;padding:0;margin:0;cursor:pointer;z-index:2;min-height:0;box-shadow:none}'
  +'.mbvsB.rec{background:#fdd;animation:mbvsP 1s infinite}@keyframes mbvsP{50%{transform:translateY(-50%) scale(1.12)}}'
- +'.mbvsChip{font-size:13px;color:#334;margin:4px 2px 8px;line-height:1.9}.mbvsChip .mbvsO{font-weight:600}.mbvsChip b{color:#0b6b2e}'
- +'.mbvsA{border:1px solid #b8c4d6;background:#fff;border-radius:14px;padding:2px 10px;margin:0 2px;font-size:13px;min-height:0;width:auto;display:inline-block}.mbvsA.on{background:#0b6b2e;color:#fff;border-color:#0b6b2e}'
+
  +'.mbvsT{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:99999;font-size:14px}';
 (document.head||document.documentElement).appendChild(st);
 scan();
 try{new MutationObserver(function(){clearTimeout(window.__mbvsMo);window.__mbvsMo=setTimeout(scan,120);}).observe(document.body||document.documentElement,{childList:true,subtree:true});}catch(e){setInterval(scan,1500);}
 document.addEventListener('DOMContentLoaded',scan);
-window.MBVS={roman:roman,key:key,alts:alts,scan:scan,convert:convert};
+window.MBVS={scan:scan,has:has};
 })();}catch(e){}
 
 
@@ -2322,6 +2311,190 @@ scan();
 try{new MutationObserver(function(){clearTimeout(window.__nkT);window.__nkT=setTimeout(scan,150);}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){setInterval(scan,1500);}
 document.addEventListener('focusin',function(e){var i=e.target;if(i&&i.tagName==='INPUT')fix(i);},true);
 window.MBNK={scan:scan,fix:fix};
+})();}catch(e){}
+
+/* 28-Dec-2026 (MB Office 5.3 / Bore Log 4.0) VILLAGES (MBVIL): type-ahead list on every village / place box.
+   The list comes from the Google Sheet "Villages" tab (kept on the phone for no-internet days).
+   Telugu letters -> Telugu names, English letters -> English names; most used first; the mandal is shown beside.
+   Nothing matches -> "+ Add" keeps exactly what was typed and adds it to the Villages tab (all phones get it next download).
+   The box always keeps exactly what was picked / typed – nothing is converted. */
+try{(function(){
+if(window.MBVIL)return;
+var LK='mb_villages',UK='mb_vil_use',PK='mb_vil_pend',PU='mb_vil_upuse',AK='mb_vil_at';
+var TEL=/[\u0C00-\u0C7F]/;
+var IDS=['caVil','eVil','vaVil','eaVil','village','lVil','fCVil','cCVil'];
+function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function low(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim();}
+function tnorm(s){return String(s||'').replace(/[\u200c\u200d]/g,'').replace(/\s+/g,' ').trim();}
+function te(){var l=(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0;}
+/* list rows: {e,t,m,mt,d,s,n} (English, Telugu, mandal, mandal Telugu, district, state, times used) */
+function list(){var L=gj(LK,[]);return Array.isArray(L)?L:[];}
+function uses(){return gj(UK,{})||{};}
+function score(v,U){U=U||uses();return (+v.n||0)+(U[low(v.e)]||0)+(U[tnorm(v.t)]||0);}
+function conn(){try{if(typeof window.MBVIL_CONN==='function'){var c=window.MBVIL_CONN();if(c&&c.url&&c.key)return c;}}catch(e){}
+  var ks=['mbSettings','mb_vendor_settings','mb_emp_settings','mb_rep_settings','mb_bl_settings'];
+  for(var i=0;i<ks.length;i++){var o=gj(ks[i],{});if(o&&o.mailUrl&&o.mailKey)return {url:o.mailUrl,key:o.mailKey};}return null;}
+function fromRows(R){return (R||[]).map(function(r){return Array.isArray(r)?{e:r[0]||'',t:r[1]||'',m:r[2]||'',mt:r[3]||'',d:r[4]||'',s:r[5]||'',n:+r[6]||0}:r;}).filter(function(v){return v.e||v.t;});}
+/* phone -> Sheet (new villages + how often each was used), then Sheet -> phone */
+var BUSY=false;
+async function pull(force){
+  var c=conn();if(!c||navigator.onLine===false||BUSY)return false;
+  if(!force&&Date.now()-(+localStorage.getItem(AK)||0)<6*3600e3&&list().length&&!gj(PK,[]).length&&!Object.keys(gj(PU,{})).length)return false;
+  BUSY=true;
+  try{var adds=gj(PK,[]),up=gj(PU,{});
+    var r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,type:(adds.length||Object.keys(up).length)?'villagesync':'villages',adds:adds,uses:up})});
+    var j=await r.json();if(!j||!j.ok||!Array.isArray(j.villages))return false;
+    var L=fromRows(j.villages),now=gj(PK,[]).filter(function(x){return adds.indexOf(x)<0;});
+    var keep=list().filter(function(v){return v.p&&now.indexOf(v.e||v.t)>=0;});
+    sj(LK,L.concat(keep));sj(PK,now);
+    var u2=gj(PU,{});Object.keys(up).forEach(function(k){u2[k]=(u2[k]||0)-up[k];if(u2[k]<=0)delete u2[k];});sj(PU,u2);
+    localStorage.setItem(AK,String(Date.now()));return true;
+  }catch(e){return false;}finally{BUSY=false;}}
+function used(name){name=String(name||'').trim();if(!name)return;var k=TEL.test(name)?tnorm(name):low(name);
+  var U=uses();U[k]=(U[k]||0)+1;sj(UK,U);var P=gj(PU,{});P[name]=(P[name]||0)+1;sj(PU,P);}
+function add(name){name=String(name||'').trim();if(!name)return;var tel=TEL.test(name),L=list();
+  var hit=L.some(function(v){return tel?tnorm(v.t)===tnorm(name):low(v.e)===low(name);});
+  if(!hit){L.push({e:tel?'':name,t:tel?name:'',m:'',mt:'',d:'',s:'',n:0,p:1});sj(LK,L);var P=gj(PK,[]);if(P.indexOf(name)<0)P.push(name);sj(PK,P);}
+  used(name);setTimeout(function(){pull(true);},300);}
+/* matches in the typed script only (Telugu -> Telugu names, Latin -> English names) */
+function match(q,max){max=max||8;q=String(q||'').trim();var L=list(),U=uses(),out=[],seen={};
+  if(!q){var tl=te();L.slice().sort(function(a,b){return score(b,U)-score(a,U)||String(a.e).localeCompare(String(b.e));}).forEach(function(v){
+      var nm=tl?(v.t||v.e):(v.e||v.t),mm=tl?(v.mt||v.m):(v.m||v.mt),k=nm+'|'+mm;if(!nm||seen[k]||out.length>=max)return;seen[k]=1;out.push({name:nm,mandal:mm,v:v});});return out;}
+  var tel=TEL.test(q),qq=tel?tnorm(q):low(q),R=[];
+  L.forEach(function(v){var nm=tel?v.t:v.e;if(!nm)return;var t=tel?tnorm(nm):low(nm),i=t.indexOf(qq);if(i<0)return;
+    var rk=i===0?0:/[\s.\-(]/.test(t.charAt(i-1))?1:2;R.push({rk:rk,sc:score(v,U),name:nm,mandal:tel?(v.mt||v.m):(v.m||v.mt),v:v});});
+  R.sort(function(a,b){return a.rk-b.rk||b.sc-a.sc||String(a.name).localeCompare(String(b.name));});
+  R.forEach(function(x){var k=x.name+'|'+x.mandal;if(seen[k]||out.length>=max)return;seen[k]=1;out.push(x);});return out;}
+function exact(q){q=String(q||'').trim();if(!q)return true;var tel=TEL.test(q);return list().some(function(v){return tel?tnorm(v.t)===tnorm(q):low(v.e)===low(q);});}
+function fire(inp){['input','change'].forEach(function(t){try{inp.dispatchEvent(new Event(t,{bubbles:true}));}catch(e){}});}
+function lab(){return te()?{add:'+ చేర్చు',none:'ఊళ్ళ జాబితా ఇంకా రాలేదు – టైప్ చేయండి'}:{add:'+ Add',none:''};}
+/* ---- the drop-down ---- */
+function attach(inp){if(typeof inp==='string')inp=document.getElementById(inp);if(!inp||inp.__mbvil)return;inp.__mbvil=1;
+  try{inp.removeAttribute('list');inp.setAttribute('autocomplete','off');}catch(e){}
+  var dd=document.createElement('div');dd.className='mbvl';dd.style.display='none';var skip=0,hideT=null;
+  function place(){if(dd.parentNode!==inp.parentNode||dd.previousSibling!==inp){var w=inp.closest('.mbvsW')||inp;w.parentNode.insertBefore(dd,w.nextSibling);}}
+  function draw(){place();var q=inp.value,M=match(q,8),h='';
+    M.forEach(function(x){h+='<button type="button" class="mbvlI" data-v="'+esc(x.name)+'"><b>'+esc(x.name)+'</b>'+(x.mandal?'<small>'+esc(x.mandal)+'</small>':'')+'</button>';});
+    if(String(q).trim()&&!exact(q))h+='<button type="button" class="mbvlI mbvlA" data-add="'+esc(String(q).trim())+'">'+esc(lab().add)+' "'+esc(String(q).trim())+'"</button>';
+    dd.innerHTML=h;dd.style.display=h?'':'none';}
+  function hide(){dd.style.display='none';}
+  inp.addEventListener('focus',function(){clearTimeout(hideT);draw();});
+  inp.addEventListener('input',function(){if(skip)return;draw();});
+  inp.addEventListener('blur',function(){hideT=setTimeout(hide,250);});
+  inp.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
+  dd.addEventListener('mousedown',function(e){e.preventDefault();});
+  dd.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;clearTimeout(hideT);
+    if(b.hasAttribute('data-add')){var v=b.getAttribute('data-add');add(v);inp.value=v;}
+    else{inp.value=b.getAttribute('data-v');used(inp.value);}
+    skip=1;fire(inp);skip=0;hide();});
+  inp.__mbvilDraw=draw;return inp;}
+function scan(){IDS.forEach(function(id){var e=document.getElementById(id);if(e&&!e.__mbvil&&e.tagName==='INPUT')attach(e);});}
+var st=document.createElement('style');
+st.textContent='.mbvl{position:relative;z-index:30;margin:4px 0 8px;border:2px solid #1565C0;border-radius:12px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);overflow:hidden}'
+ +'.mbvlI{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border:0;border-bottom:1px solid #E3EAF3;background:#fff;color:#0D2B4E;font:inherit;font-size:17px;text-align:start;min-height:0;box-shadow:none;border-radius:0;margin:0}'
+ +'.mbvlI b{font-weight:800}.mbvlI small{color:#607D8B;font-size:13px;white-space:nowrap}.mbvlI:last-child{border-bottom:0}.mbvlA{color:#2E7D32;font-weight:800;background:#F1F8E9}';
+(document.head||document.documentElement).appendChild(st);
+scan();
+try{new MutationObserver(function(){clearTimeout(window.__mbvilMo);window.__mbvilMo=setTimeout(scan,150);}).observe(document.body||document.documentElement,{childList:true,subtree:true});}catch(e){setInterval(scan,1500);}
+document.addEventListener('DOMContentLoaded',scan);
+window.addEventListener('online',function(){setTimeout(function(){pull(false);},2500);});
+setTimeout(function(){pull(false);},2000);
+window.MBVIL={attach:attach,scan:scan,match:match,add:add,used:used,pull:pull,list:list,exact:exact};
+})();}catch(e){}
+
+/* 28-Dec-2026 (MB Office 5.3) IMPORT CONTACTS FROM ONE PHONE (MBIMP).
+   Only on the Android app, only when "Import contacts on this phone" is ON in ⚙ Settings (kept on this phone only,
+   never sent anywhere). Customers, Vendors and Employees pages get an "Import contacts" button next to "+ Add …".
+   The screen lists the phone's contacts with tick boxes; numbers already in that list (last 10 digits) are greyed.
+   ADD n … saves name + phone (village / type / role empty, note "from contacts – <phone name>"); the page then sends
+   them to the Google Sheet the normal way. */
+try{(function(){
+if(window.MBIMP)return;
+var ONK='mb_imp_on',NMK='mb_imp_phone';
+function bridge(){var A=window.AndroidPrinter;return !!(A&&typeof A.readContacts==='function');}
+function on(){try{return localStorage.getItem(ONK)==='1'&&bridge();}catch(e){return false;}}
+function phoneName(){try{return String(localStorage.getItem(NMK)||'').trim();}catch(e){return '';}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function d10(p){return String(p||'').replace(/\D/g,'').slice(-10);}
+function fmt(p){var d=d10(p);return d.length===10?d.slice(0,5)+' '+d.slice(5):String(p||'');}
+function te(){return String(document.documentElement.lang||'').toLowerCase().indexOf('te')===0;}
+var TT={'Import contacts':'కాంటాక్ట్స్ తెచ్చు','contacts on this phone':'ఈ ఫోన్‌లో కాంటాక్ట్స్','Search name or number':'పేరు లేదా నంబర్ వెతకండి',
+ 'New only':'కొత్తవి మాత్రమే','All':'అన్నీ','Ticked':'టిక్ చేసినవి','Reading contacts…':'కాంటాక్ట్స్ చదువుతోంది…','Close':'మూసివేయి',
+ 'Already a customer':'ఇప్పటికే కస్టమర్','Already a vendor':'ఇప్పటికే వెండర్','Already an employee':'ఇప్పటికే ఉద్యోగి',
+ 'customers':'కస్టమర్లు','vendors':'వెండర్లు','employees':'ఉద్యోగులు','added':'చేర్చబడ్డారు','No contacts found.':'కాంటాక్ట్స్ లేవు.',
+ 'Type to search the other contacts':'మిగతా కాంటాక్ట్స్ కోసం టైప్ చేయండి',
+ 'Contacts permission is off. Allow it: phone Settings → Apps → MB Office → Permissions → Contacts.':'కాంటాక్ట్స్ అనుమతి లేదు. ఫోన్ Settings → Apps → MB Office → Permissions → Contacts లో అనుమతించండి.',
+ 'Nothing ticked':'ఏదీ టిక్ చేయలేదు','only on this phone':'ఈ ఫోన్‌లో మాత్రమే'};
+function T(x){return te()&&TT[x]?TT[x]:x;}
+var CFG=null,ALL=[],TICK={},MODE='new',Q='',BOX=null,WAIT=false;
+function css(){if(document.getElementById('imp53css'))return;var st=document.createElement('style');st.id='imp53css';st.textContent=
+ '.imp53b{background:linear-gradient(#66BB6A,#2E7D32)!important;color:#fff!important;border:0!important;margin-inline-start:6px}'+
+ '#imp53{position:fixed;inset:0;z-index:9000;background:#E3F2FD;display:flex;flex-direction:column;font-family:inherit}'+
+ '#imp53 .ih{background:linear-gradient(#64B5F6,#1565C0);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}#imp53 .ih b{font-size:21px;display:block}#imp53 .ih small{opacity:.9}'+
+ '#imp53 .ih button{margin-inline-start:auto;border:2px solid #fff;background:transparent;color:#fff;border-radius:20px;padding:6px 12px;font-weight:800;font-family:inherit;font-size:15px}'+
+ '#imp53 .is{padding:10px 12px 0}#imp53 .is input{width:100%;box-sizing:border-box;font-size:17px;padding:11px 12px;border:2px solid #90A4AE;border-radius:12px}'+
+ '#imp53 .ic{display:flex;gap:8px;padding:8px 12px}#imp53 .ic button{border:2px solid #6A1B9A;background:#fff;color:#6A1B9A;border-radius:20px;padding:7px 14px;font-weight:800;font-family:inherit;font-size:15px}#imp53 .ic button.on{background:#6A1B9A;color:#fff}'+
+ '#imp53 .il{flex:1;overflow:auto;padding:0 12px 10px}#imp53 .ir{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.12);width:100%;border:0;text-align:start;font-family:inherit}'+
+ '#imp53 .ir.on{background:#F1F8E9}#imp53 .ir .k{width:28px;height:28px;flex:none;border:2px solid #90A4AE;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}#imp53 .ir.on .k{background:#43A047;border-color:#43A047}'+
+ '#imp53 .ir .n{flex:1;min-width:0}#imp53 .ir .n b{display:block;font-size:17px;color:#0D2B4E}#imp53 .ir .n small{color:#455A64;font-size:14px}#imp53 .ir.x{background:#ECEFF1;opacity:.75}#imp53 .ir.x .k{border:0;color:#78909C}#imp53 .ir .al{font-size:12px;color:#1565C0;white-space:nowrap}'+
+ '#imp53 .ib{padding:10px 12px 14px}#imp53 .ib button{width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(#66BB6A,#2E7D32);color:#fff;font-size:20px;font-weight:800;font-family:inherit}#imp53 .ib button:disabled{opacity:.5}'+
+ '#imp53 .im{padding:20px;text-align:center;color:#455A64;font-size:16px}';
+ (document.head||document.documentElement).appendChild(st);}
+function rows(){var q=Q.trim(),ql=q.toLowerCase(),qd=q.replace(/\D/g,'');
+  return ALL.filter(function(c){if(MODE==='new'&&c.ex)return false;if(MODE==='tick'&&!TICK[c.d])return false;
+    if(q){var nm=String(c.name||'');if(nm.toLowerCase().indexOf(ql)<0&&!(qd.length>=3&&c.d.indexOf(qd)>=0))return false;}return true;});}
+function nTick(){return Object.keys(TICK).filter(function(k){return TICK[k];}).length;}
+function draw(){if(!BOX)return;var L=rows(),n=nTick(),h='';
+  if(WAIT)h='<div class="im">'+esc(T('Reading contacts…'))+'</div>';
+  else if(BOX.__err)h='<div class="im">'+esc(BOX.__err)+'</div>';
+  else if(!L.length)h='<div class="im">'+esc(T('No contacts found.'))+'</div>';
+  else{L.slice(0,400).forEach(function(c){var t=!!TICK[c.d];h+='<button type="button" class="ir'+(c.ex?' x':t?' on':'')+'" data-d="'+esc(c.d)+'"><span class="k">✓</span><span class="n"><b>'+esc(c.name||fmt(c.ph))+'</b><small>'+esc(fmt(c.ph))+'</small></span>'+(c.ex?'<span class="al">'+esc(T(CFG.already))+'</span>':'')+'</button>';});
+    if(L.length>400)h+='<div class="im">'+esc(T('Type to search the other contacts'))+' ('+(L.length-400)+')</div>';}
+  BOX.querySelector('.il').innerHTML=h;
+  BOX.querySelector('.ic').innerHTML=[['new','New only'],['all','All'],['tick','Ticked']].map(function(x){return '<button type="button" data-m="'+x[0]+'" class="'+(MODE===x[0]?'on':'')+'">'+esc(T(x[1]))+(x[0]==='tick'?' ('+n+')':'')+'</button>';}).join('');
+  BOX.querySelector('.ihs').textContent=ALL.length+' '+T('contacts on this phone');
+  var b=BOX.querySelector('#imp53Add');b.textContent='ADD '+n+' '+T(CFG.plural);b.disabled=!n;}
+function close(){if(BOX){BOX.remove();BOX=null;}window.onContactsList=null;try{document.body.style.overflow='';}catch(e){}}
+function load(list){WAIT=false;if(!BOX)return;
+  if(list&&!Array.isArray(list)&&list.error){BOX.__err=T('Contacts permission is off. Allow it: phone Settings → Apps → MB Office → Permissions → Contacts.');draw();return;}
+  var seen={};ALL=[];(Array.isArray(list)?list:[]).forEach(function(c){var nm=String((c&&c.name)||'').trim(),P=(c&&(c.phones||(c.phone?[c.phone]:[])))||[];
+    P.forEach(function(p){var d=d10(p);if(d.length!==10||seen[d])return;seen[d]=1;ALL.push({name:nm,ph:d,d:d,ex:false});});});
+  ALL.forEach(function(c){var ex=null;try{ex=CFG.exists(c.d);}catch(e){}c.ex=!!ex;});
+  ALL.sort(function(a,b){return String(a.name||'~').localeCompare(String(b.name||'~'));});draw();}
+function open(cfg){if(!bridge())return false;close();css();CFG=cfg;TICK={};MODE='new';Q='';ALL=[];WAIT=true;
+  BOX=document.createElement('div');BOX.id='imp53';
+  BOX.innerHTML='<div class="ih"><div><b>'+esc(T('Import contacts'))+'</b><small class="ihs"></small></div><button type="button" id="imp53X">✕ '+esc(T('Close'))+'</button></div>'+
+   '<div class="is"><input type="search" id="imp53Q" autocomplete="off" placeholder="'+esc(T('Search name or number'))+'"></div><div class="ic"></div><div class="il"></div><div class="ib"><button type="button" id="imp53Add"></button></div>';
+  document.body.appendChild(BOX);try{document.body.style.overflow='hidden';}catch(e){}
+  BOX.addEventListener('click',function(e){var t=e.target;
+    if(t.closest('#imp53X')){close();return;}
+    var m=t.closest('[data-m]');if(m){MODE=m.getAttribute('data-m');draw();return;}
+    var r=t.closest('.ir[data-d]');if(r){var c=ALL.filter(function(x){return x.d===r.getAttribute('data-d');})[0];if(!c||c.ex)return;TICK[c.d]=!TICK[c.d];draw();return;}
+    if(t.closest('#imp53Add')){var L=ALL.filter(function(c){return TICK[c.d]&&!c.ex;});if(!L.length)return;
+      var pn=phoneName(),note='from contacts – '+(pn||'this phone'),n=0;
+      try{n=CFG.add(L.map(function(c){return {name:c.name||fmt(c.ph),phone:c.ph};}),note)||0;}catch(x){n=0;}
+      close();try{var msg=n+' '+T(CFG.plural)+' '+T('added')+' ✓';if(typeof window.MBTOAST==='function')window.MBTOAST(msg);else if(typeof window.toast==='function')window.toast(msg);}catch(x){}}});
+  BOX.querySelector('#imp53Q').addEventListener('input',function(){Q=this.value;draw();});
+  draw();
+  window.onContactsList=function(list){if(typeof list==='string'){try{list=JSON.parse(list);}catch(e){list=[];}}load(list);};
+  try{window.AndroidPrinter.readContacts();}catch(e){WAIT=false;BOX.__err=String(e&&e.message||e);draw();}
+  return true;}
+/* "Import contacts" button next to the "+ Add …" button (only when ON and on Android) */
+function button(addBtn,cfg){if(typeof addBtn==='string')addBtn=document.getElementById(addBtn);if(!addBtn)return null;css();
+  var id='imp53B_'+(addBtn.id||'x'),b=document.getElementById(id);
+  if(!b){b=document.createElement('button');b.type='button';b.id=id;b.className=(addBtn.className||'btn')+' imp53b';b.textContent=T('Import contacts');
+    addBtn.parentNode.insertBefore(b,addBtn.nextSibling);b.addEventListener('click',function(){open(typeof cfg==='function'?cfg():cfg);});}
+  b.style.display=on()?'':'none';if(!on())b.classList.add('hidden');else b.classList.remove('hidden');return b;}
+function refresh(){Array.prototype.forEach.call(document.querySelectorAll('.imp53b'),function(b){var o=on();b.style.display=o?'':'none';b.classList.toggle('hidden',!o);});}
+window.addEventListener('storage',refresh);document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
+/* a phone number used in another list (customer / vendor / employee): soft notice only. Each page keeps its own small index. */
+function setIndex(kind,map){try{localStorage.setItem('mb_phidx_'+kind,JSON.stringify(map||{}));}catch(e){}}
+function also(kind,phone){var d=d10(phone),out=[];if(d.length!==10)return out;
+  [['cust','customer'],['ven','vendor'],['emp','employee']].forEach(function(k){if(k[0]===kind)return;var m={};try{m=JSON.parse(localStorage.getItem('mb_phidx_'+k[0])||'{}')||{};}catch(e){}if(m[d])out.push({kind:k[1],name:m[d]});});return out;}
+function alsoText(kind,phone){var L=also(kind,phone);return L.map(function(x){return (te()?({customer:'ఈ నంబర్ కస్టమర్ కూడా',vendor:'ఈ నంబర్ వెండర్ కూడా',employee:'ఈ నంబర్ ఉద్యోగి కూడా'})[x.kind]:'This number is also a '+x.kind)+': '+x.name;}).join(' · ');}
+window.MBIMP={on:on,bridge:bridge,open:open,close:close,button:button,refresh:refresh,phoneName:phoneName,setIndex:setIndex,also:also,alsoText:alsoText,d10:d10};
 })();}catch(e){}
 </script>
 </body>

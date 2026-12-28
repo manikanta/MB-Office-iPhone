@@ -139,6 +139,11 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
     <label data-t="Rig (for bills without a bore log)">Rig (for bills without a bore log)</label><div class="fld"><select id="oRig"></select><em data-t="admin">admin</em></div>
     <div class="sub" data-t="Tiles on this phone">Tiles on this phone</div><div class="tog" id="oTog"></div>
     <div class="hint" id="oPhMsg"></div></section>
+  <section class="card" id="oImpCard"><h2 data-t="Phone contacts">Phone contacts</h2>
+    <div class="tog"><label><span><b data-t="Import contacts on this phone">Import contacts on this phone</b><br><small data-t="Only this phone shows the button.">Only this phone shows the button.</small></span><span class="switch"><input type="checkbox" id="oImpOn"><i></i></span></label></div>
+    <label data-t="This phone name">This phone name</label><input id="oImpName" autocomplete="off" placeholder="Office phone - Manikanta">
+    <div class="hint" data-t='Saved with each imported contact ("from contacts – Office phone"). OFF (default) on the other phones – no contacts button at all. Kept only on this phone, never sent to the Google Sheet.'>Saved with each imported contact ("from contacts – Office phone"). OFF (default) on the other phones – no contacts button at all. Kept only on this phone, never sent to the Google Sheet.</div>
+    <div class="hint" id="oImpMsg"></div></section>
   <section class="card hidden" id="oRigCard"><h2><span data-t="Rigs">Rigs</span> <small data-t="(owner)">(owner)</small></h2>
     <div id="oRigList"></div>
     <div class="sub" data-t="Add a rig">Add a rig</div>
@@ -182,7 +187,7 @@ function mbSha256(str){var u=unescape(encodeURIComponent(str)),b=[],i;for(i=0;i<
 function mbRigHash(rig,pw){return mbSha256('MB|'+String(rig||'').trim()+'|'+String(pw||'').trim());}
 </script>
 <script>(function(){'use strict';
-var OVER='5.2 · 28-Dec-2026';
+var OVER='5.3 · 28-Dec-2026';
 function $(i){return document.getElementById(i);}
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -268,7 +273,15 @@ function drawSet(){var adm=isAdm(),FS=parseFloat(g('mb_font','1'))||1,m=g('mb_mo
   var c=conn();$('oUrl').value=c.url;$('oKey').value=c.key;var first=!c.key||!g('mb_bill_pin','');$('oUrl').disabled=$('oKey').disabled=!(adm||first);$('oKeyW').classList.toggle('hidden',!(adm||first));
   var at=g('mb_off_syncat','');$('oConn').textContent=c.url&&c.key?'✓ '+T('Connected')+(at?' · '+T('last sync')+' '+at:''):'⚠ '+T('Add the Google script link and key in Settings first.');$('oConn').style.color=c.url&&c.key?'':'#B3261E';
   $('oApps').innerHTML=APPS.map(function(a){return '<button type="button" class="app" data-sub="'+a[0]+'"'+(adm?'':' data-lock="1"')+'><img alt="" src="'+LOGO[a[0]]+'"><span><b>'+esc(T(a[1]))+'</b><small>'+esc(T(a[2]))+'</small></span><i>'+(adm?'›':'🔒')+'</i></button>';}).join('');
-  $('oVer').textContent='Office app '+OVER+' · Bill 99 · Vendors 3.5 · Staff 2.5 · Reports 3.0';sto();}
+  drawImp();$('oVer').textContent='Office app '+OVER+' · Bill 99 · Vendors 3.5 · Staff 2.5 · Reports 3.0';sto();}
+
+/* 5.3 (28-Dec-2026): Phone contacts – switch kept ONLY on this phone (localStorage, never synced) */
+function impBridge(){var A=window.AndroidPrinter;return !!(A&&typeof A.readContacts==='function');}
+function drawImp(){try{$('oImpOn').checked=g('mb_imp_on','0')==='1';$('oImpName').value=g('mb_imp_phone','');
+  $('oImpMsg').textContent=impBridge()?'':T('Works only in the Android app (needs the contacts permission).');$('oImpMsg').style.color=impBridge()?'':'#B3261E';}catch(e){}}
+try{Object.assign(TE,{'Phone contacts':'ఫోన్ కాంటాక్ట్స్','Import contacts on this phone':'ఈ ఫోన్‌లో కాంటాక్ట్స్ తెచ్చు','Only this phone shows the button.':'ఈ ఫోన్‌లో మాత్రమే బటన్ కనిపిస్తుంది.','This phone name':'ఈ ఫోన్ పేరు','Works only in the Android app (needs the contacts permission).':'ఆండ్రాయిడ్ యాప్‌లో మాత్రమే పనిచేస్తుంది (కాంటాక్ట్స్ అనుమతి కావాలి).'});}catch(e){}
+$('oImpOn').addEventListener('change',function(){s('mb_imp_on',this.checked?'1':'0');$('oImpMsg').textContent=T('Saved ✓');});
+$('oImpName').addEventListener('change',function(){s('mb_imp_phone',this.value.trim());$('oImpMsg').textContent=T('Saved ✓');});
 var APPS=[['bill','Bill','Rates, drilling slabs, receipt, printer, email'],['ven','Vendors','Item lists per supply type, bit sizes'],['emp','Employees','Backup and restore of staff data']];
 /* save "This phone" and the connection as soon as something changes (admin only) */
 function savePhone(){if(!isAdm())return;var bs=gj('mbSettings',{})||{};bs.devCode=$('oDev').value.replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,2);sj('mbSettings',bs);s('mb_bill_rig',$('oRig').value);
