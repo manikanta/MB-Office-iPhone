@@ -1009,10 +1009,8 @@ function route(){
       if(tr++<110){setTimeout(op,150);return;}
       if(!sessionStorage.getItem('mb_est_rl')){sessionStorage.setItem('mb_est_rl','1');location.replace('bill.html?r='+Date.now()+'#'+H);}
       else{sessionStorage.removeItem('mb_est_rl');alert('Estimate needs the latest MB Office. Connect to the internet, close the app fully and open it again.');}};op();return;}
-  if(P==='bill'){if(H==='entry'){click('#secrow [data-sec="bores"],nav .secrow [data-sec="bores"]');click('[data-tab="entry"]');}
-    else if(H==='pentry'){click('nav .secrow [data-sec="pay"]');click('[data-tab="pentry"]');}
-    else if(H==='settings'){var t=q('#tab-settings');if(t&&t.classList.contains('hidden'))click('#btnGear');}
-    else if(H==='cust'){click('nav .secrow [data-sec="cust"]');}}
+  /* 5.5: #customers, #custnew, #bp, #entry, #pentry, #cust are opened by the page itself (Customers app / Bills and Payments app) */
+  if(P==='bill'){if(H==='settings'){var t=q('#tab-settings');if(t&&t.classList.contains('hidden'))click('#btnGear');}}
   if(P==='ven'){var st=H==='stock'||(H!=='vend'&&H!=='bentry'&&sessionStorage.getItem('mb_off_stock')==='1');sessionStorage.setItem('mb_off_stock',st?'1':'0');stock(st);
     if(st)click('#secrow [data-sec="pp"]');else if(H==='bentry')click('#secrow [data-sec="b"]');else if(H==='set')click('#btnSet');else click('#secrow [data-sec="v"]');}
   if(P==='emp'){if(H==='oentry')click('#secrow [data-sec="o"]');else if(H==='set')click('#btnSet');}
@@ -1075,7 +1073,7 @@ window.MBBANNER=function(cfg){try{
  window.MBBNSYNC=sync;window.MBBNDRAW=draw;draw();setTimeout(fitNav,500);
 }catch(e){try{console.log('banner',e);}catch(_){}}};
 
-function bnStart(){var NM={bill:['Bill','బిల్లు','பில்'],ven:['Vendors','సరఫరాదారులు','விற்பனையாளர்கள்'],stock:['Stocks','స్టాక్','இருப்பு'],emp:['Employees','ఉద్యోగులు','ஊழியர்கள்'],rep:['Reports','రిపోర్టులు','அறிக்கைகள்'],blv:['Bore Log','బోర్ లాగ్','போர் லாக்'],wo:['Work Orders','వర్క్ ఆర్డర్లు','பணி ஆணைகள்']};
+function bnStart(){var NM={bill:['Bills and Payments','బిల్లులు & చెల్లింపులు','பில்கள் & கட்டணங்கள்'],ven:['Vendors','సరఫరాదారులు','விற்பனையாளர்கள்'],stock:['Stocks','స్టాక్','இருப்பு'],emp:['Employees','ఉద్యోగులు','ஊழியர்கள்'],rep:['Reports','రిపోర్టులు','அறிக்கைகள்'],blv:['Bore Log','బోర్ లాగ్','போர் லாக்'],wo:['Work Orders','వర్క్ ఆర్డర్లు','பணி ஆணைகள்']};
  var nm=function(){try{var o=window.MBBNOVR&&window.MBBNOVR();if(o)return o.n;}catch(x){}var k=P==='ven'&&sessionStorage.getItem('mb_off_stock')==='1'?'stock':P,a=NM[k]||[k,k,k],l=document.documentElement.lang;return l==='te'?a[1]:l==='ta'?a[2]:a[0];};
  window.MBBANNER({name:nm,sub:function(){try{var o=window.MBBNOVR&&window.MBBNOVR();if(o)return o.s;}catch(x){}if(P==='bill'){var w=q('#hdrBw');var x=w?w.textContent.trim():'';return /\d/.test(x)?x:'';}return '';},
   home:home,settings:function(){try{if(window.MBBNOVR&&window.MBBNOVR()&&window.MBEST)window.MBEST.leave();}catch(x){}click('#btnGear,#btnSet');},
