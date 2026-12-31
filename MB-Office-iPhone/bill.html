@@ -131,7 +131,7 @@ html .gear{color:var(--on,#fff);border-color:var(--on,#fff)}
 html .rt.big b{color:var(--on,#fff)}html .rt.big span{color:var(--on,#dfe);opacity:.88}
 html header .hb,html header .secrow button{color:var(--on,#fff)}html header .secrow button.on{border-bottom-color:var(--on,#fff)}
 </style>
-<style id="c55earlyc">html.c55on nav,html.c55on main{display:none!important}</style><script id="c55early">try{if(/^(#(customers|cust|custnew|bp|entry|pentry)|#c=.*)?$/.test(location.hash||""))document.documentElement.classList.add("c55on");}catch(e){}</script>
+<style id="c55earlyc">html.c55on nav,html.c55on main{display:none!important}html.c55on.mbEst #estView main{display:block!important}</style><script id="c55early">try{if(/^(#(customers|cust|custnew|bp|entry|pentry)|#c=.*)?$/.test(location.hash||""))document.documentElement.classList.add("c55on");}catch(e){}</script>
 <script id="mbtheme-early">
 (function(){try{var d=document.documentElement,mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
 function gv(k,def){try{return localStorage.getItem(k)||def;}catch(e){return def;}}
@@ -1679,11 +1679,11 @@ async function printRaw(data,msg){if(NATIVE){var a=$("prnSel").value||localStora
   try{msg.textContent=T("Connecting to printer…");var ch=await getChar();for(var i=0;i<data.length;i+=100){var part=data.slice(i,i+100);if(ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(part);else await ch.writeValue(part);await new Promise(function(r){setTimeout(r,20);});}msg.textContent=T("Printed.");}catch(e){msg.textContent=T("Print failed: ")+e.message;}}
 
 // ---------- CSV ----------
-var PCOLS=["Payment ID","Date","Customer Name","Phone","Borewell ID","Village","Received As","Item","Quantity / Details","Amount","Reference No","Notes","Saved At","Rig"];
+var PCOLS=["Payment ID","Date","Customer Name","Phone","Borewell ID","Village","Received As","Item","Quantity / Details","Amount","Reference No","Notes","Saved At","Rig","Work Order ID"];
 function payCsv(list){var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  return [PCOLS.join(",")].concat(list.map(function(p){return [p.id,p.date,billNameOf(p.custName,p.custPhone,1),p.custPhone,p.boreId,p.village,PMODES.filter(function(m){return m[0]===p.mode;}).map(function(m){return m[1];})[0]||p.mode,p.item,p.qty,Math.round((+p.amount||0)*100)/100,p.ref,p.note,p.saved,p.rig||rigFromId(p.boreId)||""].map(q).join(",");})).join("\n");}
+  return [PCOLS.join(",")].concat(list.map(function(p){return [p.id,p.date,billNameOf(p.custName,p.custPhone,1),p.custPhone,p.boreId,p.village,PMODES.filter(function(m){return m[0]===p.mode;}).map(function(m){return m[1];})[0]||p.mode,p.item,p.qty,Math.round((+p.amount||0)*100)/100,p.ref,p.note,p.saved,p.rig||rigFromId(p.boreId)||"",p.wo||""].map(q).join(",");})).join("\n");}
 function payFromRow(o){var md=String(o["Received As"]||"Cash").trim(),m="Cash";PMODES.forEach(function(x){if(x[0].toLowerCase()===md.toLowerCase()||x[1].toLowerCase()===md.toLowerCase())m=x[0];});
-  return {id:String(o["Payment ID"]||"").trim(),date:impDate(o["Date"]),custName:o["Customer Name"]||"",custPhone:o["Phone"]||"",boreId:o["Borewell ID"]||"",village:o["Village"]||"",mode:m,item:o["Item"]||"",qty:o["Quantity / Details"]||"",amount:parseFloat(String(o["Amount"]||"0").replace(/[^0-9.\-]/g,""))||0,ref:o["Reference No"]||"",note:o["Notes"]||"",saved:o["Saved At"]||istIso(),rig:o["Rig"]||""};}
+  return {id:String(o["Payment ID"]||"").trim(),date:impDate(o["Date"]),custName:o["Customer Name"]||"",custPhone:o["Phone"]||"",boreId:o["Borewell ID"]||"",village:o["Village"]||"",mode:m,item:o["Item"]||"",qty:o["Quantity / Details"]||"",amount:parseFloat(String(o["Amount"]||"0").replace(/[^0-9.\-]/g,""))||0,ref:o["Reference No"]||"",note:o["Notes"]||"",saved:o["Saved At"]||istIso(),rig:o["Rig"]||"",wo:String(o["Work Order ID"]||"").trim()};}
 
 // ---------- email ----------
 function paySubject(p,pre){var c=custFor(p.custName,p.custPhone),nm=String(p.custName||"").replace(/\|/g,"/").trim();
@@ -1767,7 +1767,8 @@ function docPages(o){var W=1240,HH=1754,M=60,F='system-ui,"Segoe UI",Roboto,"Not
     if(y>HH-200)newPage();T2(s.h,M,y+18,"bold 26px",G);y+=44;head();
     s.rows.forEach(function(r,ri){if(y>HH-90){newPage();head();}if(ri%2){x.fillStyle="#F5F8F7";x.fillRect(M,y,W-2*M,rh);}var X=M;cols.forEach(function(c,ci){var v=r[ci]==null?"":r[ci],col=typeof v==="object"?v.c:"#111";v=typeof v==="object"?v.t:v;T2(v,c[2]?X+c[1]-10:X+10,y+rh/2,"19px",col,c[2]?"right":"left",c[1]-16);X+=c[1];});y+=rh;});
     if(s.total){if(y>HH-90)newPage();x.fillStyle=G;x.fillRect(M,y,W-2*M,3);y+=4;var X=M;cols.forEach(function(c,ci){var v=s.total[ci];if(v!==""&&v!=null){var col=typeof v==="object"?v.c:"#111";v=typeof v==="object"?v.t:v;T2(v,c[2]?X+c[1]-10:X+10,y+rh/2,"bold 20px",col,c[2]?"right":"left",c[1]-16);}X+=c[1];});y+=rh;}
-    if(!s.rows.length){T2(T("Nothing to show."),M+10,y+20,"19px","#777");y+=40;}y+=30;});
+    if(!s.rows.length){T2(T("Nothing to show."),M+10,y+20,"19px","#777");y+=40;}
+    (s.after||[]).forEach(function(a){if(y>HH-90)newPage();y+=8;x.fillStyle=a[3]||"#EEF5F2";x.fillRect(M,y,W-2*M,56);T2(a[0],M+14,y+28,"bold 24px",a[2]||G,null,(W-2*M)*0.6);T2(a[1],W-M-14,y+28,"bold 28px",a[2]||G,"right",(W-2*M)*0.38);y+=56;});y+=30;});
   pages.forEach(function(p,i){var c=p.getContext("2d");c.font="16px "+F;c.fillStyle="#777";c.textAlign="right";c.textBaseline="middle";c.fillText((i+1)+" / "+pages.length+"   ·   "+dmy(today()),W-M,HH-30);});return pages;}
 
 // ---------- customer summary ----------
@@ -3656,7 +3657,7 @@ try{$("cQ").setAttribute("placeholder",T("Search contact name, billing name, pho
 function idx(){try{var m={};CUSTS.forEach(function(c){var d=String(c.phone||"").replace(/\D/g,"").slice(-10);if(d.length===10)m[d]=c.name||"";});if(window.MBIMP)window.MBIMP.setIndex("cust",m);else localStorage.setItem("mb_phidx_cust",JSON.stringify(m));}catch(e){}}
 var _sc=saveCusts;saveCusts=function(){var x=_sc.apply(this,arguments);idx();return x;};
 /* Import contacts (Android, switch ON in Settings on this phone only) */
-function imp(){try{if(!window.MBIMP)return;window.MBIMP.button("hdAddCust",{kind:"customer",plural:"customers",already:"Already a customer",
+function imp(){try{if(!window.MBIMP)return;var first=!window.__custImp;setTimeout(function(){try{if(first&&window.MBIMP.on()&&window.C55&&window.C55.state().ON)window.C55.draw();}catch(e){}},0);window.MBIMP.button("hdAddCust",window.__custImp={kind:"customer",plural:"customers",already:"Already a customer",
   exists:function(d){return custByKey("p"+d);},
   add:function(L,note){var n=0;L.forEach(function(x){var k=ckey(x.name,x.phone);if(custByKey(k))return;CUSTS.push({k:k,name:x.name,phone:x.phone,village:"",type:"",note:note,created:today()});n++;});
     if(n){saveCusts();try{fillCustList();}catch(e){}try{renderCust();}catch(e){}}return n;}});}catch(e){}}
@@ -3692,7 +3693,7 @@ var W={
 "Customers":["కస్టమర్లు","வாடிக்கையாளர்கள்"],"Bills and Payments":["బిల్లులు & చెల్లింపులు","பில்கள் & கட்டணங்கள்"],
 "All customers":["అందరు కస్టమర్లు","அனைத்து வாடிக்கையாளர்கள்"],"With dues":["బాకీ ఉన్నవారు","நிலுவை உள்ளவர்கள்"],
 "Search…":["వెతకండి…","தேடு…"],"Filter by:":["దీనితో వెతుకు:","இதன்படி:"],"Name":["పేరు","பெயர்"],"Phone":["ఫోన్","போன்"],"Village":["ఊరు","ஊர்"],"Reset":["రీసెట్","மீட்டமை"],
-"+ New customer":["+ కొత్త కస్టమర్","+ புதிய வாடிக்கையாளர்"],"due":["బాకీ","நிலுவை"],"clear":["క్లియర్","தீர்ந்தது"],"advance":["అడ్వాన్స్","முன்பணம்"],
+"+ New customer":["+ కొత్త కస్టమర్","+ புதிய வாடிக்கையாளர்"],"Import contacts":["కాంటాక్ట్స్ తెచ్చు","தொடர்புகளை எடு"],"Print statement":["స్టేట్‌మెంట్ ప్రింట్","அறிக்கை அச்சிடு"],"Send statement (WhatsApp)":["స్టేట్‌మెంట్ పంపు (వాట్సాప్)","அறிக்கை அனுப்பு (வாட்ஸ்அப்)"],"Share statement as PDF":["స్టేట్‌మెంట్ PDF పంపు","அறிக்கையை PDF ஆக பகிர்"],"Statement":["స్టేట్‌మెంట్","அறிக்கை"],"Statement as on":["స్టేట్‌మెంట్ – తేదీ","அறிக்கை – தேதி"],"Description":["వివరం","விவரம்"],"Billed ₹":["బిల్లు ₹","பில் ₹"],"Paid ₹":["చెల్లించినది ₹","செலுத்தியது ₹"],"Balance due":["బాకీ","நிலுவை"],"Advance with us":["మా దగ్గర అడ్వాన్స్","எங்களிடம் முன்பணம்"],"Nothing due":["బాకీ లేదు","நிலுவை இல்லை"],"Work-order advance":["వర్క్ ఆర్డర్ అడ్వాన్స్","பணி ஆணை முன்பணம்"],"Total":["మొత్తం","மொத்தம்"],"ID":["ID","ID"],"Total due ₹":["మొత్తం బాకీ ₹","மொத்த நிலுவை ₹"],"Due":["బాకీ","நிலுவை"],"lakh":["లక్ష","லட்சம்"],"due":["బాకీ","நிலுவை"],"clear":["క్లియర్","தீர்ந்தது"],"advance":["అడ్వాన్స్","முன்பணம்"],
 "customers":["కస్టమర్లు","வாடிக்கையாளர்கள்"],"with dues":["బాకీతో","நிலுவையுடன்"],"View:":["చూపు:","காட்சி:"],"By customer":["కస్టమర్ వారీగా","வாடிக்கையாளர் வாரியாக"],"By village":["ఊరి వారీగా","ஊர் வாரியாக"],
 "Total dues":["మొత్తం బాకీలు","மொத்த நிலுவை"],"oldest":["పాతది","பழையது"],"days":["రోజులు","நாட்கள்"],"Sort:":["క్రమం:","வரிசை:"],"Biggest due":["ఎక్కువ బాకీ","பெரிய நிலுவை"],"Oldest":["పాతవి","பழையவை"],
 "Most customers":["ఎక్కువ కస్టమర్లు","அதிக வாடிக்கையாளர்கள்"],"A-Z":["అ-ఱ","அ-ஔ"],"villages":["ఊళ్లు","ஊர்கள்"],"Search village or mandal…":["ఊరు లేదా మండలం వెతకండి…","ஊர் அல்லது மண்டலம் தேடு…"],
@@ -3833,7 +3834,7 @@ var ON=false,APP="",ST=[],INT=0,NEWK=null,NEWAT=0,UI=gj("mb_c55_ui",{})||{},QS={
 function uis(){sj("mb_c55_ui",UI);}
 function q(id){return QS[id]||(QS[id]={q:"",f:"name"});}
 function top(){return ST[ST.length-1]||{v:APP==="bp"?"bp":"clist"};}
-function saveSt(){try{sessionStorage.setItem("mb_c55_st",JSON.stringify({app:APP,st:ST.filter(function(x){return !/^(pay|paydone|cform)$/.test(x.v);}),at:Date.now()}));}catch(e){}}
+function saveSt(){try{sessionStorage.setItem("mb_c55_st",JSON.stringify({app:APP,st:ST.filter(function(x){return !/^(pay|paydone|cform|stmt)$/.test(x.v);}),at:Date.now()}));}catch(e){}}
 function push(v){ST.push(v);saveSt();draw();window.scrollTo(0,0);}
 function pop(){if(ST.length>1)ST.pop();saveSt();draw();window.scrollTo(0,0);}
 function reset(v){ST=[v];saveSt();draw();window.scrollTo(0,0);}
@@ -3868,7 +3869,7 @@ var CUR55=null;
 function head(t,s){return '<div class="c5h"><div><b>'+E(t)+'</b>'+(s?'<small>'+E(s)+'</small>':'')+'</div><button type="button" data-hx="close" aria-label="Close" class="c5x">✕</button></div>';}
 function draw(){if(!ON)return;var v=top(),h="";CUR55=null;
   try{switch(v.v){case "clist":h=vClist();break;case "cform":h=vCform(v);break;case "cust":h=vCust(v);break;case "vil":h=vVil(v);break;case "drill":h=vDrill(v);break;
-    case "bill":h=vBill(v);break;case "bore":h=vBore(v);break;case "pays":h=vPays(v);break;case "rcpt":h=vRcpt(v);break;case "bp":h=vBp(v);break;case "pay":h=vPay(v);break;case "paydone":h=vPayDone(v);break;}}
+    case "bill":h=vBill(v);break;case "bore":h=vBore(v);break;case "pays":h=vPays(v);break;case "rcpt":h=vRcpt(v);break;case "bp":h=vBp(v);break;case "pay":h=vPay(v);break;case "paydone":h=vPayDone(v);break;case "stmt":h=vStmt(v);break;}}
   catch(e){h='<div class="c5card">⚠ '+E(e&&e.message||e)+'</div>';try{console.log("c55 draw",e);}catch(x){}}
   root.innerHTML=h;if(CUR55&&CUR55.after)CUR55.after();bnDraw();
   try{if(v.v==="bp")localStorage.setItem("mb_c55_ready",String(waitingBores().length));}catch(e){}}
@@ -3888,7 +3889,7 @@ function dueRow(c){var info=c.bores.length+" "+T(c.bores.length===1?"bore":"bore
 /* ===== Customers: list ===== */
 function vClist(){var L=ledger(),dl=L.filter(function(c){return c.due>0;}),ct=UI.ctab==="dues"?"dues":"all",h='';
   h+='<div class="c5tabs two"><button type="button" data-ct="all" class="'+(ct==="all"?"on":"")+'">'+E(T("All customers"))+'</button><button type="button" data-ct="dues" class="'+(ct==="dues"?"on":"")+'">'+E(T("With dues"))+' ('+dl.length+')</button></div>';
-  if(ct==="all"){h+=srch("ca")+fchips("ca")+'<button type="button" class="c5b gr wide" data-act="newc">'+E(T("+ New customer"))+'</button>';
+  if(ct==="all"){h+=fchips("ca")+srch("ca")+'<button type="button" class="c5b gr wide" data-act="newc">'+E(T("+ New customer"))+'</button>'+(window.MBIMP&&window.MBIMP.on()&&window.__custImp?'<button type="button" class="c5b wh wide" data-act="cimp">📇 '+E(T("Import contacts"))+'</button>':'');
     CUR55={list:function(){var M=ledger().filter(function(c){return hit("ca",c.name,c.phone,c.village,c.bn);}).sort(function(a,b){return String(a.name).localeCompare(String(b.name));});
       var nk=NEWK&&Date.now()-NEWAT<8000?NEWK:null;if(nk){var i=-1;M.forEach(function(c,j){if(c.k===nk)i=j;});if(i<0){var c0=cOne(nk);if(c0)M.unshift(c0);}else M.unshift(M.splice(i,1)[0]);}
       var lim=UI.call?M.length:Math.min(M.length,300);
@@ -3898,7 +3899,7 @@ function vClist(){var L=ledger(),dl=L.filter(function(c){return c.due>0;}),ct=UI
   var dv=UI.dview==="vil"?"vil":"cust",tot=dl.reduce(function(t,c){return t+c.due;},0),old=dl.reduce(function(m,c){return Math.max(m,c.odd||0);},0),nv={};dl.forEach(function(c){nv[low(c.village)||"~"]=1;});
   h+='<div class="c5sw"><span>'+E(T("View:"))+'</span><div><button type="button" data-dv="cust" class="'+(dv==="cust"?"on":"")+'">'+E(T("By customer"))+'</button><button type="button" data-dv="vil" class="'+(dv==="vil"?"on":"")+'">'+E(T("By village"))+'</button></div></div>';
   h+='<div class="c5tot"><div><span>'+E(T("Total dues"))+'</span><b>'+R(tot)+'</b></div><div class="r"><span>'+dl.length+' '+E(T("customers"))+'</span><span>'+(dv==="vil"?Object.keys(nv).length+' '+E(T("villages")):E(T("oldest"))+' '+old+' '+E(T("days")))+'</span></div></div>';
-  if(dv==="cust"){var so=UI.dsort||"big";h+=srch("cd")+fchips("cd")+'<div class="c5f so"><span>'+E(T("Sort:"))+'</span>'+[["big","Biggest due"],["old","Oldest"],["name","Name"]].map(function(x){return '<button type="button" data-ds="'+x[0]+'" class="'+(so===x[0]?"on":"")+'">'+E(T(x[1]))+'</button>';}).join('')+'</div>';
+  if(dv==="cust"){var so=UI.dsort||"big";h+=fchips("cd")+srch("cd")+'<div class="c5f so"><span>'+E(T("Sort:"))+'</span>'+[["big","Biggest due"],["old","Oldest"],["name","Name"]].map(function(x){return '<button type="button" data-ds="'+x[0]+'" class="'+(so===x[0]?"on":"")+'">'+E(T(x[1]))+'</button>';}).join('')+'</div>';
     CUR55={list:function(){var M=ledger().filter(function(c){return c.due>0&&hit("cd",c.name,c.phone,c.village,c.bn);});
       M.sort(so==="old"?function(a,b){return (b.odd||0)-(a.odd||0)||b.due-a.due;}:so==="name"?function(a,b){return String(a.name).localeCompare(String(b.name));}:function(a,b){return b.due-a.due;});
       return (M.map(dueRow).join('')||'<div class="c5empty">'+E(T("Nobody owes money"))+' ✓</div>')+'<div class="c5hint">'+E(T("Tap a customer to open the customer page."))+'</div>';}};
@@ -3998,7 +3999,9 @@ function custItems(c){var I=[],A=c.A;
 function vCust(v){var c=cOne(v.k);if(!c)return head(T("Customers"),"")+'<div class="c5empty">—</div>';var tb=v.tab||"all",WO=woOf(c),DR=drillOf(c),NB=waitingBores().filter(function(l){return bvMatch(c,l.cust,l.phone);});
   var h='<div class="c5cap">'+head(c.name,c.bn&&c.bn!==c.name?c.bn:"")+'</div>';
   h+='<div class="c5card c5ch"><div>'+(c.phone?'<b class="ph">'+E(c.phone)+'</b>':'<b class="ph">—</b>')+'<small>'+E([c.village,c.created?T("customer since")+" "+(MON[+String(c.created).slice(5,7)-1]||"")+"-"+String(c.created).slice(0,4):""].filter(Boolean).join(" · "))+'</small><button type="button" class="c5lnk" data-act="cedit">✎ '+E(T("Edit"))+'</button></div>'
-    +(c.phone?'<span class="c5btns"><button type="button" class="c5b bl" data-call="'+E(c.phone)+'">'+E(T("Call"))+'</button><button type="button" class="c5b gr" data-wachat="'+E(c.phone)+'">'+E(T("WhatsApp"))+'</button></span>':'')+'</div>';
+    +(c.phone?'<span class="c5btns"><button type="button" class="c5b bl" data-call="'+E(c.phone)+'">'+E(T("Call"))+'</button><button type="button" class="c5b gr" data-wachat="'+E(c.phone)+'">'+E(T("WhatsApp"))+'</button></span>':'')+'</div>'
+    +'<div class="c5stm"><button type="button" class="c5b bl" data-act="stprint">🖨 '+E(T("Print statement"))+'</button><button type="button" class="c5b gr" data-act="stwa">📤 '+E(T("Send statement (WhatsApp)"))+'</button></div>'
+    +'<div class="c5stl"><button type="button" class="c5lnk" data-act="stpdf">📄 '+E(T("Share statement as PDF"))+'</button></div>';
   DR.forEach(function(o,i){h+='<div class="c5drill" data-drill="'+i+'"><div class="t"><b>● '+E(T("DRILLING NOW"))+(o.rig?' – '+E(o.rig):'')+'</b><span>'+E(T("live"))+' ›</span></div>'
     +'<div class="l1">'+E(o.id||(o.wo?woSid55(o.wo):""))+(o.retry?' · '+E(T("retry next to"))+' -'+E(String(o.retry).replace(/^.*-(\d+)$/,"$1")):'')+'</div>'
     +'<div class="l2">'+E([o.step||"",o.start?T("started")+" "+hm(o.start):""].filter(Boolean).join(" · "))+'</div>'
@@ -4097,6 +4100,41 @@ function vPays(v){var c=cOne(v.k);if(!c)return head(T("Payments"),"");var f=v.f|
 function paysPages(c,f){var L=paysOf(c,f),tp=L.reduce(function(t,p){return t+(+p.amount||0);},0);
   return docPages({title:T("Payments of")+" "+c.name+" – "+dmy(today()),sub:[c.bn&&c.bn!==c.name?c.bn:"",c.phone,c.village].filter(Boolean).join(" · "),tiles:[[T("Total paid"),"₹"+inr(c.recd+(c.setl||0)),"#2E7D32"],[T("Total billed"),"₹"+inr(c.billed)],[T("Dues"),"₹"+inr(c.due),"#B3261E"]],
     sections:[{h:T("Payments"),cols:[[T("Date"),150],[T("Mode"),150],[T("Against"),260],[T("Receipt"),300],[T("Amount"),160,1]],rows:L.map(function(p){return [dmy(p.date),pmLabel(p.mode),p.boreId||(p.mode==="Settle"?T("Discount"):T("advance")),p.id,{t:inr(p.amount),c:"#2E7D32"}];}),total:[T("Total"),"","","",{t:inr(tp),c:"#2E7D32"}]}]});}
+/* ===== 31-Dec-2026 (5.6 vc48): CUSTOMER STATEMENT – ID | Description | Billed ₹ | Paid ₹, oldest first, then Total and Balance due.
+   No date column (bore and payment IDs carry the date). Depths from the bill, else from the bore log, else "–". ===== */
+function stDepth(b){var d=b.depth,c=b.casTotal,l=null;
+  if(d==null||d===""||c==null||c===""){for(var i=0;i<BLOGS.length;i++)if(BLOGS[i]&&BLOGS[i].id===b.id){l=BLOGS[i];break;}}
+  if((d==null||d==="")&&l)d=l.depth;if((c==null||c==="")&&l)c=l.cas;
+  var f=function(v){return v==null||String(v).trim()===""||isNaN(parseFloat(v))?"–":String(Math.round(parseFloat(v)));};return f(d)+" / "+f(c)+" ft";}
+function stMode(p){if(p.wo)return T("Work-order advance");if(p.mode==="Settle")return T("Discount");return pmLabel(p.mode)+(p.boreId?"":" · "+T("Advance"));}
+function stRows(c){var R=[];(c.bores||[]).forEach(function(b){R.push({k:(b.date||"")+" "+(b.saved||""),id:b.id||"",d:[b.village||c.village||"",stDepth(b)].filter(Boolean).join(" · "),dep:stDepth(b),vil:b.village||c.village||"",bi:+b.total||0,pa:null});});
+  (c.pays||[]).forEach(function(p){R.push({k:(p.date||"")+" "+(p.saved||""),id:p.id||"",d:stMode(p),bi:null,pa:+p.amount||0});});
+  R.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:String(a.id).localeCompare(String(b.id));});
+  var run=0;R.forEach(function(r){run=Math.round((run+(r.bi||0)-(r.pa||0))*100)/100;r.run=run;});
+  var tb=R.reduce(function(t,r){return t+(r.bi||0);},0),tp=R.reduce(function(t,r){return t+(r.pa||0);},0),bal=Math.round((tb-tp)*100)/100;
+  var ok=Math.abs((R.length?R[R.length-1].run:0)-bal)<0.01;if(!ok)try{console.log("statement: running total "+(R.length?R[R.length-1].run:0)+" != balance "+bal);}catch(e){}
+  return {R:R,tb:tb,tp:tp,bal:bal,ok:ok};}
+function stDue(v){return v<-0.5?{t:"Adv "+inr(-v),c:"#2E7D32"}:{t:inr(v<0.5?0:v),c:v>0.5?"#B3261E":"#2E7D32"};}
+function stBal(x){return x.bal>0.5?[T("Balance due"),"₹"+inr(x.bal),"#B3261E","#FDECEA"]:x.bal<-0.5?[T("Advance with us"),"₹"+inr(-x.bal),"#B26A00","#FFF4E0"]:[T("Nothing due"),"₹0","#2E7D32","#E8F5E9"];}
+function stPages(c){var x=stRows(c);
+  return docPages({title:T("Statement as on")+" "+dmy(today()),sub:[c.name,c.bn&&c.bn!==c.name?c.bn:"",c.phone,c.village].filter(Boolean).join(" · "),
+    sections:[{h:T("Statement"),cols:[[T("ID"),270],[T("Description"),370],[T("Billed ₹"),170,1],[T("Paid ₹"),170,1],[T("Total due ₹"),190,1]],
+      rows:x.R.map(function(r){return [r.id,r.d,r.bi!=null?{t:inr(r.bi),c:"#1565C0"}:"",r.pa!=null?{t:inr(r.pa),c:"#2E7D32"}:"",stDue(r.run)];}),
+      total:[T("Total"),"",{t:inr(x.tb),c:"#1565C0"},{t:inr(x.tp),c:"#2E7D32"},stDue(x.bal)],after:[stBal(x)]}]});}
+/* on-screen statement (fits a 412-wide phone: small font, description and IDs wrap, compact numbers) */
+function vStmt(v){var c=cOne(v.k);if(!c)return head(T("Statement"),"")+'<div class="c5empty">—</div>';var x=stRows(c),b=stBal(x),K=function(v){v=Math.round(+v||0);return Math.abs(v)>=100000?(Math.round(v/1000)/100).toFixed(2).replace(/\.?0+$/,"")+"L":inr(v);},dc=function(d){var o=d<-0.5?{t:"Adv "+K(-d),c:"#2E7D32"}:{t:K(d<0.5?0:d),c:d>0.5?"#B3261E":"#2E7D32"};return '<td class="n" style="color:'+o.c+'">'+E(o.t)+'</td>';};
+  var h=head(T("Statement"),T("Statement as on")+" "+dmy(today()))+'<div class="c5card c5stv"><div class="sh"><b>'+E(S.company||"")+'</b><span>'+E(T("Statement as on")+" "+dmy(today()))+'</span><span>'+E([c.name,c.phone,c.village].filter(Boolean).join(" · "))+'</span></div>'
+   +'<table><colgroup><col class="ci"><col class="cd"><col class="cn"><col class="cn"><col class="cn"></colgroup><thead><tr><th>'+E(T("ID"))+'</th><th>'+E(T("Description"))+'</th><th class="n">'+E(T("Billed ₹"))+'</th><th class="n">'+E(T("Paid ₹"))+'</th><th class="n">'+E(T("Total due ₹"))+'</th></tr></thead><tbody>'
+   +x.R.map(function(r){return '<tr><td class="i">'+E(r.id)+'</td><td>'+E(r.d)+'</td><td class="n bl">'+(r.bi!=null?E(K(r.bi)):'')+'</td><td class="n gr">'+(r.pa!=null?E(K(r.pa)):'')+'</td>'+dc(r.run)+'</tr>';}).join('')
+   +'</tbody><tfoot><tr><td colspan="2">'+E(T("Total"))+'</td><td class="n bl">'+E(K(x.tb))+'</td><td class="n gr">'+E(K(x.tp))+'</td>'+dc(x.bal)+'</tr></tfoot></table>'
+   +'<div class="bal" style="color:'+b[2]+';background:'+b[3]+'"><span>'+E(b[0])+'</span><b>'+E(b[1])+'</b></div><div class="lk">L = '+E(T("lakh"))+' (1L = ₹1,00,000)</div></div>'
+   +'<div class="c5bar three"><button type="button" class="c5b bl" data-act="stprint2">🖨 '+E(T("Print"))+'</button><button type="button" class="c5b pu" data-act="stpdf">📄 '+E(T("Share PDF"))+'</button><button type="button" class="c5b gr" data-act="stwa">📤 '+E(T("WhatsApp"))+'</button></div>';
+  return h;}
+function stText(c){var x=stRows(c),b=stBal(x),L=["*"+(S.company||"")+"*",T("Statement as on")+" "+dmy(today()),[c.name,c.phone,c.village].filter(Boolean).join(" · "),""];
+  var du=function(v){return v<-0.5?"Adv ₹"+inr(-v):T("Due")+" ₹"+inr(v<0.5?0:v);};
+  x.R.forEach(function(r){L.push((r.bi!=null?r.id+" · "+(r.vil?r.vil+" · ":"")+r.dep.replace(" / ","/")+"  "+T("Billed")+" ₹"+inr(r.bi):r.id+" · "+r.d+"  "+T("Paid")+" ₹"+inr(r.pa))+"  "+du(r.run));});
+  L.push("");L.push(T("Total")+": "+T("Billed")+" ₹"+inr(x.tb)+" · "+T("Paid")+" ₹"+inr(x.tp));L.push("*"+b[0]+(x.bal>0.5||x.bal<-0.5?" "+b[1]:"")+"*");return L.join("\n");}
+window.MBSTMT={rows:stRows,text:stText,pages:stPages,ledger:function(){return ledger();}};
 /* ===== one receipt ===== */
 function payById(id){for(var i=0;i<PAYS.length;i++)if(PAYS[i].id===id)return PAYS[i];return null;}
 function vRcpt(v){var p=payById(v.id);if(!p)return head(T("Payment receipt"),v.id)+'<div class="c5empty">—</div>';var src="";try{src=payCanvas(p).toDataURL("image/png");}catch(e){}
@@ -4108,11 +4146,11 @@ function printPays(L,msg){if(NATIVE){var out=[];L.forEach(function(p){out=out.co
 function weekStart(){var n=istNow(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function vBp(v){var tb=UI.btab||"ready",nw=waitingBores().length,h='';
   h+='<div class="c5tabs three">'+[["ready",T("Ready for billing")+" ("+nw+")"],["billed",T("Billed bores")],["pays",T("Payments")]].map(function(x){return '<button type="button" data-bt="'+x[0]+'" class="'+(tb===x[0]?"on":"")+'">'+E(x[1])+'</button>';}).join('')+'</div>';
-  if(tb==="ready"){h+=srch("br")+fchips("br");CUR55={list:function(){var L=waitingBores().filter(function(l){return hit("br",l.cust,l.phone,l.vil,l.id);}).sort(function(a,b){return (a.date+a.id)<(b.date+b.id)?-1:1;});
+  if(tb==="ready"){h+=fchips("br")+srch("br");CUR55={list:function(){var L=waitingBores().filter(function(l){return hit("br",l.cust,l.phone,l.vil,l.id);}).sort(function(a,b){return (a.date+a.id)<(b.date+b.id)?-1:1;});
       return (L.map(function(l){var n=days(l.date)||0,old=n>2;return '<div class="c5rdy'+(old?" old":"")+'"><div class="l" data-bore="'+E(l.id)+'"><b>'+E(l.cust||"—")+'</b><span class="ph">'+E([l.phone,l.vil].filter(Boolean).join(" · "))+'</span><b class="id">'+E(l.id)+'</b><span>'+E(logLine(l))+'</span><span class="ag'+(old?" o":"")+'">'+E(T("drilled"))+' '+E(ago(l.date))+'</span></div><button type="button" class="c5b bl" data-mk="'+E(l.id)+'">'+E(T("Make bill"))+'</button></div>';}).join('')||'<div class="c5empty">'+E(T("No bores waiting."))+'</div>')
         +'<div class="c5hint">'+E(T("Bores appear here when the rig taps Finish."))+' '+(BLAT?"· "+E(BLAT):"")+'</div><button type="button" class="c5b wh wide" data-act="blref">'+E(T("⤓ Refresh"))+'</button>';}};
     return h+'<div id="c5L">'+CUR55.list()+'</div>'+oldLinks();}
-  if(tb==="billed"){var sh=UI.bshow||"all";h+=srch("bb")+fchips("bb")+'<div class="c5f so"><span>'+E(T("Show:"))+'</span>'+[["all","All"],["due","With dues"],["paid","Fully paid"],["month","This month"]].map(function(x){return '<button type="button" data-bsh="'+x[0]+'" class="'+(sh===x[0]?"on":"")+'">'+E(T(x[1]))+'</button>';}).join('')+'</div>';
+  if(tb==="billed"){var sh=UI.bshow||"all";h+=fchips("bb")+srch("bb")+'<div class="c5f so"><span>'+E(T("Show:"))+'</span>'+[["all","All"],["due","With dues"],["paid","Fully paid"],["month","This month"]].map(function(x){return '<button type="button" data-bsh="'+x[0]+'" class="'+(sh===x[0]?"on":"")+'">'+E(T(x[1]))+'</button>';}).join('')+'</div>';
     CUR55={list:function(){var D={},Lg=ledger();Lg.forEach(function(c){c.A.list.forEach(function(r){D[r.b.id]={r:r,c:c};});});var m=today().slice(0,7);
       var L=H.filter(function(b){var x=D[b.id],cp=custOf(b),due=x?x.r.due:+b.total||0;if(sh==="due"&&!(due>0.5))return false;if(sh==="paid"&&due>0.5)return false;if(sh==="month"&&String(b.date).slice(0,7)!==m)return false;return hit("bb",cp.name,cp.phone,b.village||(x&&x.c.village),b.id+" "+billNo(b));})
         .sort(function(a,b){return (a.date+a.id)<(b.date+b.id)?1:-1;});
@@ -4120,7 +4158,7 @@ function vBp(v){var tb=UI.btab||"ready",nw=waitingBores().length,h='';
         +'<div class="c5hint">'+E(T("Tap a bill to open the itemized bill."))+'</div>';}};
     return h+'<div id="c5L">'+CUR55.list()+'</div>'+oldLinks();}
   var ws=weekStart(),wk=PAYS.filter(function(p){return p.date>=ws&&p.mode!=="Settle";}),wt=0,wc=0,wu=0;wk.forEach(function(p){var a=+p.amount||0;wt+=a;if(p.mode==="Cash")wc+=a;else if(p.mode==="UPI")wu+=a;});
-  h+=srch("bpy")+fchips("bpy")+'<div class="c5tot gn"><div><span>'+E(T("This week"))+'</span><b>'+R(wt)+'</b></div><div class="r"><span>'+E(T("Cash"))+' '+R(wc)+'</span><span>UPI '+R(wu)+'</span></div></div>';
+  h+=fchips("bpy")+srch("bpy")+'<div class="c5tot gn"><div><span>'+E(T("This week"))+'</span><b>'+R(wt)+'</b></div><div class="r"><span>'+E(T("Cash"))+' '+R(wc)+'</span><span>UPI '+R(wu)+'</span></div></div>';
   CUR55={list:function(){var VM={};CUSTS.forEach(function(c){VM[c.k]=c.village||"";});var L=PAYS.filter(function(p){return hit("bpy",p.custName,p.custPhone,p.village||VM[ckey(p.custName,p.custPhone)],p.id+" "+(p.boreId||""));}).sort(function(a,b){return (a.date+(a.saved||""))<(b.date+(b.saved||""))?1:-1;});
     return (L.slice(0,400).map(function(p){return '<div class="c5py" data-rc="'+E(p.id)+'"><div class="l"><b>'+E(dS(p.date))+' '+E(p.custName||"—")+(p.village?' – '+E(p.village):'')+'</b><span>'+E([pmLabel(p.mode),p.boreId?sid(p.boreId):p.mode==="Settle"?T("Discount"):T("advance"),p.id].join(" · "))+'</span></div><div class="r"><b class="g">'+R(p.amount)+'</b><small>'+E(T("Receipt"))+' ›</small></div></div>';}).join('')||'<div class="c5empty">'+E(T("No payments yet"))+'</div>');}};
   return h+'<div id="c5L">'+CUR55.list()+'</div>'+oldLinks()+'<div class="c5bar"><button type="button" class="c5b gr" data-act="newpay">'+E(T("+ Take payment"))+'</button></div>';}
@@ -4226,6 +4264,11 @@ root.addEventListener("click",function(e){var t=e.target,b=t.closest?t.closest("
     case "dupopen":CF=null;var dk=A("data-k");ST.pop();push({v:"cust",k:dk,tab:"all"});return;
     case "cedit":push({v:"cform",k:v.k,ret:"cust"});return;
     case "cwo":{var c1=cOne(v.k);if(!c1)return;try{localStorage.setItem("mb_wo_prefill",JSON.stringify({name:c1.name==="—"?"":c1.name,phone:c1.phone||"",vil:c1.village||"",type:c1.type==="Agent"?"Agent":"Direct",ck:c1.k,src:"from customer page"}));}catch(x){}location.href="workorders.html#new";return;}
+    case "stprint":push({v:"stmt",k:v.k});return;
+    case "stprint2":{var cs1=cOne(v.k);if(cs1)printPages(stPages(cs1));return;}
+    case "stpdf":{var cs2=cOne(v.k);if(cs2){toast55(T("Making PDF…"));setTimeout(function(){sharePdfBytes(makePdf(stPages(cs2),false),pdfName(T("Statement")+" "+cs2.name+" "+dmy(today())));},50);}return;}
+    case "stwa":{var cs3=cOne(v.k);if(cs3)wa(cs3.phone,stText(cs3));return;}
+    case "cimp":{var cf=window.__custImp;if(!cf||!window.MBIMP)return;var cf2={};for(var kk in cf)cf2[kk]=cf[kk];cf2.add=function(L2,nt){var r=cf.add(L2,nt);setTimeout(function(){try{draw();}catch(x){}},60);return r;};window.MBIMP.open(cf2);return;}
     case "cest":{var c2=cOne(v.k);if(!c2)return;window.__e100new=1;try{window.ESTOPEN();var g=function(id,val){var el=document.getElementById(id);if(el&&val){el.value=val;try{el.dispatchEvent(new Event("input",{bubbles:true}));}catch(x){}}};g("eName",c2.name==="—"?"":c2.name);g("ePhone",c2.phone);g("eVil",c2.village);}catch(x){toast55("⚠ "+(x&&x.message||x));}return;}
     case "cpay":push({v:"pay",k:v.k});return;
     case "allpays":push({v:"pays",k:v.k,f:"all"});return;
@@ -4277,7 +4320,7 @@ var css=document.createElement("style");css.textContent=
 ".c5tot .r{text-align:right}.c5tot .r span{color:#455A64;font-weight:600}.c5tot .r b{font-size:20px}.c5tot.gn{background:#E8F5E9}.c5tot.gn>div:first-child span,.c5tot.gn>div:first-child b{color:#2E7D32}"+
 ".c5vrow{background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(13,71,161,.12);cursor:pointer}.c5vrow .t{display:flex;justify-content:space-between;gap:8px;font-size:17px}.c5vrow .s{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#546E7A;margin:3px 0 6px}"+
 ".c5vrow .bar{height:8px;border-radius:4px;background:#FFEBEE;overflow:hidden}.c5vrow .bar i{display:block;height:100%;background:#E57373;border-radius:4px}"+
-".c5bar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr;gap:10px;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(207,229,250,0),#CFE5FA 30%)}.c5bar.two{grid-template-columns:1fr 1fr}.c5bar.three{grid-template-columns:1fr 1fr 1fr}"+
+".c5bar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr;gap:10px;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(207,229,250,0),#CFE5FA 30%)}.c5bar.two{grid-template-columns:1fr 1fr}.c5stm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-2px 0 4px}.c5stm .c5b{min-height:48px;font-size:14px;line-height:1.2;white-space:normal;padding:6px 8px;min-width:0;overflow-wrap:anywhere}.c5stl{text-align:center;margin:0 0 10px}.c5stv{padding:10px 8px}.c5stv .sh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;color:#0D2A4A}.c5stv .sh b{font-size:16px;color:#1B4D42}.c5stv .sh span{font-size:13px}.c5stv table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11.5px;line-height:1.25}.c5stv col.ci{width:27%}.c5stv col.cd{width:28%}.c5stv col.cn{width:15%}.c5stv th{background:#1B4D42;color:#fff;font-weight:800;padding:4px 3px;text-align:left;overflow-wrap:anywhere;font-size:10.5px}.c5stv td{padding:4px 3px;border-bottom:1px solid #E0E7E4;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}.c5stv td.i{font-size:10.5px;color:#37474F}.c5stv .n{text-align:right}.c5stv td.n{white-space:nowrap;font-variant-numeric:tabular-nums}.c5stv .lk{font-size:10.5px;color:#607D8B;margin-top:6px}.c5stv td.bl{color:#1565C0}.c5stv td.gr{color:#2E7D32}.c5stv tbody tr:nth-child(even){background:#F5F8F7}.c5stv tfoot td{font-weight:800;border-top:2px solid #1B4D42;border-bottom:0}.c5stv .bal{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:10px 12px;border-radius:10px;font-weight:800;font-size:15px}.c5stv .bal b{font-size:18px}.c5stl .c5lnk{font-size:14px}.c5bar.three{grid-template-columns:1fr 1fr 1fr}"+
 ".c5card{background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(13,71,161,.12)}.c5pk{display:flex;align-items:center;gap:12px}.c5pk .c5b{flex:1}.c5avb{flex:none;width:56px;height:56px;border-radius:50%;background:#C8E6C9;color:#2E7D32;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;overflow:hidden}.c5avb img{width:100%;height:100%;object-fit:cover}"+
 ".c5form label{display:block;font-weight:800;font-size:14px;color:#1565C0;margin:10px 0 4px}.c5form label i{color:#C62828;font-style:normal}.c5form label.bad{color:#C62828}.c5form input{width:100%;min-height:46px;padding:8px 12px;border:2px solid #1E88E5;border-radius:12px;font-size:17px;background:#fff;color:#0D2A4A}"+
 ".c5form input.big{font-size:24px;font-weight:800;letter-spacing:1px}.c5form input.bad{border-color:#E53935;background:#FFEBEE}.c5form input.warn{border-color:#EF6C00}.c5form input.vil{border-color:#EF6C00}.c5m{font-size:12px;color:#607D8B;margin-top:3px}.c5m.bad{color:#C62828;font-weight:700}.c5m.ok{color:#2E7D32;font-weight:800}"+
@@ -4352,6 +4395,35 @@ start();
 window.addEventListener("pageshow",function(ev){if(ev&&ev.persisted&&ON)draw();});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&ON&&top().v!=="cform"&&top().v!=="pay")draw();});
 })();}catch(e){try{console.log("c55",e);}catch(_){}}
+
+
+/* ===== 31-Dec-2026 (MB Office 5.6 vc48): ADVANCE TAKEN ON A WORK ORDER = a payment for that customer (advance, no bore).
+   Payment ID = "PAY-" + work order ID and the work order ID goes in the new last column "Work Order ID", so every phone makes the
+   same row and the Sheet keeps one row (the script matches on Payment ID). Old work orders that already have an advance are caught up
+   the same way. A changed advance updates that one payment; nothing is ever deleted. ===== */
+try{(function(){
+function wos(){try{var L=JSON.parse(localStorage.getItem("mb_wo")||"[]");return Array.isArray(L)?L:[];}catch(e){return [];}}
+function num(v){return Math.round((parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""))||0)*100)/100;}
+function woAdvSync(){var ch=0,q=[];
+  wos().forEach(function(w){if(!w||!w.id)return;var a=num(w.adv),id="PAY-"+w.id,p=null;
+    for(var i=0;i<PAYS.length;i++){if(PAYS[i].id===id){p=PAYS[i];break;}}
+    if(!p){if(!(a>0))return;
+      p={id:id,date:String(w.created||"").slice(0,10)||today(),custName:w.name||"",custPhone:w.phone||"",village:w.vil||"",boreId:"",mode:"Cash",item:"",qty:"",amount:a,ref:"",
+         note:"Advance on work order "+w.id,saved:istIso(),rig:"",wo:w.id,woAdv:a};
+      PAYS.push(p);q.push([id,false]);ch++;return;}
+    if(!p.wo)p.wo=w.id;
+    if(p.woAdv==null)p.woAdv=num(p.amount);
+    if(Math.abs(a-p.woAdv)>0.004){p.amount=a;p.woAdv=a;p.saved=istIso();q.push([p.id,true]);ch++;}});
+  if(ch){savePays();q.forEach(function(x){try{queuePay(x[0],x[1]);}catch(e){}});try{seedCusts();}catch(e){}try{fillCustList();}catch(e){}
+    try{if(window.C55&&window.C55.state().ON)window.C55.draw();}catch(e){}}
+  return ch;}
+window.MBWOADV=woAdvSync;woAdvSync.list=function(){return PAYS.filter(function(p){return !!p.wo;});};woAdvSync.csv=function(L){return payCsv(L);};
+try{woAdvSync();}catch(e){}
+setTimeout(function(){try{woAdvSync();}catch(e){}},1500);
+window.addEventListener("storage",function(e){if(!e||!e.key||e.key==="mb_wo"||e.key==="mbPayments")setTimeout(function(){try{woAdvSync();}catch(x){}},200);});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){try{woAdvSync();}catch(x){}},300);});
+window.addEventListener("pageshow",function(){setTimeout(function(){try{woAdvSync();}catch(x){}},300);});
+})();}catch(e){try{console.log("woadv56",e);}catch(_){}}
 
 
 window.__APPOK=1;
@@ -4456,7 +4528,7 @@ function syncNow(gap){sendNow();setTimeout(function(){autoDown(gap);},800);}
 Object.assign(LKTA,{'Pull to refresh':'புதுப்பிக்க இழுக்கவும்','Release to refresh':'புதுப்பிக்க விடுங்கள்','Loading from the Google Sheet…':'கூகுள் ஷீட்டிலிருந்து ஏற்றுகிறது…','No internet – showing what is on this phone':'இணையம் இல்லை – இந்த போனில் உள்ளதைக் காட்டுகிறது'});
 function box(){if(!ind){ind=document.createElement('div');ind.id='mbPtr';ind.style.cssText='position:fixed;left:50%;top:0;transform:translate(-50%,-70px);z-index:99;background:var(--card,#fff);color:var(--tx,#111);border:1px solid var(--bd,#ccc);border-radius:20px;padding:8px 16px;font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .15s;white-space:nowrap;pointer-events:none';document.body.appendChild(ind);}return ind;}
 function hide(){if(ind)ind.style.transform='translate(-50%,-70px)';}
-function atTop(){return (window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0)<=0;}
+function atTop(){if(window.MBPTR56)return false;return (window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0)<=0;}
 function inScroller(t){try{for(var n=t;n&&n!==document.body;n=n.parentNode){if(n.scrollTop>0)return true;}}catch(e){}return false;}
 document.addEventListener('touchstart',function(e){y0=null;if(!atTop()||!e.touches||e.touches.length!==1||inScroller(e.target))return;y0=e.touches[0].clientY;dy=0;},{passive:true});
 document.addEventListener('touchmove',function(e){if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=10||!atTop()){hide();return;}lkTA();var x=box(),d=Math.min(dy,TH*1.6);
@@ -4629,6 +4701,27 @@ function bnStart(){var NM={bill:['Bills and Payments','బిల్లులు 
   lang:function(n){LGK.forEach(function(k){try{localStorage.setItem(k,n);}catch(x){}});try{if(window.parent&&window.parent!==window)window.parent.location.reload();}catch(x){}location.reload();},
   pend:function(){return window.MBPEND?window.MBPEND():0;},sync:function(){if(window.MBSYNC)window.MBSYNC();},navs:['nav']});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+/* 31-Dec-2026 (5.6, v48): search boxes no longer cover the filter buttons.
+   The 🎤 wrapper (span.mbvsW) was picked up by page rules such as ".c5s span{position:absolute}" and floated over the rows around it.
+   Keep the wrapper in normal flow, the 🎤 inside the box at the right, and move any ✕ clear button / ⌕ icon out of the 🎤's way. */
+(function(){
+var st=document.createElement('style');st.id='mbvsFix56';
+st.textContent='span.mbvsW,.mbvsW{position:relative!important;display:block!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;inset:auto!important;float:none!important;width:100%!important;max-width:100%;height:auto!important;transform:none!important;font-size:inherit!important;font-weight:inherit!important;color:inherit!important;line-height:normal!important;z-index:auto!important;pointer-events:auto!important}'
+ +'.mbvsW>input{display:block;width:100%!important;max-width:100%;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important;padding-right:48px!important;padding-inline-end:48px!important}'
+ +'.mbvsW>button.mbvsB{position:absolute!important;right:5px!important;left:auto!important;top:50%!important;bottom:auto!important;margin:0!important}'
+ +'.mbvsW>button.mbvsB{width:38px;height:38px;min-height:0;min-width:0;padding:0;border:0;border-radius:50%;background:#e8f0fe;font-size:19px;line-height:38px;box-shadow:none;color:inherit}.mbvsW>button.mbvsB.rec{background:#fdd}'
+ +'.mbvsW.mbvsX>input{padding-right:84px!important;padding-inline-end:84px!important}'
+ +'.mbvsX~button,.mbvsX~.qx{right:46px!important;left:auto!important;inset-inline-end:46px!important;inset-inline-start:auto!important;z-index:3}'
+ +'.mbvsI{display:none!important}';
+(document.head||document.documentElement).appendChild(st);
+function fit(){try{[].forEach.call(document.querySelectorAll('.mbvsW'),function(w){var p=w.parentNode;if(!p)return;
+  [].forEach.call(p.children,function(c){if(c===w||c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='DATALIST')return;var cs=getComputedStyle(c);if(cs.position!=='absolute')return;
+    if(c.tagName==='BUTTON'||c.classList.contains('qx'))w.classList.add('mbvsX');      // ✕ clear: sits just left of the 🎤
+    else if(!c.querySelector('button,input,select,a'))c.classList.add('mbvsI');});});}catch(e){}}   // ⌕ icon: the 🎤 takes its place
+var t=0;function soon(){clearTimeout(t);t=setTimeout(fit,30);}
+try{new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true});}catch(e){setInterval(fit,1500);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',soon);else soon();
 })();
 
 /* 27-Dec-2026 VOICE SEARCH (MBVS): 🎤 button in every search box. Shared by MB Office pages and Bore Log.
@@ -4851,14 +4944,16 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(m){return
 function d10(p){return String(p||'').replace(/\D/g,'').slice(-10);}
 function fmt(p){var d=d10(p);return d.length===10?d.slice(0,5)+' '+d.slice(5):String(p||'');}
 function te(){return String(document.documentElement.lang||'').toLowerCase().indexOf('te')===0;}
-var TT={'Import contacts':'కాంటాక్ట్స్ తెచ్చు','contacts on this phone':'ఈ ఫోన్‌లో కాంటాక్ట్స్','Search name or number':'పేరు లేదా నంబర్ వెతకండి',
+var TT={'Select all':'అన్నీ టిక్ చేయి','Clear all':'అన్నీ తీసివేయి','Import selected':'ఎంచుకున్నవి తెచ్చు','Import contacts':'కాంటాక్ట్స్ తెచ్చు','contacts on this phone':'ఈ ఫోన్‌లో కాంటాక్ట్స్','Search name or number':'పేరు లేదా నంబర్ వెతకండి',
  'New only':'కొత్తవి మాత్రమే','All':'అన్నీ','Ticked':'టిక్ చేసినవి','Reading contacts…':'కాంటాక్ట్స్ చదువుతోంది…','Close':'మూసివేయి',
  'Already a customer':'ఇప్పటికే కస్టమర్','Already a vendor':'ఇప్పటికే వెండర్','Already an employee':'ఇప్పటికే ఉద్యోగి',
  'customers':'కస్టమర్లు','vendors':'వెండర్లు','employees':'ఉద్యోగులు','added':'చేర్చబడ్డారు','No contacts found.':'కాంటాక్ట్స్ లేవు.',
  'Type to search the other contacts':'మిగతా కాంటాక్ట్స్ కోసం టైప్ చేయండి',
  'Contacts permission is off. Allow it: phone Settings → Apps → MB Office → Permissions → Contacts.':'కాంటాక్ట్స్ అనుమతి లేదు. ఫోన్ Settings → Apps → MB Office → Permissions → Contacts లో అనుమతించండి.',
  'Nothing ticked':'ఏదీ టిక్ చేయలేదు','only on this phone':'ఈ ఫోన్‌లో మాత్రమే'};
-function T(x){return te()&&TT[x]?TT[x]:x;}
+var TA={'Select all':'அனைத்தையும் தேர்வு','Clear all':'அனைத்தையும் நீக்கு','Import selected':'தேர்ந்தவற்றை சேர்','Import contacts':'தொடர்புகளை எடு','New only':'புதியவை மட்டும்','All':'அனைத்தும்','Ticked':'டிக் செய்தவை','Close':'மூடு','Search name or number':'பெயர் அல்லது எண் தேடு','Already a customer':'ஏற்கனவே வாடிக்கையாளர்','contacts on this phone':'இந்த போனில் உள்ள தொடர்புகள்','No contacts found.':'தொடர்புகள் இல்லை.','Reading contacts…':'தொடர்புகளைப் படிக்கிறது…','customers':'வாடிக்கையாளர்கள்','added':'சேர்க்கப்பட்டனர்'};
+function ta(){return String(document.documentElement.lang||'').toLowerCase().indexOf('ta')===0;}
+function T(x){return te()&&TT[x]?TT[x]:ta()&&TA[x]?TA[x]:x;}
 var CFG=null,ALL=[],TICK={},MODE='new',Q='',BOX=null,WAIT=false;
 function css(){if(document.getElementById('imp53css'))return;var st=document.createElement('style');st.id='imp53css';st.textContent=
  '.imp53b{background:linear-gradient(#66BB6A,#2E7D32)!important;color:#fff!important;border:0!important;margin-inline-start:6px}'+
@@ -4866,7 +4961,7 @@ function css(){if(document.getElementById('imp53css'))return;var st=document.cre
  '#imp53 .ih{background:linear-gradient(#64B5F6,#1565C0);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}#imp53 .ih b{font-size:21px;display:block}#imp53 .ih small{opacity:.9}'+
  '#imp53 .ih button{margin-inline-start:auto;border:2px solid #fff;background:transparent;color:#fff;border-radius:20px;padding:6px 12px;font-weight:800;font-family:inherit;font-size:15px}'+
  '#imp53 .is{padding:10px 12px 0}#imp53 .is input{width:100%;box-sizing:border-box;font-size:17px;padding:11px 12px;border:2px solid #90A4AE;border-radius:12px}'+
- '#imp53 .ic{display:flex;gap:8px;padding:8px 12px}#imp53 .ic button{border:2px solid #6A1B9A;background:#fff;color:#6A1B9A;border-radius:20px;padding:7px 14px;font-weight:800;font-family:inherit;font-size:15px}#imp53 .ic button.on{background:#6A1B9A;color:#fff}'+
+ '#imp53 .ic{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px}#imp53 .ic button.sa{margin-left:auto;border-color:#2E7D32;color:#2E7D32}#imp53 .ic button{border:2px solid #6A1B9A;background:#fff;color:#6A1B9A;border-radius:20px;padding:7px 14px;font-weight:800;font-family:inherit;font-size:15px}#imp53 .ic button.on{background:#6A1B9A;color:#fff}'+
  '#imp53 .il{flex:1;overflow:auto;padding:0 12px 10px}#imp53 .ir{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.12);width:100%;border:0;text-align:start;font-family:inherit}'+
  '#imp53 .ir.on{background:#F1F8E9}#imp53 .ir .k{width:28px;height:28px;flex:none;border:2px solid #90A4AE;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}#imp53 .ir.on .k{background:#43A047;border-color:#43A047}'+
  '#imp53 .ir .n{flex:1;min-width:0}#imp53 .ir .n b{display:block;font-size:17px;color:#0D2B4E}#imp53 .ir .n small{color:#455A64;font-size:14px}#imp53 .ir.x{background:#ECEFF1;opacity:.75}#imp53 .ir.x .k{border:0;color:#78909C}#imp53 .ir .al{font-size:12px;color:#1565C0;white-space:nowrap}'+
@@ -4884,9 +4979,9 @@ function draw(){if(!BOX)return;var L=rows(),n=nTick(),h='';
   else{L.slice(0,400).forEach(function(c){var t=!!TICK[c.d];h+='<button type="button" class="ir'+(c.ex?' x':t?' on':'')+'" data-d="'+esc(c.d)+'"><span class="k">✓</span><span class="n"><b>'+esc(c.name||fmt(c.ph))+'</b><small>'+esc(fmt(c.ph))+'</small></span>'+(c.ex?'<span class="al">'+esc(T(CFG.already))+'</span>':'')+'</button>';});
     if(L.length>400)h+='<div class="im">'+esc(T('Type to search the other contacts'))+' ('+(L.length-400)+')</div>';}
   BOX.querySelector('.il').innerHTML=h;
-  BOX.querySelector('.ic').innerHTML=[['new','New only'],['all','All'],['tick','Ticked']].map(function(x){return '<button type="button" data-m="'+x[0]+'" class="'+(MODE===x[0]?'on':'')+'">'+esc(T(x[1]))+(x[0]==='tick'?' ('+n+')':'')+'</button>';}).join('');
+  BOX.querySelector('.ic').innerHTML=[['new','New only'],['all','All'],['tick','Ticked']].map(function(x){return '<button type="button" data-m="'+x[0]+'" class="'+(MODE===x[0]?'on':'')+'">'+esc(T(x[1]))+(x[0]==='tick'?' ('+n+')':'')+'</button>';}).join('')+(function(){var F=L.filter(function(c){return !c.ex;}),all=F.length&&F.every(function(c){return TICK[c.d];});return F.length?'<button type="button" data-sa="'+(all?'0':'1')+'" class="sa">'+(all?'☐ '+esc(T('Clear all')):'☑ '+esc(T('Select all')))+' ('+F.length+')</button>':'';})();
   BOX.querySelector('.ihs').textContent=ALL.length+' '+T('contacts on this phone');
-  var b=BOX.querySelector('#imp53Add');b.textContent='ADD '+n+' '+T(CFG.plural);b.disabled=!n;}
+  var b=BOX.querySelector('#imp53Add');b.textContent='⤓ '+T('Import selected')+' ('+n+')';b.disabled=!n;}
 function close(){if(BOX){BOX.remove();BOX=null;}window.onContactsList=null;try{document.body.style.overflow='';}catch(e){}}
 function load(list){WAIT=false;if(!BOX)return;
   if(list&&!Array.isArray(list)&&list.error){BOX.__err=T('Contacts permission is off. Allow it: phone Settings → Apps → MB Office → Permissions → Contacts.');draw();return;}
@@ -4901,6 +4996,7 @@ function open(cfg){if(!bridge())return false;close();css();CFG=cfg;TICK={};MODE=
   document.body.appendChild(BOX);try{document.body.style.overflow='hidden';}catch(e){}
   BOX.addEventListener('click',function(e){var t=e.target;
     if(t.closest('#imp53X')){close();return;}
+    var sa=t.closest('[data-sa]');if(sa){var on1=sa.getAttribute('data-sa')==='1';rows().forEach(function(c){if(!c.ex){if(on1)TICK[c.d]=true;else delete TICK[c.d];}});draw();return;}
     var m=t.closest('[data-m]');if(m){MODE=m.getAttribute('data-m');draw();return;}
     var r=t.closest('.ir[data-d]');if(r){var c=ALL.filter(function(x){return x.d===r.getAttribute('data-d');})[0];if(!c||c.ex)return;TICK[c.d]=!TICK[c.d];draw();return;}
     if(t.closest('#imp53Add')){var L=ALL.filter(function(c){return TICK[c.d]&&!c.ex;});if(!L.length)return;
@@ -4926,6 +5022,44 @@ function also(kind,phone){var d=d10(phone),out=[];if(d.length!==10)return out;
   [['cust','customer'],['ven','vendor'],['emp','employee']].forEach(function(k){if(k[0]===kind)return;var m={};try{m=JSON.parse(localStorage.getItem('mb_phidx_'+k[0])||'{}')||{};}catch(e){}if(m[d])out.push({kind:k[1],name:m[d]});});return out;}
 function alsoText(kind,phone){var L=also(kind,phone);return L.map(function(x){return (te()?({customer:'ఈ నంబర్ కస్టమర్ కూడా',vendor:'ఈ నంబర్ వెండర్ కూడా',employee:'ఈ నంబర్ ఉద్యోగి కూడా'})[x.kind]:'This number is also a '+x.kind)+': '+x.name;}).join(' · ');}
 window.MBIMP={on:on,bridge:bridge,open:open,close:close,button:button,refresh:refresh,phoneName:phoneName,setIndex:setIndex,also:also,alsoText:alsoText,d10:d10};
+})();}catch(e){}
+
+/* 31-Dec-2026 (MB Office 5.6 vc48 / Bore Log 4.2 vc128): PULL DOWN HARD AT THE TOP = SYNC WITH THE GOOGLE SHEET (MBPTR56).
+   Same as the ⟳ button: sends anything waiting, then fetches the latest. A small "Syncing…" pill shows at the top, then the result.
+   The older pull-down (24-Dec) is switched off where this one runs (its atTop() answers false when window.MBPTR56 is set). */
+try{(function(){
+if(window.MBPTR56)return;window.MBPTR56=1;
+var TH=120,y0=null,x0=0,dy=0,ind=null,busy=0;
+function L(en,te,ta){var l=String(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0?te:l.indexOf('ta')===0?ta:en;}
+function top0(){return (window.pageYOffset||document.documentElement.scrollTop||(document.body&&document.body.scrollTop)||0)<=0;}
+function blocked(t){try{if(document.body&&document.body.style.overflow==='hidden')return true;}catch(e){}
+  for(var n=t;n&&n.nodeType===1&&n!==document.body;n=n.parentNode){if(n.scrollTop>0)return true;var g=n.tagName;if(g==='TEXTAREA'||g==='SELECT'||g==='CANVAS'||(g==='INPUT'&&n.type==='range'))return true;
+    if(n.id==='imp53'||n.id==='wSh'||n.classList&&(n.classList.contains('sheet')||n.classList.contains('modal')))return true;}
+  return false;}
+function box(){if(!ind){ind=document.createElement('div');ind.id='mbPtr56';ind.setAttribute('role','status');ind.setAttribute('aria-live','polite');
+    ind.style.cssText='position:fixed;left:50%;top:6px;transform:translate(-50%,-90px);z-index:2147483000;background:#1A1A1A;color:#fff;border-radius:20px;padding:8px 16px;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);transition:transform .15s;white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis';
+    (document.body||document.documentElement).appendChild(ind);}return ind;}
+function show(t,y,c){var b=box();b.textContent=t;b.style.background=c||'#1A1A1A';b.style.transform='translate(-50%,'+Math.round(y)+'px)';}
+function hide(){if(ind)ind.style.transform='translate(-50%,-90px)';}
+function st(){var s=document.getElementById('mbBnS');return s?{c:String(s.className||''),t:String(s.lastChild&&s.lastChild.textContent||'').trim()}:null;}
+function spin(){var r=document.getElementById('mbBnR');return !!(r&&r.classList.contains('spin'));}
+function finish(){var s=st(),t,c;
+  if(navigator.onLine===false){t='⚠ '+L('No internet – showing what is on this phone','ఇంటర్నెట్ లేదు – ఈ ఫోన్‌లో ఉన్నవి చూపిస్తోంది','இணையம் இல்லை – இந்த போனில் உள்ளவை');c='#B3261E';}
+  else if(s&&/\b(wait|off)\b/.test(s.c)){t='⚠ '+s.t;c='#A16207';}
+  else{t='✓ '+(s&&s.t?s.t:L('Synced','సింక్ అయింది','ஒத்திசைந்தது'));c='#2E7D32';}
+  show(t,6,c);setTimeout(function(){hide();busy=0;},2600);}
+function run(){if(busy)return;busy=1;show('⟳ '+L('Syncing…','సింక్ అవుతోంది…','ஒத்திசைக்கிறது…'),6);
+  if(navigator.onLine===false){setTimeout(finish,600);return;}
+  var r=document.getElementById('mbBnR');
+  try{if(r)r.click();else if(window.MBSYNC)window.MBSYNC(1);else{var o=document.getElementById('oSync');if(o)o.click();}}catch(e){}
+  var k=0,iv=setInterval(function(){k++;if((k>=3&&!spin())||k>=40){clearInterval(iv);finish();}},500);}
+document.addEventListener('touchstart',function(e){y0=null;if(busy||!top0()||!e.touches||e.touches.length!==1||blocked(e.target))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;},{passive:true});
+document.addEventListener('touchmove',function(e){if(y0==null||!e.touches||!e.touches.length)return;dy=e.touches[0].clientY-y0;var dx=Math.abs(e.touches[0].clientX-x0);
+  if(dy<=14||dx>dy||!top0()){hide();return;}var d=Math.min(dy,TH*1.5);
+  show(dy>TH?'↻ '+L('Release to sync','వదిలితే సింక్ అవుతుంది','விட்டால் ஒத்திசைக்கும்'):'↓ '+L('Pull down to sync','సింక్ కోసం కిందికి లాగండి','ஒத்திசைக்க கீழே இழுக்கவும்'),d*0.55-48);},{passive:true});
+document.addEventListener('touchend',function(){if(y0==null)return;var ok=dy>TH&&top0();y0=null;dy=0;if(ok)run();else hide();},{passive:true});
+document.addEventListener('touchcancel',function(){y0=null;dy=0;if(!busy)hide();},{passive:true});
+window.MBPTR56RUN=run;
 })();}catch(e){}
 </script>
 </body>

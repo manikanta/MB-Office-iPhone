@@ -126,24 +126,24 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 </div>
 <div id="vSet" class="hidden">
   <button type="button" class="back" id="oBack">‹ <span data-t="Home">Home</span></button>
-  <section class="card"><h2 data-t="Look & sync">Look &amp; sync</h2>
-    <div class="line"><span data-t="Text">Text</span><span class="grp" id="oFs"></span><span class="grp right"><button type="button" class="pri sm" id="oUp" data-t="Upload">Upload</button><button type="button" class="pri sm" id="oDown" data-t="Download">Download</button></span></div>
-    <div class="line"><span data-t="Mode">Mode</span><span class="grp" id="oMode"></span><span class="grp right"><span class="lbl" data-t="Theme">Theme</span><span id="oTheme" class="dots"></span></span></div>
-    <div class="hint" id="oSyncMsg"></div></section>
+  <section class="card"><h2 data-t="Google Sheet connection">Google Sheet connection</h2>
+    <label data-t="Google script link">Google script link</label><div class="fld"><input id="oUrl" autocomplete="off"><em data-t="admin">admin</em></div>
+    <div id="oKeyW"><label data-t="Email key (same as in the Google script)">Email key (same as in the Google script)</label><div class="fld"><input id="oKey" type="password" autocomplete="off"><em data-t="admin">admin</em></div></div>
+    <div class="ok" id="oConn"></div></section>
   <section class="card"><h2 data-t="Admin">Admin</h2>
     <div class="line" id="oAdmRow"><input id="oPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Admin PIN"><button type="button" class="pri" id="oUnlock" data-t="Unlock">Unlock</button><button type="button" id="oLock" data-t="Lock">Lock</button></div>
     <div class="hint" id="oAdmMsg"></div>
     <div class="line"><span data-t="Language">Language</span><span class="grp" id="oLangs"></span></div></section>
-  <section class="card"><h2><span data-t="This phone">This phone</span> <small data-t="(admin)">(admin)</small></h2>
-    <label data-t='Device code (only shown as "saved from")'>Device code (only shown as "saved from")</label><div class="fld"><input id="oDev" maxlength="2" autocapitalize="characters" autocomplete="off"><em data-t="admin">admin</em></div>
-    <label data-t="Rig (for bills without a bore log)">Rig (for bills without a bore log)</label><div class="fld"><select id="oRig"></select><em data-t="admin">admin</em></div>
-    <div class="sub" data-t="Tiles on this phone">Tiles on this phone</div><div class="tog" id="oTog"></div>
-    <div class="hint" id="oPhMsg"></div></section>
   <section class="card" id="oImpCard"><h2 data-t="Phone contacts">Phone contacts</h2>
     <div class="tog"><label><span><b data-t="Import contacts on this phone">Import contacts on this phone</b><br><small data-t="Only this phone shows the button.">Only this phone shows the button.</small></span><span class="switch"><input type="checkbox" id="oImpOn"><i></i></span></label></div>
     <label data-t="This phone name">This phone name</label><input id="oImpName" autocomplete="off" placeholder="Office phone - Manikanta">
     <div class="hint" data-t='Saved with each imported contact ("from contacts – Office phone"). OFF (default) on the other phones – no contacts button at all. Kept only on this phone, never sent to the Google Sheet.'>Saved with each imported contact ("from contacts – Office phone"). OFF (default) on the other phones – no contacts button at all. Kept only on this phone, never sent to the Google Sheet.</div>
     <div class="hint" id="oImpMsg"></div></section>
+  <section class="card"><h2><span data-t="This phone">This phone</span> <small data-t="(admin)">(admin)</small></h2>
+    <label data-t='Device code (only shown as "saved from")'>Device code (only shown as "saved from")</label><div class="fld"><input id="oDev" maxlength="2" autocapitalize="characters" autocomplete="off"><em data-t="admin">admin</em></div>
+    <label data-t="Rig (for bills without a bore log)">Rig (for bills without a bore log)</label><div class="fld"><select id="oRig"></select><em data-t="admin">admin</em></div>
+    <div class="sub" data-t="Tiles on this phone">Tiles on this phone</div><div class="tog" id="oTog"></div>
+    <div class="hint" id="oPhMsg"></div></section>
   <section class="card hidden" id="oRigCard"><h2><span data-t="Rigs">Rigs</span> <small data-t="(owner)">(owner)</small></h2>
     <div id="oRigList"></div>
     <div class="sub" data-t="Add a rig">Add a rig</div>
@@ -151,10 +151,6 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
     <button type="button" class="pri wide" id="oRigAdd" data-t="+ Add rig">+ Add rig</button>
     <div class="hint" data-t="The rig crew types the rig password once in the Bore Log app (⚙ → Rigs) to enter bores for that rig. Rig names cannot be changed or removed later. Changing a password signs that rig's phones out until they type the new one.">The rig crew types the rig password once in the Bore Log app (⚙ → Rigs) to enter bores for that rig. Rig names cannot be changed or removed later. Changing a password signs that rig's phones out until they type the new one.</div>
     <div class="hint" id="oRigMsg"></div></section>
-  <section class="card"><h2 data-t="Google Sheet connection">Google Sheet connection</h2>
-    <label data-t="Google script link">Google script link</label><div class="fld"><input id="oUrl" autocomplete="off"><em data-t="admin">admin</em></div>
-    <div id="oKeyW"><label data-t="Email key (same as in the Google script)">Email key (same as in the Google script)</label><div class="fld"><input id="oKey" type="password" autocomplete="off"><em data-t="admin">admin</em></div></div>
-    <div class="ok" id="oConn"></div></section>
   <section class="card"><h2 data-t="App settings">App settings</h2><div id="oApps"></div></section>
   <section class="card"><h2 data-t="Phone storage & backup">Phone storage &amp; backup</h2><div class="bar"><i id="oStoBar"></i></div><div class="hint" id="oSto"></div>
     <div class="two"><button type="button" class="lite" id="oExport" data-t="Export backup file">Export backup file</button><button type="button" class="lite" id="oRestore" data-t="Restore from Sheet">Restore from Sheet</button></div>
@@ -162,6 +158,10 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
   <section class="card"><h2 data-t="Colour guide · Activity log">Colour guide · Activity log</h2>
     <div class="legend"><span class="red">● <span data-t="Red = due">Red = due</span></span><span class="grn">● <span data-t="Green = paid">Green = paid</span></span><span class="org">● <span data-t="Orange = advance">Orange = advance</span></span><span class="blu">● <span data-t="Blue = bills">Blue = bills</span></span></div>
     <details class="fold"><summary data-t="Activity log (all phones)">Activity log (all phones)</summary><button type="button" class="lite" id="oAct" data-t="Load last 100">Load last 100</button><div id="oActL" class="act"></div></details></section>
+  <section class="card"><h2 data-t="Look & sync">Look &amp; sync</h2>
+    <div class="line"><span data-t="Text">Text</span><span class="grp" id="oFs"></span><span class="grp right"><button type="button" class="pri sm" id="oUp" data-t="Upload">Upload</button><button type="button" class="pri sm" id="oDown" data-t="Download">Download</button></span></div>
+    <div class="line"><span data-t="Mode">Mode</span><span class="grp" id="oMode"></span><span class="grp right"><span class="lbl" data-t="Theme">Theme</span><span id="oTheme" class="dots"></span></span></div>
+    <div class="hint" id="oSyncMsg"></div></section>
 </div>
 <div id="vSub" class="hidden">
   <div class="subhead"><button type="button" class="back" id="oSubBack">‹ <span data-t="Settings">Settings</span></button><span class="grn" id="oSubAdm"></span></div>
@@ -185,6 +185,44 @@ function mbSha256(str){var u=unescape(encodeURIComponent(str)),b=[],i;for(i=0;i<
     H[0]=(H[0]+a)|0;H[1]=(H[1]+c)|0;H[2]=(H[2]+d)|0;H[3]=(H[3]+e)|0;H[4]=(H[4]+f)|0;H[5]=(H[5]+g)|0;H[6]=(H[6]+h)|0;H[7]=(H[7]+k)|0;}
   return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8);}).join('');}
 function mbRigHash(rig,pw){return mbSha256('MB|'+String(rig||'').trim()+'|'+String(pw||'').trim());}
+</script>
+<script>/* 31-Dec-2026 (MB Office 5.6 vc48 / Bore Log 4.2 vc128): PULL DOWN HARD AT THE TOP = SYNC WITH THE GOOGLE SHEET (MBPTR56).
+   Same as the ⟳ button: sends anything waiting, then fetches the latest. A small "Syncing…" pill shows at the top, then the result.
+   The older pull-down (24-Dec) is switched off where this one runs (its atTop() answers false when window.MBPTR56 is set). */
+try{(function(){
+if(window.MBPTR56)return;window.MBPTR56=1;
+var TH=120,y0=null,x0=0,dy=0,ind=null,busy=0;
+function L(en,te,ta){var l=String(document.documentElement.lang||'').toLowerCase();return l.indexOf('te')===0?te:l.indexOf('ta')===0?ta:en;}
+function top0(){return (window.pageYOffset||document.documentElement.scrollTop||(document.body&&document.body.scrollTop)||0)<=0;}
+function blocked(t){try{if(document.body&&document.body.style.overflow==='hidden')return true;}catch(e){}
+  for(var n=t;n&&n.nodeType===1&&n!==document.body;n=n.parentNode){if(n.scrollTop>0)return true;var g=n.tagName;if(g==='TEXTAREA'||g==='SELECT'||g==='CANVAS'||(g==='INPUT'&&n.type==='range'))return true;
+    if(n.id==='imp53'||n.id==='wSh'||n.classList&&(n.classList.contains('sheet')||n.classList.contains('modal')))return true;}
+  return false;}
+function box(){if(!ind){ind=document.createElement('div');ind.id='mbPtr56';ind.setAttribute('role','status');ind.setAttribute('aria-live','polite');
+    ind.style.cssText='position:fixed;left:50%;top:6px;transform:translate(-50%,-90px);z-index:2147483000;background:#1A1A1A;color:#fff;border-radius:20px;padding:8px 16px;font:700 15px/1.3 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);transition:transform .15s;white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis';
+    (document.body||document.documentElement).appendChild(ind);}return ind;}
+function show(t,y,c){var b=box();b.textContent=t;b.style.background=c||'#1A1A1A';b.style.transform='translate(-50%,'+Math.round(y)+'px)';}
+function hide(){if(ind)ind.style.transform='translate(-50%,-90px)';}
+function st(){var s=document.getElementById('mbBnS');return s?{c:String(s.className||''),t:String(s.lastChild&&s.lastChild.textContent||'').trim()}:null;}
+function spin(){var r=document.getElementById('mbBnR');return !!(r&&r.classList.contains('spin'));}
+function finish(){var s=st(),t,c;
+  if(navigator.onLine===false){t='⚠ '+L('No internet – showing what is on this phone','ఇంటర్నెట్ లేదు – ఈ ఫోన్‌లో ఉన్నవి చూపిస్తోంది','இணையம் இல்லை – இந்த போனில் உள்ளவை');c='#B3261E';}
+  else if(s&&/\b(wait|off)\b/.test(s.c)){t='⚠ '+s.t;c='#A16207';}
+  else{t='✓ '+(s&&s.t?s.t:L('Synced','సింక్ అయింది','ஒத்திசைந்தது'));c='#2E7D32';}
+  show(t,6,c);setTimeout(function(){hide();busy=0;},2600);}
+function run(){if(busy)return;busy=1;show('⟳ '+L('Syncing…','సింక్ అవుతోంది…','ஒத்திசைக்கிறது…'),6);
+  if(navigator.onLine===false){setTimeout(finish,600);return;}
+  var r=document.getElementById('mbBnR');
+  try{if(r)r.click();else if(window.MBSYNC)window.MBSYNC(1);else{var o=document.getElementById('oSync');if(o)o.click();}}catch(e){}
+  var k=0,iv=setInterval(function(){k++;if((k>=3&&!spin())||k>=40){clearInterval(iv);finish();}},500);}
+document.addEventListener('touchstart',function(e){y0=null;if(busy||!top0()||!e.touches||e.touches.length!==1||blocked(e.target))return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;},{passive:true});
+document.addEventListener('touchmove',function(e){if(y0==null||!e.touches||!e.touches.length)return;dy=e.touches[0].clientY-y0;var dx=Math.abs(e.touches[0].clientX-x0);
+  if(dy<=14||dx>dy||!top0()){hide();return;}var d=Math.min(dy,TH*1.5);
+  show(dy>TH?'↻ '+L('Release to sync','వదిలితే సింక్ అవుతుంది','விட்டால் ஒத்திசைக்கும்'):'↓ '+L('Pull down to sync','సింక్ కోసం కిందికి లాగండి','ஒத்திசைக்க கீழே இழுக்கவும்'),d*0.55-48);},{passive:true});
+document.addEventListener('touchend',function(){if(y0==null)return;var ok=dy>TH&&top0();y0=null;dy=0;if(ok)run();else hide();},{passive:true});
+document.addEventListener('touchcancel',function(){y0=null;dy=0;if(!busy)hide();},{passive:true});
+window.MBPTR56RUN=run;
+})();}catch(e){}
 </script>
 <script>(function(){'use strict';
 var OVER='5.6 · 31-Dec-2026';
