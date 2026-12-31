@@ -1308,6 +1308,161 @@ $('sBitSave').addEventListener('click',function(){S.bitSizes=$('sBitSizes').valu
 VIEWS.push('tools');TABS.t=[['tools','Bits & Hammers']];TAB.t='tools';
 var LASTL=0;var ra=renderAll;renderAll=function(){ra.apply(this,arguments);if(SEC==='t'){renderTools();if(Date.now()-LASTL>120000){LASTL=Date.now();loadTools(false);}}};
 window.addEventListener('online',function(){setTimeout(sendTools,2000);});setTimeout(sendTools,3000);
+/* ===== 4.2 (31-Dec-2026): HAMMER & BIT FEET CLOCKS (shared by Bore Log and MB Office). No IDs: the bore size decides.
+   6.5 inch bore: drilling feet -> 6.5 hammer + 6.5 bit; casing feet -> 9/10 hammer + 9 or 10 bit (the casing bit chosen in the bore).
+   8 inch bore: drilling feet -> 7.5 hammer + 7.5 bit; casing feet -> 11 hammer + 11 bit. Support casing (clay bit) and filter pipes: not tracked.
+   Failed bore: drilled feet + casing drilling feet still count. One set of 9 clocks per rig; a clock starts at 0 when a new one is loaded
+   (MB Office -> Vendors). Cost per ft = price / life; feet past the life cost 0. Inside try. ===== */
+try{(function(){
+if(window.HB42)return;
+var ITEMS=[{k:'H65',kind:'Hammer',sz:'6.5'},{k:'B65',kind:'Bit',sz:'6.5'},{k:'H75',kind:'Hammer',sz:'7.5'},{k:'B75',kind:'Bit',sz:'7.5'},
+  {k:'H910',kind:'Hammer',sz:'9/10'},{k:'B9',kind:'Bit',sz:'9'},{k:'B10',kind:'Bit',sz:'10'},{k:'H11',kind:'Hammer',sz:'11'},{k:'B11',kind:'Bit',sz:'11'}];
+var BYK={};ITEMS.forEach(function(it){it.name=it.sz+' in '+it.kind;it.tag=it.kind+' '+it.sz;BYK[it.k]=it;});
+function n(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(x)?x:0;}
+function hm(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim());return m?('0'+m[1]).slice(-2)+':'+m[2]:'00:00';}
+function ymd(d){d=String(d||'').trim();var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d);if(m)return m[0];
+  var M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],x=/^(\d{1,2})[-\/ ]([A-Za-z]{3})[a-z]*[-\/ ](\d{4})/.exec(d);
+  if(x&&M.indexOf(x[2].toLowerCase())>=0)return x[3]+'-'+('0'+(M.indexOf(x[2].toLowerCase())+1)).slice(-2)+'-'+('0'+x[1]).slice(-2);
+  var y=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(d);if(y)return y[3]+'-'+('0'+y[2]).slice(-2)+'-'+('0'+y[1]).slice(-2);return d.slice(0,10);}
+function when(x){return ymd(x.date)+' '+hm(x.time);}
+/* item of a load row: "Clock Item" column (e.g. "Hammer 9/10") */
+function itemOf(s){s=String(s||'').trim().toLowerCase();for(var i=0;i<ITEMS.length;i++){if(ITEMS[i].tag.toLowerCase()===s||ITEMS[i].k.toLowerCase()===s)return ITEMS[i].k;}return '';}
+function big(d){return /^\s*8/.test(String(d||''));}
+/* feet a bore adds to each clock. l = {dia, depth, cas, cbs} (cas = casing ft, or casing drilling ft of a failed bore) */
+function feet(l){var o={},d=n(l.depth),c=n(l.cas);if(!String(l.dia||'').trim())return o;
+  if(big(l.dia)){if(d>0){o.H75=d;o.B75=d;}if(c>0){o.H11=c;o.B11=c;}}
+  else{if(d>0){o.H65=d;o.B65=d;}if(c>0){o.H910=c;o[/^\s*10/.test(String(l.cbs||''))?'B10':'B9']=c;}}
+  return o;}
+function life(k,S){S=S||{};var it=BYK[k];return it&&it.kind==='Bit'?(n(S.BitLife)||12000):(n(S.HammerLife)||25000);}
+/* loads: [{id,rig,item,date,time,amt,life,ven,bill}] logs: [{id,rig,date,time,dia,depth,cas,cbs}] */
+function sortL(a){return a.slice().sort(function(x,y){var p=when(x),q=when(y);return p<q?-1:p>q?1:(String(x.id)<String(y.id)?-1:1);});}
+function loadsOf(loads,rig,k){return sortL((loads||[]).filter(function(x){return x.item===k&&String(x.rig||'')===String(rig||'');}));}
+/* every period of one clock: load i runs until load i+1 */
+function periods(loads,logs,rig,k,S){var L=loadsOf(loads,rig,k),B=sortL((logs||[]).filter(function(l){return String(l.rig||'')===String(rig||'');})),out=[];
+  L.forEach(function(ld,i){var a=when(ld),b=i+1<L.length?when(L[i+1]):null,lf=n(ld.life)||life(k,S),pr=n(ld.amt),run=0,bores=[];
+    B.forEach(function(l){var t=when(l);if(t<a||(b&&t>=b))return;var f=n(feet(l)[k]);if(!(f>0))return;var paid=Math.max(0,Math.min(f,lf-run));bores.push({id:l.id,ft:f,paid:paid,past:f-paid,before:run});run+=f;});
+    out.push({load:ld,from:a,to:b,life:lf,price:pr,rate:pr>0&&lf>0?pr/lf:0,run:run,left:lf-run,pct:lf>0?run/lf*100:0,past:Math.max(0,run-lf),bores:bores,real:pr>0&&run>0?pr/run:0,cur:!b});});
+  return out;}
+function clocks(loads,logs,rig,S){return ITEMS.map(function(it){var P=periods(loads,logs,rig,it.k,S),c=P.length?P[P.length-1]:null;
+  return {item:it,k:it.k,cur:c,hist:P.slice(0,-1).reverse(),loaded:!!c,run:c?c.run:0,life:c?c.life:life(it.k,S),rate:c?c.rate:0,price:c?c.price:0};});}
+/* cost lines of one bore: [{k,name,ft,rate,paid,past,cost,noRate}] */
+function boreCost(bore,loads,logs,rig,S){var F=feet(bore),out=[],tot=0;
+  ITEMS.forEach(function(it){var f=n(F[it.k]);if(!(f>0))return;var P=periods(loads,(logs||[]).some(function(x){return x.id===bore.id;})?logs:(logs||[]).concat([bore]),rig,it.k,S),hit=null,b=null;
+    P.forEach(function(p){p.bores.forEach(function(x){if(x.id===bore.id){hit=p;b=x;}});});
+    if(!hit||!b){out.push({k:it.k,name:it.name,ft:f,rate:0,paid:f,past:0,cost:0,noRate:true});return;}
+    var c=b.paid*hit.rate;tot+=c;out.push({k:it.k,name:it.name,ft:f,rate:hit.rate,paid:b.paid,past:b.past,cost:c,noRate:!(hit.rate>0)});});
+  return {lines:out,total:tot};}
+window.HB42={ITEMS:ITEMS,BYK:BYK,feet:feet,life:life,clocks:clocks,periods:periods,boreCost:boreCost,itemOf:itemOf,when:when,ymd:ymd,num:n};
+})();}catch(e){try{console.log('hb42 core: '+e.message);}catch(x){}}
+/* ===== Vendors 3.6 / MB Office 5.6 (31-Dec-2026): HAMMERS & BITS – FEET CLOCKS. Each rig has 9 clocks (hammers 6.5, 7.5, 9/10, 11 and bits
+   6.5, 7.5, 9, 10, 11) that run on the bore log feet by themselves (the bore size decides – no IDs in the bore log). "Load new" puts a new
+   hammer / bit on a rig: item, vendor bill, cost, life (from Settings) and date; its clock starts at 0 and the old one goes to history with
+   its real feet and real cost per foot. Saved as one more row of the Hammers & Bits tab (new "Clock Item" column at the end). ===== */
+(function(){
+if(!window.HB42)return;var H=window.HB42;
+try{Object.assign(TE,{"Feet clocks":"అడుగుల క్లాక్‌లు","Load new":"కొత్తది లోడ్","not loaded yet":"ఇంకా లోడ్ చేయలేదు","Taking off the rig":"రిగ్ నుండి తీసేది","old one":"పాతది",
+ "Ran %1 ft – life %2 ft":"%1 అడుగులు నడిచింది – జీవితం %2 అడుగులు","Real cost: ₹%1 / %2 ft = ₹%3/ft":"నిజ ఖర్చు: ₹%1 / %2 అడుగులు = ₹%3/అడుగు","New one loaded":"కొత్తది లోడ్","clock starts at 0":"క్లాక్ 0 నుండి మొదలు",
+ "Size / item":"సైజు / ఐటమ్","From vendor bill":"వెండర్ బిల్ నుండి","— no bill (opening stock) —":"— బిల్ లేదు (ఓపెనింగ్ స్టాక్) —","Cost ₹":"ఖర్చు ₹","Life (ft)":"జీవితం (అడుగులు)","from Settings":"సెట్టింగ్స్ నుండి",
+ "Loaded on":"లోడ్ చేసిన తేదీ","Rig":"రిగ్","Feet clock: 0 / %1 ft – ₹%2/ft":"అడుగుల క్లాక్: 0 / %1 అడుగులు – ₹%2/అడుగు","Old one moves to history with its real feet and real cost per ft.":"పాతది నిజమైన అడుగులు, అడుగుకు నిజ ఖర్చుతో హిస్టరీకి వెళ్తుంది.",
+ "Back":"వెనుకకు","Save – load on rig":"సేవ్ – రిగ్‌పై లోడ్","Enter the cost":"ఖర్చు ఇవ్వండి","Enter the life in feet":"జీవితం అడుగుల్లో ఇవ్వండి","Loaded – clock starts at 0":"లోడ్ అయింది – క్లాక్ 0 నుండి",
+ "History":"హిస్టరీ","%1 ft left":"%1 అడుగులు మిగిలింది","PAST LIFE +%1 ft – extra feet cost ₹0":"జీవితం దాటింది +%1 అడుగులు – అదనపు అడుగులకు ఖర్చు ₹0","no price":"ధర లేదు",
+ "Bore feet from the Google Sheet":"గూగుల్ షీట్ నుండి బోర్ అడుగులు","Each rig: drilling feet → 6.5 hammer + bit (6.5 inch bore) or 7.5 (8 inch bore); casing feet → 9/10 hammer + 9 or 10 bit, or 11. Support casing (clay bit) is not counted. Feet past the life cost ₹0.":"ప్రతి రిగ్: డ్రిల్లింగ్ అడుగులు → 6.5 హామర్ + బిట్ (6.5 అంగుళాల బోర్) లేదా 7.5 (8 అంగుళాల బోర్); కేసింగ్ అడుగులు → 9/10 హామర్ + 9 లేదా 10 బిట్, లేదా 11. సపోర్ట్ కేసింగ్ (క్లే బిట్) లెక్కలో లేదు. జీవితం దాటిన అడుగులకు ఖర్చు ₹0.",
+ "Hammer":"హామర్","Bit":"బిట్","loaded %1":"లోడ్ %1"});}catch(e){}
+try{Object.assign(TAMIL,{"Feet clocks":"அடி கடிகாரங்கள்","Load new":"புதியது ஏற்று","not loaded yet":"இன்னும் ஏற்றவில்லை","Taking off the rig":"ரிக்கிலிருந்து எடுப்பது","old one":"பழையது",
+ "Ran %1 ft – life %2 ft":"%1 அடி ஓடியது – ஆயுள் %2 அடி","Real cost: ₹%1 / %2 ft = ₹%3/ft":"உண்மை செலவு: ₹%1 / %2 அடி = ₹%3/அடி","New one loaded":"புதியது ஏற்றப்பட்டது","clock starts at 0":"கடிகாரம் 0 இலிருந்து",
+ "Size / item":"அளவு / பொருள்","From vendor bill":"வெண்டர் பில்லிலிருந்து","— no bill (opening stock) —":"— பில் இல்லை (தொடக்க இருப்பு) —","Cost ₹":"செலவு ₹","Life (ft)":"ஆயுள் (அடி)","from Settings":"அமைப்புகளிலிருந்து",
+ "Loaded on":"ஏற்றிய தேதி","Rig":"ரிக்","Feet clock: 0 / %1 ft – ₹%2/ft":"அடி கடிகாரம்: 0 / %1 அடி – ₹%2/அடி","Old one moves to history with its real feet and real cost per ft.":"பழையது உண்மையான அடி மற்றும் அடிக்கு உண்மை செலவுடன் வரலாற்றுக்குச் செல்லும்.",
+ "Back":"பின்செல்","Save – load on rig":"சேமி – ரிக்கில் ஏற்று","Enter the cost":"செலவை உள்ளிடவும்","Enter the life in feet":"ஆயுளை அடியில் உள்ளிடவும்","Loaded – clock starts at 0":"ஏற்றப்பட்டது – கடிகாரம் 0 இலிருந்து",
+ "History":"வரலாறு","%1 ft left":"%1 அடி மீதம்","PAST LIFE +%1 ft – extra feet cost ₹0":"ஆயுள் கடந்தது +%1 அடி – கூடுதல் அடிக்கு செலவு ₹0","no price":"விலை இல்லை",
+ "Bore feet from the Google Sheet":"கூகுள் ஷீட்டிலிருந்து போர் அடிகள்","Each rig: drilling feet → 6.5 hammer + bit (6.5 inch bore) or 7.5 (8 inch bore); casing feet → 9/10 hammer + 9 or 10 bit, or 11. Support casing (clay bit) is not counted. Feet past the life cost ₹0.":"ஒவ்வொரு ரிக்: துளையிடும் அடி → 6.5 ஹேமர் + பிட் (6.5 அங்குல போர்) அல்லது 7.5 (8 அங்குல போர்); கேசிங் அடி → 9/10 ஹேமர் + 9 அல்லது 10 பிட், அல்லது 11. சப்போர்ட் கேசிங் (களிமண் பிட்) கணக்கில் இல்லை. ஆயுள் கடந்த அடிக்கு செலவு ₹0.",
+ "Hammer":"ஹேமர்","Bit":"பிட்","loaded %1":"ஏற்றியது %1"});}catch(e){}
+function Tf(k){var s=T(k);for(var i=1;i<arguments.length;i++)s=s.split('%'+i).join(arguments[i]);return s;}
+function f2(x){return inr(Math.round(x*100)/100);}
+/* the new column + the clock item on every tools row */
+TCOLS.push('Clock Item');
+var ro42=rowOf;rowOf=function(t){var r=ro42(t);var b=H.BYK[t.item];r.push(b?b.tag:'');return r;};
+var fr42=fromRow;fromRow=function(o){var t=fr42(o);t.item=H.itemOf(o['Clock Item']);return t;};
+/* bore feet: kept from every "borelogexport" answer (also the one the Tools screen already asks for) */
+var LK='mb_vendor_bl42',SK='mb_vendor_hblife';
+function store(csv){try{var L=objs(csv).map(function(l){return {id:String(l['Borewell ID']||'').trim(),rig:String(l['Rig']||'').trim(),date:H.ymd(l['Date']),time:l['Finished At']||'',dia:l['Drilling Diameter']||'',depth:num(l['Drilling Depth ft']),cas:num(l['Casing Depth ft']),cbs:l['Casing Bit Size']||''};}).filter(function(l){return l.id;});
+  lsSet(LK,JSON.stringify(L));}catch(e){}}
+var po42=post;post=async function(b){var j=await po42.apply(this,arguments);try{if(b&&b.type==='borelogexport'&&j&&j.ok&&j.logs!=null){store(j.logs);setTimeout(function(){if(SEC==='t')draw();},50);}if(b&&b.type==='borelogsettings'&&j&&j.ok&&j.settings)lsSet(SK,JSON.stringify({BitLife:j.settings.BitLife||'',HammerLife:j.settings.HammerLife||''}));}catch(e){}return j;};
+function logs(){var L=jget(LK,[]),r0=RIGS()[0];return L.map(function(l){return Object.assign({},l,{rig:l.rig||r0});});}
+function loads(){return tl().filter(function(t){return t.item&&t.act==='Loaded';}).map(function(t){return {id:t.id,tid:t.tid,rig:t.rig||t.truck||RIGS()[0],item:t.item,date:t.date,time:t.time,amt:t.amt,life:t.life,ven:t.ven,bill:t.bill};});}
+function life(){return jget(SK,{});}
+var LS=0;function lifePull(){if(Date.now()-LS<600000||!S.mailUrl||!S.mailKey||navigator.onLine===false)return;LS=Date.now();post({key:S.mailKey,type:'borelogsettings'}).catch(function(){});}
+var RIG='',OPEN=null;
+function draw(){var box=$('hb42v');if(!box){var m=$('tlMsg');if(!m)return;box=document.createElement('div');box.id='hb42v';m.parentNode.insertBefore(box,m.nextSibling);}
+  var R=RIGS();if(R.indexOf(RIG)<0)RIG=R[0];var C=H.clocks(loads(),logs(),RIG,life());
+  box.innerHTML='<div class="hvh"><b>⏱ '+esc(T('Feet clocks'))+'</b><span class="seg">'+R.map(function(r){return '<button type="button" data-hvr="'+esc(r)+'" class="'+(r===RIG?'on':'')+'">'+esc(r)+'</button>';}).join('')+'</span></div>'
+   +C.map(function(c){var it=c.item,p=c.cur,nm=it.sz+' in '+T(it.kind);
+     var body=!p?'<div class="hvb"><i style="width:0"></i></div><small>'+esc(T('not loaded yet'))+'</small>'
+       :'<div class="hvb"><i style="width:'+Math.min(100,p.pct).toFixed(1)+'%;background:'+(p.pct>=100?'#C62828':p.pct>=80?'#EF6C00':'#2E7D32')+'"></i></div>'
+        +(p.pct>=100?'<small class="pl">'+esc(Tf('PAST LIFE +%1 ft – extra feet cost ₹0',inr(Math.round(p.past))))+'</small>':'<small>'+(p.rate>0?'₹'+f2(p.rate)+'/ft':esc(T('no price')))+' · '+esc(Tf('%1 ft left',inr(Math.round(p.left))))+' · '+esc(Tf('loaded %1',dmy(p.load.date)))+(p.load.ven?' · '+esc(p.load.ven):'')+'</small>')
+        +(c.hist.length?'<details><summary>'+esc(T('History'))+' ('+c.hist.length+')</summary>'+c.hist.map(function(h){return '<div class="hvx">'+esc(dmy(h.load.date))+' → '+esc(h.to?dmy(h.to.slice(0,10)):'')+' · '+inr(Math.round(h.run))+' ft · ₹'+inr(h.price)+(h.real?' · ₹'+f2(h.real)+'/ft':'')+'</div>';}).join('')+'</details>':'');
+     return '<div class="hvc'+(p&&p.pct>=100?' red':'')+(p?'':' off')+'"><div class="hvr"><b>'+esc(nm)+'</b><span>'+(p?inr(Math.round(p.run)):'–')+' / '+inr(c.life)+' ft</span><button type="button" class="btn sm" data-hvl="'+it.k+'">'+esc(T('Load new'))+'</button></div>'+body+'</div>';}).join('')
+   +'<div class="hint">'+esc(T('Each rig: drilling feet → 6.5 hammer + bit (6.5 inch bore) or 7.5 (8 inch bore); casing feet → 9/10 hammer + 9 or 10 bit, or 11. Support casing (clay bit) is not counted. Feet past the life cost ₹0.'))+'</div>';
+  if(OPEN)form();}
+/* vendor bill lines that are hammers or bits */
+function billLines(){var out=[];db.entries.forEach(function(e){if(e.type!=='bill')return;(e.items||[]).forEach(function(li,k){var kd=toolKind(li.name);if(!kd)return;var v=vendorById(e.vendorId)||{};
+  out.push({v:e.id+'#'+k,e:e,k:k,li:li,kind:kd,ven:v.name||'',lab:(v.name||'')+' – '+(e.billNo?(/^\d/.test(String(e.billNo))?'INV '+e.billNo:e.billNo):e.id)+' – '+li.name+' – ₹'+inr(num(li.rate))+' ('+dmy(e.date)+')'});});});
+  return out.sort(function(a,b){return a.e.date<b.e.date?1:-1;});}
+function form(){var o=OPEN,it=H.BYK[o.item],C=H.clocks(loads(),logs(),o.rig,life()),c=C.filter(function(x){return x.k===o.item;})[0],p=c&&c.cur,L=billLines().filter(function(x){return x.kind===it.kind;});
+  var ov=$('hbl42');if(!ov){ov=document.createElement('div');ov.id='hbl42';document.body.appendChild(ov);}
+  var lf=num(o.life),rate=lf>0&&num(o.amt)>0?num(o.amt)/lf:0;
+  ov.innerHTML='<div class="hlh"><button type="button" data-hla="x">‹</button><div><b>MB Office – '+esc(T('Vendors'))+'</b><small>'+esc(T('Hammers & bits'))+' – '+esc(T('Save – load on rig'))+'</small></div></div><div class="hlm">'
+   +(p?'<div class="hlc"><div class="t" style="background:#C62828"><b>'+esc(T('Taking off the rig'))+'</b><span>'+esc(T('old one'))+'</span></div><div class="b"><b>'+esc(it.sz+' in '+T(it.kind))+'</b> ('+esc(Tf('loaded %1',dmy(p.load.date)))+')'
+      +'<div style="color:'+(p.pct>=100?'#C62828':'#2E7D32')+';font-weight:800">'+esc(Tf('Ran %1 ft – life %2 ft',inr(Math.round(p.run)),inr(p.life)))+(p.past>0?' (+'+inr(Math.round(p.past))+' ft)':'')+'</div>'
+      +(p.price>0&&p.run>0?'<small>'+esc(Tf('Real cost: ₹%1 / %2 ft = ₹%3/ft',inr(p.price),inr(Math.round(p.run)),f2(p.price/p.run)))+'</small>':'')+'</div></div>':'')
+   +'<div class="hlc"><div class="t" style="background:#2E7D32"><b>'+esc(T('New one loaded'))+'</b><span>'+esc(T('clock starts at 0'))+'</span></div><div class="b">'
+   +'<div class="hlf"><span>'+esc(T('Size / item'))+'</span><select id="hlItem">'+H.ITEMS.map(function(x){return '<option value="'+x.k+'"'+(x.k===o.item?' selected':'')+'>'+esc(x.sz+' in '+T(x.kind))+'</option>';}).join('')+'</select></div>'
+   +'<div class="hlf"><span>'+esc(T('From vendor bill'))+'</span><select id="hlBill"><option value="">'+esc(T('— no bill (opening stock) —'))+'</option>'+L.map(function(x){return '<option value="'+esc(x.v)+'"'+(x.v===o.bill?' selected':'')+'>'+esc(x.lab)+'</option>';}).join('')+'</select></div>'
+   +'<div class="hlf"><span>'+esc(T('Cost ₹'))+'</span><input id="hlAmt" type="number" inputmode="decimal" step="any" value="'+esc(o.amt)+'"></div>'
+   +'<div class="hlf"><span>'+esc(T('Life (ft)'))+' <small>'+esc(T('from Settings'))+'</small></span><input id="hlLife" type="number" inputmode="numeric" step="any" value="'+esc(o.life)+'"></div>'
+   +'<div class="hlf"><span>'+esc(T('Loaded on'))+'</span><input id="hlDate" type="date" value="'+esc(o.date)+'"></div>'
+   +'<div class="hlf"><span>'+esc(T('Rig'))+'</span><span class="seg">'+RIGS().map(function(r){return '<button type="button" data-hlr="'+esc(r)+'" class="'+(r===o.rig?'on':'')+'">'+esc(r)+'</button>';}).join('')+'</span></div>'
+   +'<div class="hlk">'+esc(Tf('Feet clock: 0 / %1 ft – ₹%2/ft',inr(lf||0),f2(rate)))+'</div><div class="hint" id="hlErr" style="color:var(--bad);font-weight:700"></div></div></div>'
+   +'<div class="hlx">'+esc(T('Old one moves to history with its real feet and real cost per ft.'))+'</div></div>'
+   +'<div class="hlb"><button type="button" class="btn alt" data-hla="x">‹ '+esc(T('Back'))+'</button><button type="button" class="btn" data-hla="save">'+esc(T('Save – load on rig'))+'</button></div>';
+  ov.classList.remove('hidden');}
+function defLife(k){return H.life(k,life());}
+function open(k){OPEN={item:k,rig:RIG,bill:'',amt:'',life:String(defLife(k)),date:today()};lifePull();form();}
+function readF(){if(!OPEN)return;var x=function(id){var e=$(id);return e?e.value:'';};OPEN.item=x('hlItem')||OPEN.item;OPEN.bill=x('hlBill');OPEN.amt=x('hlAmt');OPEN.life=x('hlLife');OPEN.date=x('hlDate')||today();}
+document.addEventListener('change',function(e){var t=e.target;if(!t||!OPEN||!t.closest||!t.closest('#hbl42'))return;var old=OPEN.item;readF();
+  if(t.id==='hlItem'&&OPEN.item!==old){OPEN.life=String(defLife(OPEN.item));OPEN.bill='';}
+  if(t.id==='hlBill'&&OPEN.bill){var b=billLines().filter(function(x){return x.v===OPEN.bill;})[0];if(b){OPEN.amt=String(num(b.li.rate));if(!OPEN.date||OPEN.date===today())OPEN.date=b.e.date||OPEN.date;if(num(b.li.life)>0)OPEN.life=String(num(b.li.life));}}
+  form();});
+document.addEventListener('input',function(e){var t=e.target;if(!t||!OPEN||!t.closest||!t.closest('#hbl42'))return;readF();var k=$('hbl42').querySelector('.hlk'),lf=num(OPEN.life),r=lf>0&&num(OPEN.amt)>0?num(OPEN.amt)/lf:0;if(k)k.textContent=Tf('Feet clock: 0 / %1 ft – ₹%2/ft',inr(lf||0),f2(r));});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-hvr],[data-hvl],[data-hla],[data-hlr]');if(!b)return;
+  if(b.hasAttribute('data-hvr')){RIG=b.getAttribute('data-hvr');return draw();}
+  if(b.hasAttribute('data-hvl'))return open(b.getAttribute('data-hvl'));
+  if(b.hasAttribute('data-hlr')){readF();OPEN.rig=b.getAttribute('data-hlr');return form();}
+  var a=b.getAttribute('data-hla');if(a==='x'){OPEN=null;var ov=$('hbl42');if(ov)ov.classList.add('hidden');return;}
+  if(a==='save'){readF();var o=OPEN,it=H.BYK[o.item],er=[];if(!(num(o.amt)>0))er.push(T('Enter the cost'));if(!(num(o.life)>0))er.push(T('Enter the life in feet'));
+    if(er.length){$('hlErr').textContent='⚠ '+er.join(' · ');return;}
+    var bl=o.bill?billLines().filter(function(x){return x.v===o.bill;})[0]:null,d=o.date||today(),rows=[],n=0,t0=hm();
+    var c=H.clocks(loads(),logs(),o.rig,life()).filter(function(x){return x.k===o.item;})[0],p=c&&c.cur;
+    if(p&&p.load.tid)rows.push({id:entryId(d,n++),date:d,time:t0,kind:it.kind,tid:p.load.tid,size:it.sz+' inch',make:'',act:'Removed',cond:'Retired',why:'Worn out',ven:'',amt:'',bill:'',by:'Vendors app',
+      note:'Taken off '+o.rig+' – ran '+Math.round(p.run)+' ft'+(p.price>0&&p.run>0?' – real ₹'+f2(p.price/p.run)+'/ft':''),savedAt:nowStr(),dev:dev(),life:'',truck:'',fb:'',rig:'',item:''});
+    rows.push({id:entryId(d,n++),date:d,time:t0,kind:it.kind,tid:nextTid(it.kind),size:it.sz+' inch',make:'',act:'Loaded',cond:'New',why:'',ven:bl?bl.ven:'',amt:num(o.amt),bill:bl?bl.e.id:'',by:'Vendors app',
+      note:'Feet clock '+it.tag+' on '+o.rig+(bl?' · '+bl.lab:''),savedAt:nowStr(),dev:dev(),life:num(o.life),truck:o.rig,rig:o.rig,fb:'',item:o.item});
+    addRows(rows);RIG=o.rig;OPEN=null;var ov2=$('hbl42');if(ov2)ov2.classList.add('hidden');toast('⏱ '+it.sz+' in '+T(it.kind)+' – '+T('Loaded – clock starts at 0'));draw();try{renderTools();}catch(x){}}});
+var rt42=renderTools;renderTools=function(){rt42.apply(this,arguments);try{draw();}catch(e){}};
+var st=document.createElement('style');st.textContent=
+ '#hb42v{margin:6px 0 12px}.hvh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.hvh b{font-size:17px}.hvh .seg button{padding:6px 12px}'
++'.hvc{background:var(--card,#fff);border:1px solid var(--bd,#dde);border-radius:10px;padding:6px 10px;margin-bottom:6px}.hvc.red{background:#FFEBEE;border:2px solid #C62828}.hvc.off{opacity:.8}'
++'.hvr{display:flex;align-items:center;gap:8px}.hvr b{flex:1;font-size:14px}.hvr span{font-weight:900;font-size:13px;white-space:nowrap}.hvr .btn{flex:0 0 auto;min-height:32px;padding:4px 10px;font-size:13px}'
++'.hvb{height:7px;border-radius:4px;background:#DDE3E1;margin:4px 0 2px;overflow:hidden}.hvb i{display:block;height:100%}.hvc small{display:block;font-size:11px;color:var(--mu,#666)}.hvc small.pl{color:#C62828;font-weight:900}'
++'.hvc details summary{font-size:12px;color:#1565C0;cursor:pointer}.hvx{font-size:12px;color:var(--mu,#555);padding:2px 0}'
++'#hbl42{position:fixed;inset:0;z-index:250;display:flex;flex-direction:column;background:#EEF1F0;color:#14201C}#hbl42.hidden{display:none}'
++'.hlh{display:flex;align-items:center;gap:10px;background:#1B4D42;color:#fff;padding:10px 12px}.hlh button{width:40px;height:40px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;font-size:26px;font-weight:900}.hlh b{display:block;font-size:17px}.hlh small{font-size:12px;opacity:.85}'
++'.hlm{flex:1;overflow-y:auto;padding:10px 12px}.hlc{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.13);margin-bottom:10px;overflow:hidden}.hlc .t{display:flex;justify-content:space-between;color:#fff;padding:8px 12px}.hlc .t span{font-size:12px}.hlc .b{padding:10px 12px;font-size:14px}'
++'.hlf{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hlf>span:first-child{flex:0 0 34%;font-size:13px;color:#455A64;font-weight:700}.hlf select,.hlf input{flex:1;min-width:0;background:#FFF8E1;font-weight:800}.hlf .seg{flex:1}'
++'.hlk{background:#E8F5E9;color:#2E7D32;font-weight:900;border-radius:10px;padding:10px;text-align:center}.hlx{background:#ECEFF1;border-radius:10px;padding:10px 12px;font-size:13px;color:#37474F;font-weight:700}'
++'.hlb{display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.12)}.hlb .btn{min-height:54px;font-size:17px;font-weight:900}.hlb .btn.alt{flex:0 0 32%}.hlb .btn:not(.alt){flex:1;background:#2E7D32}';
+document.head.appendChild(st);
+window.VEN42={draw:draw,open:open,clocks:function(r){return H.clocks(loads(),logs(),r||RIG||RIGS()[0],life());},loads:loads,logs:logs,store:store};
+})();
 window.VTOOL={state:state,loadTools:loadTools,attach:attach,tl:tl,tq:tq,nextTid:nextTid,move:move,render:renderTools,send:sendTools};
 /* ===== 2.6: casing pipes – company storage -> rig (no bill) ===== */
 (function(){
